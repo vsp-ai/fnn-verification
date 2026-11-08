@@ -2,12 +2,16 @@ name,engine,instance,policy,options,quick
 z3-unsafe,z3,owl_det_8_8,fnn/fnn-nn-64_64-mse.json,,
 marabou-native-safe,marabou-native,blocksworld_ci_4_3,nn-32_32.nnet,,yes
 pb-flat-unsafe,pb-flat,owl_det_8_8,fnn/fnn-nn-64_64-mse.json,--pb-int-encoding onehot,
+pb-flat-unsafe-binary,pb-flat,owl_det_8_8,fnn/fnn-nn-64_64-mse.json,--pb-int-encoding binary,
+pb-flat-unsafe-thermometer,pb-flat,owl_det_8_8,fnn/fnn-nn-64_64-mse.json,--pb-int-encoding thermometer,
 z3-safe-blocksworld,z3,blocksworld_ca_4_3,fnn/fnn-nn-64_64-mse.json,,
 z3-safe-twl,z3,twl_icy-fixed_nop_10_8,fnn/fnn-nn-32_32-kl.json,,yes
 marabou-safe,marabou,blocksworld_ci_4_3,nn-32_32.nnet,,yes
 eval-fnn-max-length,eval,twl_icy-fixed_nop_8_8,fnn/fnn-nn-32_32-mse.json,,
 milp-safe,milp,twl_icy-fixed_nop_10_8,fnn/fnn-nn-32_32-kl.json,,yes
 pb-inc-unsafe,pb-inc,beluga_6_3_3,fnn/fnn-nn-32_32-ce.json,--pb-int-encoding onehot,yes
+pb-inc-unsafe-binary,pb-inc,beluga_6_3_3,fnn/fnn-nn-32_32-ce.json,--pb-int-encoding binary,yes
+pb-inc-unsafe-thermometer,pb-inc,beluga_6_3_3,fnn/fnn-nn-32_32-ce.json,--pb-int-encoding thermometer,yes
 eval-nn-max-length,eval,twl_icy-fixed_park_8_8,nn-32_32.nnet,,
 eval-nn-dead-end,eval,owl_icy-fixed_park_10_8,nn-32_32.nnet,,yes
 eval-fnn-failure,eval,owl_det_8_8,fnn/fnn-nn-32_32-mse.json,,yes
@@ -23,4 +27,8 @@ trace-fnn-regression,eval,owl_det_8_8,fnn/fnn-nn-32_32-mse.json,--terminate-cycl
 trace-expert-classification,eval,transport_8_8,Transport,--terminate-cycles --max-len-episode 1250 --store-traces traces.json --store-traces-mode classification,
 trace-expert-regression,eval,transport_8_8,Transport,--terminate-cycles --max-len-episode 1250 --store-traces traces.json --store-traces-mode regression,yes
 pb-inc-safe,pb-inc,blocksworld_ca_4_3,fnn/fnn-nn-64_64-mse.json,--pb-int-encoding onehot,
+pb-inc-safe-binary,pb-inc,blocksworld_ca_4_3,fnn/fnn-nn-64_64-mse.json,--pb-int-encoding binary,
+pb-inc-safe-thermometer,pb-inc,blocksworld_ca_4_3,fnn/fnn-nn-64_64-mse.json,--pb-int-encoding thermometer,
 pb-flat-safe,pb-flat,twl_icy-fixed_nop_10_8,fnn/fnn-nn-32_32-kl.json,--pb-int-encoding onehot,yes
+pb-flat-safe-binary,pb-flat,twl_icy-fixed_nop_10_8,fnn/fnn-nn-32_32-kl.json,--pb-int-encoding binary,yes
+pb-flat-safe-thermometer,pb-flat,twl_icy-fixed_nop_10_8,fnn/fnn-nn-32_32-kl.json,--pb-int-encoding thermometer,yes
