@@ -21,6 +21,9 @@ FnnCheckerPB::FnnCheckerPB(const Jani2FNN& jani_2_fnn,
     , actionOp(nullptr)
     , engine(std::make_unique<FNN_PB::Engine>(config.get_bool_option(PLAJA_OPTION::use_incremental_pb),
                                               config.get_option(PLAJA_OPTION::incremental_pb_granularity) == "operator" ? FNN_PB::Granularity::Operator : FNN_PB::Granularity::Label,
+                                              config.get_option(PLAJA_OPTION::pb_int_encoding) == "onehot" ? FNN_PB::IntEncoding::OneHot
+                                              : config.get_option(PLAJA_OPTION::pb_int_encoding) == "thermometer" ? FNN_PB::IntEncoding::Thermometer
+                                              : FNN_PB::IntEncoding::Binary,
                                               sharedStatistics)) {
     PLAJA_ASSERT(config.has_sharable(PLAJA::SharableKey::MODEL_Z3))
     modelZ3 = std::static_pointer_cast<ModelZ3PA>(

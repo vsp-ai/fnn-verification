@@ -17,6 +17,7 @@
 namespace PLAJA_OPTION_DEFAULT {
     const std::string fnn_sat("z3"); // NOLINT(cert-err58-cpp)
     const std::string incremental_pb_granularity("label"); // NOLINT(cert-err58-cpp)
+    const std::string pb_int_encoding("binary"); // NOLINT(cert-err58-cpp)
 }
 
 namespace PLAJA_OPTION {
@@ -24,6 +25,7 @@ namespace PLAJA_OPTION {
     const std::string fnn_sat("fnn-sat"); // NOLINT(cert-err58-cpp)
     const std::string use_incremental_pb("use-incremental-pb"); // NOLINT(cert-err58-cpp)
     const std::string incremental_pb_granularity("incremental-pb-granularity"); // NOLINT(cert-err58-cpp)
+    const std::string pb_int_encoding("pb-int-encoding"); // NOLINT(cert-err58-cpp)
 
     namespace FNN_CHECKER_PA {
 
@@ -31,6 +33,7 @@ namespace PLAJA_OPTION {
             OPTION_PARSER::add_option(option_parser, PLAJA_OPTION::fnn_sat, PLAJA_OPTION_DEFAULT::fnn_sat);
             OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::use_incremental_pb, PLAJA_OPTION_DEFAULT::use_incremental_pb);
             OPTION_PARSER::add_option(option_parser, PLAJA_OPTION::incremental_pb_granularity, PLAJA_OPTION_DEFAULT::incremental_pb_granularity);
+            OPTION_PARSER::add_option(option_parser, PLAJA_OPTION::pb_int_encoding, PLAJA_OPTION_DEFAULT::pb_int_encoding);
         }
 
         void print_options() {
@@ -38,6 +41,7 @@ namespace PLAJA_OPTION {
             OPTION_PARSER::print_additional_specification(FNN_CHECKER_PA::print_supported_fnn_sat_modes());
             OPTION_PARSER::print_bool_option(PLAJA_OPTION::use_incremental_pb, PLAJA_OPTION_DEFAULT::use_incremental_pb, "Reuse precompiled PB TSAT formulas through IPASIR assumptions. Only complete transition queries are supported.");
             OPTION_PARSER::print_option(PLAJA_OPTION::incremental_pb_granularity, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULT::incremental_pb_granularity, "Set incremental PB formula granularity to label or operator.");
+            OPTION_PARSER::print_option(PLAJA_OPTION::pb_int_encoding, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULT::pb_int_encoding, "Set how PB encodes integer state variables: binary (bits of x - lb), thermometer ([x >= v]) or onehot ([x = v]).");
         }
 
         const std::unordered_map<std::string, FNN_CHECKER::FnnSatMode> stringToFnnSatMode { // NOLINT(cert-err58-cpp)
@@ -67,6 +71,10 @@ std::unique_ptr<PolicyChecker> FNN_CHECKER::construct_checker(const Jani2FNN& ja
     const auto& incremental_pb_granularity = config.get_option(PLAJA_OPTION::incremental_pb_granularity);
     if (incremental_pb_granularity != "label" and incremental_pb_granularity != "operator") {
         throw ConstructorException("--incremental-pb-granularity must be label or operator");
+    }
+    const auto& pb_int_encoding = config.get_option(PLAJA_OPTION::pb_int_encoding);
+    if (pb_int_encoding != "binary" and pb_int_encoding != "thermometer" and pb_int_encoding != "onehot") {
+        throw ConstructorException("--pb-int-encoding must be binary, thermometer or onehot");
     }
     if (use_incremental_pb and fnn_sat_mode != FNN_CHECKER::FnnSatMode::PB_CONSTRAINT) {
         throw ConstructorException("--use-incremental-pb requires --fnn-sat pb-constraint");

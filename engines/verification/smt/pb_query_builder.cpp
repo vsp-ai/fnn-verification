@@ -75,9 +75,14 @@ long long scale_up(double value) { return to_integer(std::ceil(value * static_ca
 
 long long scale_down(double value) { return to_integer(std::floor(value * static_cast<double>(FloatScale))); }
 
-std::string one_hot_name(VariableIndex_type index, PLAJA::integer value, StateCopy copy) {
-    return std::string(copy == StateCopy::Current ? "x_" : "xp_")
+// x_<i>_<v>: x_i = v; xb_<i>_<k>: bit k of x_i - lb; xt_<i>_<v>: x_i >= v. Successor copies use xp instead of x.
+std::string state_name(const char* kind, VariableIndex_type index, PLAJA::integer value, StateCopy copy) {
+    return std::string(copy == StateCopy::Current ? "x" : "xp") + kind + "_"
            + std::to_string(index + 1) + "_" + std::to_string(value);
+}
+
+std::string one_hot_name(VariableIndex_type index, PLAJA::integer value, StateCopy copy) {
+    return state_name("", index, value, copy);
 }
 
 std::unique_ptr<LinearExpression> to_linear(const Expression& expression) {
@@ -94,42 +99,85 @@ private:
     const FNN_PB::QueryContext& query;
     const ModelInformation& modelInfo;
     const PLAJA::FormularizedNetwork& fnn;
+    FNN_PB::IntEncoding encoding;
     std::size_t freshIndex = 0;
 
     std::string fresh_name(const std::string& prefix) { return prefix + "__" + std::to_string(freshIndex++); }
-
-    PB::Literal one_hot(PB::Formula& formula, VariableIndex_type index,
-                        PLAJA::integer value, StateCopy copy) const {
-        return formula.variable(one_hot_name(index, value, copy));
-    }
-
-    std::vector<PB::Term> state_value(PB::Formula& formula, VariableIndex_type index,
-                                      StateCopy copy, long long factor = 1) const {
-        std::vector<PB::Term> terms;
-        const auto lower = modelInfo.get_lower_bound_int(index);
-        const auto upper = modelInfo.get_upper_bound_int(index);
-        for (PLAJA::integer value = lower; value <= upper; ++value) {
-            terms.push_back({ checked_mul(factor, value, "encoding a state value"),
-                              one_hot(formula, index, value, copy) });
-        }
-        return terms;
-    }
 
     struct LinearSum final {
         std::vector<PB::Term> terms;
         long long constant = 0;
     };
 
+    /* Binary and thermometer literals of x_i, weighted so that they sum to x_i - lb. */
+    std::vector<PB::Term> offset_terms(PB::Formula& formula, VariableIndex_type index, StateCopy copy) const {
+        const auto lower = modelInfo.get_lower_bound_int(index);
+        const auto upper = modelInfo.get_upper_bound_int(index);
+        std::vector<PB::Term> terms;
+        if (encoding == FNN_PB::IntEncoding::Binary) {
+            for (PLAJA::integer bit = 0; (upper - lower) >> bit; ++bit) {
+                terms.push_back({1LL << bit, formula.variable(state_name("b", index, bit, copy))});
+            }
+        } else {
+            for (PLAJA::integer value = lower + 1; value <= upper; ++value) {
+                terms.push_back({1, formula.variable(state_name("t", index, value, copy))});
+            }
+        }
+        return terms;
+    }
+
+    /* Literal for x_i = value. In the binary and thermometer encodings it is defined over the state's literals. */
+    PB::Literal one_hot(PB::Formula& formula, VariableIndex_type index,
+                        PLAJA::integer value, StateCopy copy) const {
+        const auto name = one_hot_name(index, value, copy);
+        if (encoding == FNN_PB::IntEncoding::OneHot or formula.symbols().count(name)) { return formula.variable(name); }
+        const auto lower = modelInfo.get_lower_bound_int(index);
+        const auto upper = modelInfo.get_upper_bound_int(index);
+        std::vector<PB::Literal> conditions;
+        if (encoding == FNN_PB::IntEncoding::Binary) {
+            const auto bits = offset_terms(formula, index, copy);
+            for (std::size_t bit = 0; bit < bits.size(); ++bit) {
+                const auto literal = bits[bit].literal;
+                conditions.push_back((value - lower) >> bit & 1 ? literal : PB::negate(literal));
+            }
+        } else {
+            if (value > lower) { conditions.push_back(formula.variable(state_name("t", index, value, copy))); }
+            if (value < upper) { conditions.push_back(PB::negate(formula.variable(state_name("t", index, value + 1, copy)))); }
+        }
+        return formula.reify_and(conditions, name);
+    }
+
+    LinearSum state_value(PB::Formula& formula, VariableIndex_type index,
+                          StateCopy copy, long long factor = 1) const {
+        LinearSum result;
+        const auto lower = modelInfo.get_lower_bound_int(index);
+        if (encoding == FNN_PB::IntEncoding::OneHot) {
+            for (PLAJA::integer value = lower; value <= modelInfo.get_upper_bound_int(index); ++value) {
+                result.terms.push_back({ checked_mul(factor, value, "encoding a state value"),
+                                         one_hot(formula, index, value, copy) });
+            }
+            return result;
+        }
+        for (const auto& term : offset_terms(formula, index, copy)) {
+            result.terms.push_back({ checked_mul(factor, term.coefficient, "encoding a state value"), term.literal });
+        }
+        result.constant = checked_mul(factor, lower, "encoding a state value");
+        return result;
+    }
+
+    /* The terms of the expression's addends; the constant is its scalar, which is added for a linear sum and the
+     * right-hand side for a comparison, with the addends' offsets moved accordingly. */
     LinearSum linear_sum(PB::Formula& formula, const LinearExpression& expression, StateCopy copy) const {
         LinearSum result;
+        long long offset = 0;
         for (auto addend = expression.addendIterator(); not addend.end(); ++addend) {
             const auto coefficient = static_cast<long long>(addend.factor()->evaluate_integer_const());
-            auto terms = state_value(formula, addend.var_index(), copy, coefficient);
-            result.terms.insert(result.terms.end(), terms.begin(), terms.end());
+            auto value = state_value(formula, addend.var_index(), copy, coefficient);
+            result.terms.insert(result.terms.end(), value.terms.begin(), value.terms.end());
+            offset = checked_add(offset, value.constant, "encoding a linear sum");
         }
-        if (const auto* scalar = expression.get_scalar()) {
-            result.constant = scalar->evaluate_integer_const();
-        }
+        if (const auto* scalar = expression.get_scalar()) { result.constant = scalar->evaluate_integer_const(); }
+        result.constant = checked_add(result.constant, expression.is_linear_sum() ? offset : -offset, "encoding a linear sum");
         return result;
     }
 
@@ -217,22 +265,33 @@ private:
     }
 
 public:
-    explicit Builder(const FNN_PB::QueryContext& query_)
-        : query(query_), modelInfo(query_.jani2FNN->get_model_info()), fnn(query_.jani2FNN->load_fnn()) {}
+    Builder(const FNN_PB::QueryContext& query_, FNN_PB::IntEncoding encoding_)
+        : query(query_), modelInfo(query_.jani2FNN->get_model_info()), fnn(query_.jani2FNN->load_fnn()), encoding(encoding_) {}
 
     PB::Literal reify_expression(PB::Formula& formula, const Expression& expression,
                                  StateCopy copy, const std::string& name) {
         return expression_literal(formula, expression, copy, name);
     }
 
-    void state_one_hot(PB::Formula& formula, StateCopy copy) const {
+    /* Domain of every state variable: exactly one value, bits at most ub - lb, or x >= v + 1 implies x >= v. */
+    void state_domain(PB::Formula& formula, StateCopy copy) const {
         for (VariableIndex_type index = 0; index < modelInfo.get_int_state_size(); ++index) {
-            std::vector<PB::Term> terms;
-            for (PLAJA::integer value = modelInfo.get_lower_bound_int(index);
-                 value <= modelInfo.get_upper_bound_int(index); ++value) {
-                terms.push_back({1, one_hot(formula, index, value, copy)});
+            const auto lower = modelInfo.get_lower_bound_int(index);
+            const auto upper = modelInfo.get_upper_bound_int(index);
+            if (encoding == FNN_PB::IntEncoding::OneHot) {
+                std::vector<PB::Term> terms;
+                for (PLAJA::integer value = lower; value <= upper; ++value) {
+                    terms.push_back({1, one_hot(formula, index, value, copy)});
+                }
+                formula.add_eq(std::move(terms), 1);
+            } else if (encoding == FNN_PB::IntEncoding::Binary) {
+                formula.add({offset_terms(formula, index, copy), PB::Relation::LE, upper - lower});
+            } else {
+                const auto terms = offset_terms(formula, index, copy);
+                for (std::size_t i = 1; i < terms.size(); ++i) {
+                    formula.add_ge({{1, PB::negate(terms[i].literal)}, {1, terms[i - 1].literal}}, 1);
+                }
             }
-            formula.add_eq(std::move(terms), 1);
         }
     }
 
@@ -296,9 +355,10 @@ public:
                                                      + assignment.lower_bound()->to_string(true));
                         }
                         auto rhs = linear_sum(formula, *lower, StateCopy::Current);
-                        auto terms = lhs;
+                        auto terms = lhs.terms;
                         for (const auto& term : rhs.terms) { terms.push_back({-term.coefficient, term.literal}); }
-                        add_constraint(formula, {std::move(terms), PB::Relation::GE, rhs.constant}, activation);
+                        add_constraint(formula, {std::move(terms), PB::Relation::GE,
+                                                 checked_add(rhs.constant, -lhs.constant, "encoding an update")}, activation);
                     }
                     if (assignment.upper_bound()) {
                         auto upper = to_linear(*assignment.upper_bound());
@@ -307,9 +367,10 @@ public:
                                                      + assignment.upper_bound()->to_string(true));
                         }
                         auto rhs = linear_sum(formula, *upper, StateCopy::Current);
-                        auto terms = lhs;
+                        auto terms = lhs.terms;
                         for (const auto& term : rhs.terms) { terms.push_back({-term.coefficient, term.literal}); }
-                        add_constraint(formula, {std::move(terms), PB::Relation::LE, rhs.constant}, activation);
+                        add_constraint(formula, {std::move(terms), PB::Relation::LE,
+                                                 checked_add(rhs.constant, -lhs.constant, "encoding an update")}, activation);
                     }
                     continue;
                 }
@@ -319,15 +380,17 @@ public:
                     throw std::runtime_error("PB nonlinear assignment: " + assignment.value()->to_string(true));
                 }
                 auto rhs = linear_sum(formula, *rhs_expression, StateCopy::Current);
-                for (const auto& term : rhs.terms) { lhs.push_back({-term.coefficient, term.literal}); }
-                add_constraint(formula, {std::move(lhs), PB::Relation::EQ, rhs.constant}, activation);
+                for (const auto& term : rhs.terms) { lhs.terms.push_back({-term.coefficient, term.literal}); }
+                add_constraint(formula, {std::move(lhs.terms), PB::Relation::EQ,
+                                         checked_add(rhs.constant, -lhs.constant, "encoding an update")}, activation);
             }
             for (const auto state_index : concrete.infer_non_updated_state_indexes(sequence, true)) {
                 if (state_index >= modelInfo.get_int_state_size()) { continue; }
-                auto terms = state_value(formula, state_index, StateCopy::Successor);
-                auto current = state_value(formula, state_index, StateCopy::Current);
-                for (const auto& term : current) { terms.push_back({-term.coefficient, term.literal}); }
-                add_constraint(formula, {std::move(terms), PB::Relation::EQ, 0}, activation);
+                auto successor = state_value(formula, state_index, StateCopy::Successor);
+                const auto current = state_value(formula, state_index, StateCopy::Current);
+                for (const auto& term : current.terms) { successor.terms.push_back({-term.coefficient, term.literal}); }
+                add_constraint(formula, {std::move(successor.terms), PB::Relation::EQ,
+                                         checked_add(current.constant, -successor.constant, "encoding a frame condition")}, activation);
             }
         }
     }
@@ -365,13 +428,14 @@ public:
                         }
                     }
                     std::vector<PB::Term> terms;
+                    auto rhs = scale(static_cast<double>(bin.constant));
                     for (const auto& term : bin.terms) {
-                        auto state_terms = state_value(formula, term.stateIndex, StateCopy::Current,
-                                                       scale(static_cast<double>(term.coeff)));
-                        terms.insert(terms.end(), state_terms.begin(), state_terms.end());
+                        auto value = state_value(formula, term.stateIndex, StateCopy::Current,
+                                                 scale(static_cast<double>(term.coeff)));
+                        terms.insert(terms.end(), value.terms.begin(), value.terms.end());
+                        rhs = checked_add(rhs, -value.constant, "encoding a predicate bin");
                     }
                     PB::Relation relation;
-                    auto rhs = scale(static_cast<double>(bin.constant));
                     bool negate_result = false;
                     switch (bin.op) {
                         case PLAJA::PredicateOp::GEQ: relation = PB::Relation::GE; break;
@@ -505,12 +569,12 @@ void add_state_assumptions(const AbstractState& state, const FNN_PB::Incremental
 
 } // namespace
 
-PB::Formula FNN_PB::build_fresh_formula(const QueryContext& query) {
+PB::Formula FNN_PB::build_fresh_formula(const QueryContext& query, IntEncoding encoding) {
     validate_base_query(query);
-    Builder builder(query);
+    Builder builder(query, encoding);
     PB::Formula formula;
-    builder.state_one_hot(formula, StateCopy::Current);
-    if (query.useUpdate or query.useTargetState) { builder.state_one_hot(formula, StateCopy::Successor); }
+    builder.state_domain(formula, StateCopy::Current);
+    if (query.useUpdate or query.useTargetState) { builder.state_domain(formula, StateCopy::Successor); }
     auto nodes = builder.fnn_constraints(formula);
     {
         builder.abstract_state(formula, *query.source, StateCopy::Current);
@@ -553,13 +617,13 @@ std::string FNN_PB::incremental_query_error(const QueryContext& query) {
 }
 
 FNN_PB::IncrementalFormula FNN_PB::build_incremental_formula(const QueryContext& query,
-                                                                Granularity granularity) {
+                                                                Granularity granularity, IntEncoding encoding) {
     const auto error = incremental_query_error(query);
     if (not error.empty()) { throw std::runtime_error("unsupported PB incremental query: " + error); }
-    Builder builder(query);
+    Builder builder(query, encoding);
     IncrementalFormula cached;
-    builder.state_one_hot(cached.formula, StateCopy::Current);
-    builder.state_one_hot(cached.formula, StateCopy::Successor);
+    builder.state_domain(cached.formula, StateCopy::Current);
+    builder.state_domain(cached.formula, StateCopy::Successor);
     auto nodes = builder.fnn_constraints(cached.formula);
     builder.output_constraints(cached.formula, nodes);
     {
@@ -619,12 +683,34 @@ std::vector<PB::Literal> FNN_PB::build_incremental_assumptions(
 }
 
 std::vector<PLAJA::integer> FNN_PB::decode_state(const QueryContext& query, const PB::Formula& formula,
-                                                  const std::function<bool(PB::Literal)>& value, bool successor) {
+                                                  const std::function<bool(PB::Literal)>& value, bool successor,
+                                                  IntEncoding encoding) {
     const auto& model_info = query.jani2FNN->get_model_info();
     const auto copy = successor ? StateCopy::Successor : StateCopy::Current;
+    const auto holds = [&](const std::string& name) {
+        const auto symbol = formula.symbols().find(name);
+        if (symbol == formula.symbols().end()) { throw std::runtime_error("PB model has no literal " + name); }
+        return value(symbol->second);
+    };
     std::vector<PLAJA::integer> state;
     state.reserve(model_info.get_int_state_size());
     for (VariableIndex_type index = 0; index < model_info.get_int_state_size(); ++index) {
+        const auto lower = model_info.get_lower_bound_int(index);
+        const auto upper = model_info.get_upper_bound_int(index);
+        if (encoding == IntEncoding::Binary) {
+            PLAJA::integer offset = 0;
+            for (PLAJA::integer bit = 0; (upper - lower) >> bit; ++bit) {
+                if (holds(state_name("b", index, bit, copy))) { offset += PLAJA::integer(1) << bit; }
+            }
+            state.push_back(lower + offset);
+            continue;
+        }
+        if (encoding == IntEncoding::Thermometer) {
+            auto level = lower;
+            while (level < upper and holds(state_name("t", index, level + 1, copy))) { ++level; }
+            state.push_back(level);
+            continue;
+        }
         for (PLAJA::integer candidate = model_info.get_lower_bound_int(index);
              candidate <= model_info.get_upper_bound_int(index); ++candidate) {
             const auto symbol = formula.symbols().find(one_hot_name(index, candidate, copy));

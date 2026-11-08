@@ -32,9 +32,10 @@ struct FNN_PB::Engine::Entry final {
         : query(std::move(query_)), solver(std::make_unique<PB::IpasirSolver>(query.formula)) {}
 };
 
-FNN_PB::Engine::Engine(bool use_incremental, Granularity granularity, PLAJA::StatsBase* statistics)
+FNN_PB::Engine::Engine(bool use_incremental, Granularity granularity, IntEncoding int_encoding, PLAJA::StatsBase* statistics)
     : useIncremental(use_incremental)
     , granularity(granularity)
+    , intEncoding(int_encoding)
     , statistics(statistics) {}
 
 FNN_PB::Engine::~Engine() = default;
@@ -46,7 +47,7 @@ bool FNN_PB::Engine::solve(const QueryContext& query) {
     if (not useIncremental) {
         PLAJA::StatsBase::inc_attr_unsigned(statistics, PLAJA::StatsUnsigned::PB_FRESH_QUERIES);
         PLAJA::StatsBase::inc_attr_unsigned(statistics, PLAJA::StatsUnsigned::PB_FORMULA_BUILDS);
-        auto formula = build_fresh_formula(query);
+        auto formula = build_fresh_formula(query, intEncoding);
         PB::IpasirSolver solver(formula);
         const bool result = solver.solve();
         if (result) { save_witness(query, formula, solver, query.useUpdate or query.useTargetState); }
@@ -66,7 +67,7 @@ bool FNN_PB::Engine::solve(const QueryContext& query) {
     auto iterator = cache.find(key);
     if (iterator == cache.end()) {
         PLAJA::StatsBase::inc_attr_unsigned(statistics, PLAJA::StatsUnsigned::PB_FORMULA_BUILDS);
-        auto entry = std::make_unique<Entry>(build_incremental_formula(query, granularity));
+        auto entry = std::make_unique<Entry>(build_incremental_formula(query, granularity, intEncoding));
         iterator = cache.emplace(key, std::move(entry)).first;
     } else {
         PLAJA::StatsBase::inc_attr_unsigned(statistics, PLAJA::StatsUnsigned::PB_CACHE_HITS);
@@ -85,6 +86,6 @@ void FNN_PB::Engine::increment() {
 void FNN_PB::Engine::save_witness(const QueryContext& query, const PB::Formula& formula,
                                   const PB::IpasirSolver& solver, bool has_successor) {
     const auto value = [&solver](PB::Literal literal) { return solver.model_value(literal); };
-    witnessSource = decode_state(query, formula, value, false);
-    if (has_successor) { witnessTarget = decode_state(query, formula, value, true); }
+    witnessSource = decode_state(query, formula, value, false, intEncoding);
+    if (has_successor) { witnessTarget = decode_state(query, formula, value, true, intEncoding); }
 }

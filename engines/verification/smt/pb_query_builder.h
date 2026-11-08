@@ -20,6 +20,8 @@ class ModelZ3PA;
 namespace FNN_PB {
 
 enum class Granularity { Label, Operator };
+/** Integer state variables as literals: one per value, binary bits of x - lb, or thermometer [x >= v]. */
+enum class IntEncoding { OneHot, Binary, Thermometer };
 
 struct QueryContext final {
     const Jani2FNN* jani2FNN = nullptr;
@@ -48,14 +50,16 @@ struct IncrementalFormula final {
     std::vector<ActionOpID_type> actionOperators;
 };
 
-[[nodiscard]] PB::Formula build_fresh_formula(const QueryContext& query);
-[[nodiscard]] IncrementalFormula build_incremental_formula(const QueryContext& query, Granularity granularity);
+[[nodiscard]] PB::Formula build_fresh_formula(const QueryContext& query, IntEncoding encoding);
+[[nodiscard]] IncrementalFormula build_incremental_formula(const QueryContext& query, Granularity granularity,
+                                                           IntEncoding encoding);
 [[nodiscard]] std::vector<PB::Literal> build_incremental_assumptions(
     const QueryContext& query, const IncrementalFormula& cached);
 [[nodiscard]] std::string incremental_query_error(const QueryContext& query);
-/** Integer state values (index order) encoded by the one-hot literals of a SAT model, for the current or successor copy. */
+/** Integer state values (index order) encoded by the state literals of a SAT model, for the current or successor copy. */
 [[nodiscard]] std::vector<PLAJA::integer> decode_state(const QueryContext& query, const PB::Formula& formula,
-                                                       const std::function<bool(PB::Literal)>& value, bool successor);
+                                                       const std::function<bool(PB::Literal)>& value, bool successor,
+                                                       IntEncoding encoding);
 
 } // namespace FNN_PB
 

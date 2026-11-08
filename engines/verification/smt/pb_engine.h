@@ -20,6 +20,7 @@ private:
 
     bool useIncremental;
     Granularity granularity;
+    IntEncoding intEncoding;
     std::size_t predicateGeneration = 0;
     PLAJA::StatsBase* statistics;
     std::map<CacheKey, std::unique_ptr<Entry>> cache;
@@ -30,7 +31,7 @@ private:
     void save_witness(const QueryContext& query, const PB::Formula& formula, const PB::IpasirSolver& solver, bool has_successor);
 
 public:
-    Engine(bool use_incremental, Granularity granularity, PLAJA::StatsBase* statistics);
+    Engine(bool use_incremental, Granularity granularity, IntEncoding int_encoding, PLAJA::StatsBase* statistics);
     ~Engine();
     Engine(const Engine&) = delete;
     Engine& operator=(const Engine&) = delete;
