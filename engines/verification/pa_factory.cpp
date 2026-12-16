@@ -93,6 +93,8 @@ void PACegarFactory::add_options(PLAJA::OptionParser& option_parser) const {
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::check_policy_spuriousness, PLAJA_OPTION_DEFAULT::check_policy_spuriousness);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::compute_wp, PLAJA_OPTION_DEFAULT::compute_wp);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::state_invariants, PLAJA_OPTION_DEFAULT::state_invariants);
+    OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::policy_interpolation, PLAJA_OPTION_DEFAULT::policy_interpolation);
+    OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::fnn_wp, PLAJA_OPTION_DEFAULT::fnn_wp);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::contextual_wp, PLAJA_OPTION_DEFAULT::contextual_wp);
     STMT_IF_LAZY_PA(OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::lazy_pa_state, PLAJA_OPTION_DEFAULT::lazy_pa_state);)
     STMT_IF_LAZY_PA(OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::lazy_pa_app, PLAJA_OPTION_DEFAULT::lazy_pa_app);)
@@ -150,6 +152,8 @@ void PACegarFactory::print_options() const {
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::check_policy_spuriousness, PLAJA_OPTION_DEFAULT::check_policy_spuriousness, "Check policy-spuriousness exactly (experimental).");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::compute_wp, PLAJA_OPTION_DEFAULT::compute_wp, "Apply weakest precondition for refinement. Required for completeness if pa-state-aware is not set.");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::state_invariants, PLAJA_OPTION_DEFAULT::state_invariants, "Add the state invariants of the property (key \"invariants\") to every Z3 and PB check, after proving that they are inductive.");
+    OPTION_PARSER::print_bool_option(PLAJA_OPTION::policy_interpolation, PLAJA_OPTION_DEFAULT::policy_interpolation, "Refine policy selection by a linear interpolant between the reachable states and the states in which the FNN selects the action, and its wp.");
+    OPTION_PARSER::print_bool_option(PLAJA_OPTION::fnn_wp, PLAJA_OPTION_DEFAULT::fnn_wp, "Refine policy selection by atoms of the FNN that describe the selection in the abstract state, and their wp. Not with policy-interpolation.");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::contextual_wp, PLAJA_OPTION_DEFAULT::contextual_wp, "Simplify wp predicates by the variable values that are fixed in the abstract states of the spurious path. Requires compute-wp.");
     STMT_IF_LAZY_PA(OPTION_PARSER::print_bool_option(PLAJA_OPTION::lazy_pa_state, PLAJA_OPTION_DEFAULT::lazy_pa_state, "Perform abstract state related refinement in CEGAR loop lazily.");)
     STMT_IF_LAZY_PA(OPTION_PARSER::print_bool_option(PLAJA_OPTION::lazy_pa_app, PLAJA_OPTION_DEFAULT::lazy_pa_app, "Perform operator applicability related refinement in CEGAR loop lazily.");)

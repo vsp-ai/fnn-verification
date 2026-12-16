@@ -104,3 +104,10 @@ std::vector<double> PLAJA::FormularizedNetwork::evaluate(const StateBase& state)
     binarize_features(state);
     return forward_pass();
 }
+
+std::vector<double> PLAJA::FormularizedNetwork::evaluate(const std::vector<bool>& bin_values) const {
+    PLAJA_ASSERT(bin_values.size() == binFeatures.size())
+    std::fill(nodeActivations.begin(), nodeActivations.end(), 0.0f);
+    for (std::size_t i = 0; i < bin_values.size(); ++i) { nodeActivations[i] = bin_values[i] ? 1.0f : 0.0f; }
+    return forward_pass();
+}

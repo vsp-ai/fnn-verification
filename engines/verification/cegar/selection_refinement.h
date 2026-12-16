@@ -111,10 +111,17 @@ private:
 
     void perform_non_ws_refinement(SpuriousnessResult& result, const StateBase& concretization) const;
 
+    /* Optional refinements for FNN policies, tried before the standard refinement. */
+    std::unique_ptr<class PolicyInterpolation> policyInterpolation;
+    std::unique_ptr<class FnnRefinement> fnnRefinement;
+
 public:
     explicit SelectionRefinement(const PLAJA::Configuration& config, const Jani2Interface& policy_interface);
     ~SelectionRefinement();
     DELETE_CONSTRUCTOR(SelectionRefinement)
+
+    /** Set up the optional refinements (--policy-interpolation, --fnn-wp). */
+    void init_fnn_refinements(const PLAJA::Configuration& config, const PathExistenceChecker& checker);
 
     [[nodiscard]] bool needs_witness() const;
     [[nodiscard]] bool needs_concretization() const;

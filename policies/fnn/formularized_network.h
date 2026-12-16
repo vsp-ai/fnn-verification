@@ -55,6 +55,8 @@ namespace PLAJA {
         FormularizedNetwork(std::vector<FNNNode> nodes, std::vector<BinFeature> bin_features, int init_logical_idx, int init_linear_idx, unsigned int linear_size, std::vector<int> linear_to_output);
         ~FormularizedNetwork();
         std::vector<double> evaluate(const StateBase& state) const;
+        /** Outputs for given truth values of the BIN nodes. */
+        [[nodiscard]] std::vector<double> evaluate(const std::vector<bool>& bin_values) const;
 
         // Accessors for SMT encoding / analysis.
         [[nodiscard]] inline const std::vector<FNNNode>& get_nodes() const { return fnnNodes; }

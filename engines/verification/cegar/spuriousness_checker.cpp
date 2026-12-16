@@ -32,6 +32,7 @@ SpuriousnessChecker::SpuriousnessChecker(const PLAJA::Configuration& configurati
     if (pathExistenceChecker->has_nn() || pathExistenceChecker->has_fnn()) {
         PLAJA_ASSERT(pathExistenceChecker->get_interface())
         selectionRefinement = std::make_unique<SelectionRefinement>(configuration, *pathExistenceChecker->get_interface());
+        selectionRefinement->init_fnn_refinements(configuration, *pathExistenceChecker);
     } else {
     }
 

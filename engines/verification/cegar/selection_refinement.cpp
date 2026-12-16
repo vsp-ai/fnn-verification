@@ -6,6 +6,11 @@
 
 #include <cmath>
 #include "engines/verification/cegar/selection_refinement.h"
+#include "engines/verification/cegar/fnn_refinement.h"
+#include "engines/verification/cegar/path_existence_checker.h"
+#include "engines/verification/cegar/policy_interpolation.h"
+#include "engines/verification/pa_options.h"
+#include "policies/fnn/jani_2_fnn.h"
 #include "core/exception/constructor_exception.h"
 #include "core/option_parser/option_parser_aux.h"
 #include "model/ast/expression/binary_op_expression.h"
@@ -263,6 +268,19 @@ SelectionRefinement::SelectionRefinement(const PLAJA::Configuration& config, con
 }
 
 SelectionRefinement::~SelectionRefinement() = default;
+
+void SelectionRefinement::init_fnn_refinements(const PLAJA::Configuration& config, const PathExistenceChecker& checker) {
+    const bool use_interpolation = config.get_bool_option(PLAJA_OPTION::policy_interpolation);
+    const bool use_fnn_wp = config.get_bool_option(PLAJA_OPTION::fnn_wp);
+    if (not use_interpolation and not use_fnn_wp) { return; }
+
+    const auto* fnn_interface = PLAJA_UTILS::cast_ptr_if<Jani2FNN>(policyInterface);
+    if (not fnn_interface) { throw ConstructorException(__PRETTY_FUNCTION__, "policy-interpolation and fnn-wp require an FNN policy."); }
+    if (use_interpolation and use_fnn_wp) { throw ConstructorException(__PRETTY_FUNCTION__, "policy-interpolation and fnn-wp cannot be combined."); }
+
+    if (use_interpolation) { policyInterpolation = std::make_unique<PolicyInterpolation>(checker); }
+    else { fnnRefinement = std::make_unique<FnnRefinement>(checker, *fnn_interface); }
+}
 
 bool SelectionRefinement::needs_witness() const {
     return mode != SelectionRefinement::ConcretizationExclusion and mode != SelectionRefinement::All;
@@ -658,6 +676,10 @@ void SelectionRefinement::add_refinement_preds(class SpuriousnessResult& result,
     PLAJA_ASSERT(not concretization or not policy->is_chosen(*concretization, action, PLAJA_NN::argMaxPrecision))
     PLAJA_ASSERT(not witness or not concretization or *witness != *concretization)
     PLAJA_ASSERT(not witness or policy->is_chosen(*witness, action, PLAJA_NN::argMaxPrecision))
+
+    /* Optional refinements for FNN policies; the standard refinement is the fallback. */
+    if (policyInterpolation and policyInterpolation->refine(result, action)) { return; }
+    if (fnnRefinement and witness and fnnRefinement->refine(result, action, *witness, *concretization)) { return; }
 
     /* Do need no witness. */
     if (not needs_witness()) {
