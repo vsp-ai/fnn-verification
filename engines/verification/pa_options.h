@@ -16,6 +16,7 @@ namespace PLAJA_OPTION {
     extern const std::string explicit_initial_state_enum;
     extern const std::string pa_state_reachability;
     extern const std::string inc_op_app_test;
+    extern const std::string pa_app_cache;
     extern const std::string predicate_relations;
     extern const std::string predicate_entailments;
     extern const std::string incremental_search;
@@ -48,6 +49,7 @@ namespace PLAJA_OPTION {
 namespace PLAJA_OPTION_DEFAULT {
 
     constexpr bool inc_op_app_test(not PLAJA_GLOBAL::marabouDisBaselineSupport);
+    constexpr bool pa_app_cache(true);
     constexpr bool predicate_relations(true);
     constexpr bool predicate_entailments(true);
     constexpr bool incremental_search(true);

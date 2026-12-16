@@ -71,9 +71,20 @@ long long scale(double value) {
 }
 
 // Output layer: coefficients rounded up and right-hand sides down, see output_constraints().
-long long scale_up(double value) { return to_integer(std::ceil(value * static_cast<double>(FloatScale))); }
+long long scale_up(double value, long long factor) { return to_integer(std::ceil(value * static_cast<double>(factor))); }
 
-long long scale_down(double value) { return to_integer(std::floor(value * static_cast<double>(FloatScale))); }
+long long scale_down(double value, long long factor) { return to_integer(std::floor(value * static_cast<double>(factor))); }
+
+/** Factor for the output layer: 1 if all its weights and biases are integers (quantized FNN), else FloatScale. */
+long long output_scale(const std::vector<PLAJA::FNNNode>& nodes, const std::vector<int>& output_nodes) {
+    const auto is_integral = [](double value) { return std::isfinite(value) and value == std::round(value); };
+    for (const auto index: output_nodes) {
+        const auto& node = nodes.at(index);
+        if (not is_integral(node.bias)) { return FloatScale; }
+        for (const auto weight: node.weights) { if (not is_integral(weight)) { return FloatScale; } }
+    }
+    return 1;
+}
 
 // x_<i>_<v>: x_i = v; xb_<i>_<k>: bit k of x_i - lb; xt_<i>_<v>: x_i >= v. Successor copies use xp instead of x.
 std::string state_name(const char* kind, VariableIndex_type index, PLAJA::integer value, StateCopy copy) {
@@ -496,6 +507,7 @@ public:
             throw std::runtime_error("PB chosen FNN output node is missing");
         }
         const auto& chosen_node = nodes.at(output_nodes.at(chosen));
+        const auto factor = output_scale(nodes, output_nodes);
         for (std::size_t other = 0; other < output_nodes.size(); ++other) {
             if (other == chosen) { continue; }
             const auto& other_node = nodes.at(output_nodes.at(other));
@@ -507,17 +519,18 @@ public:
                         or node_literals.at(predecessor) == 0) {
                         throw std::runtime_error("PB output references an invalid Boolean predecessor");
                     }
-                    terms.push_back({scale_up(sign * node.weights.at(index)), node_literals.at(predecessor)});
+                    terms.push_back({scale_up(sign * node.weights.at(index), factor), node_literals.at(predecessor)});
                 }
             };
             append(chosen_node, 1);
             append(other_node, -1);
-            // S * (o_chosen - o_other) >= 0 (> 0 by the tie breaking below) with S = FloatScale: weights are scaled
+            // S * (o_chosen - o_other) >= 0 (> 0 by the tie breaking below) with S = factor (1 for an integer output
+            // layer, where the rounding below is exact, else FloatScale): weights are scaled
             // and rounded up, the bias difference on the right-hand side is scaled and rounded down. The rounded
             // constraint is implied by the exact one, so no state where the FNN selects the label is lost (sound).
             // The comparison is exact for real arithmetic, so it can differ from PlaJA's double evaluation only when
             // two outputs are within double rounding error.
-            auto rhs = scale_down(other_node.bias - chosen_node.bias);
+            auto rhs = scale_down(other_node.bias - chosen_node.bias, factor);
             if (other < chosen) { rhs = checked_add(rhs, 1, "encoding FNN tie breaking"); }
             PB::RawConstraint comparison{std::move(terms), PB::Relation::GE, rhs};
             if (query.useAppFiltering) {

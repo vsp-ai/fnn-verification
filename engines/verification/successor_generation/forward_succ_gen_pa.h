@@ -9,6 +9,8 @@
 
 class ActionOpAbstract;
 
+class ApplicabilityCache;
+
 class ActionOpPA;
 
 struct OpIncDataPa;

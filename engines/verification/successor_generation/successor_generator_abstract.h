@@ -46,6 +46,8 @@ private:
     std::vector<std::vector<std::list<EdgeID_type>>> enabledEdges; // enabled edges per automaton and per non-silent action
     //
     Z3_IN_PLAJA::SMTSolver* cachedSolver;
+    const AbstractState* cachedState; // Abstract state under exploration, for the applicability cache.
+    std::unique_ptr<ApplicabilityCache> applicabilityCache; // Null if disabled (--pa-app-cache false).
 
     // action op construction/exploration time sub-routines:
     void compute_enabled_synchronisations(); // compute number of enabled action ops per sync

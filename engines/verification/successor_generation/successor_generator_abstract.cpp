@@ -20,6 +20,8 @@
 #include "smt/visitor/extern/to_z3_visitor.h"
 #include "engines/verification/pa_states/abstract_state.h"
 #include "engines/verification/successor_generation/action_op/action_op_abstract.h"
+#include "engines/verification/successor_generation/applicability_cache.h"
+#include "engines/verification/pa_options.h"
 
 // auxiliary:
 
@@ -125,7 +127,8 @@ SuccessorGeneratorAbstract::SuccessorGeneratorAbstract(const ModelZ3& model_z3, 
     , modelInformation(&modelZ3->get_model_info())
     , syncInformation(&modelInformation->get_synchronisation_information())
     , sharedStatistics(config.get_sharable_ptr<PLAJA::StatsBase>(PLAJA::SharableKey::STATS))
-    , cachedSolver(nullptr) {
+    , cachedSolver(nullptr)
+    , cachedState(nullptr) {
     PLAJA_ASSERT(&parent->get_model() == &modelZ3->get_model())
     PLAJA_ASSERT(syncInformation->num_automata_instances == modelZ3->get_number_automata_instances())
 
@@ -140,6 +143,10 @@ SuccessorGeneratorAbstract::SuccessorGeneratorAbstract(const ModelZ3& model_z3, 
     // initialise exploration structures
     SUCCESSOR_GENERATION::initialize_enablement_structures(*syncInformation, enabledEdges, enabledSynchronisations);
     labeledOps.resize(syncInformation->num_actions);
+
+    if (not config.has_bool_option(PLAJA_OPTION::pa_app_cache) or config.get_bool_option(PLAJA_OPTION::pa_app_cache)) {
+        applicabilityCache = std::make_unique<ApplicabilityCache>(*modelZ3);
+    }
 }
 
 SuccessorGeneratorAbstract::~SuccessorGeneratorAbstract() = default;
@@ -243,15 +250,31 @@ struct SuccessorGeneratorAbstractExplorer {
 
             successor_generator->sharedStatistics->inc_attr_unsigned(PLAJA::StatsUnsigned::APP_TESTS);
             PUSH_LAP(successor_generator->sharedStatistics, PLAJA::StatsDouble::TIME_APP_TEST)
-            const bool rlt = action_op->guard_enabled(*successor_generator->cachedSolver);
+
+            auto* op_app = PLAJA_GLOBAL::enableApplicabilityCache ? successor_generator->modelZ3->get_op_applicability() : nullptr;
+            const bool check_entailed = op_app and op_app->check_entailed();
+
+            // Outcome from the applicability cache if the same test was answered before, else from the solver.
+            auto* app_cache = successor_generator->cachedState ? successor_generator->applicabilityCache.get() : nullptr;
+            std::string app_key;
+            ApplicabilityCache::Outcome outcome;
+            if (app_cache) { app_key = app_cache->compute_key(action_op->_op_id(), action_op->_guards_vars(), *successor_generator->cachedState, check_entailed); }
+            if (app_cache and app_cache->lookup(app_key, outcome)) {
+                successor_generator->sharedStatistics->inc_attr_unsigned(PLAJA::StatsUnsigned::APP_TESTS_CACHED);
+            } else {
+                if (not action_op->guard_enabled(*successor_generator->cachedSolver)) { outcome = ApplicabilityCache::Infeasible; }
+                else if (check_entailed and action_op->guard_entailed(*successor_generator->cachedSolver)) { outcome = ApplicabilityCache::Entailed; }
+                else { outcome = ApplicabilityCache::Feasible; }
+                if (app_cache) { app_cache->store(app_key, outcome); }
+            }
+            const bool rlt = outcome != ApplicabilityCache::Infeasible;
+
             POP_LAP(successor_generator->sharedStatistics, PLAJA::StatsDouble::TIME_APP_TEST)
 
             if constexpr (PLAJA_GLOBAL::enableApplicabilityCache) {
-                auto* op_app = successor_generator->modelZ3->get_op_applicability();
                 if (op_app) {
-                    if (not rlt) { op_app->set_applicability(action_op->_op_id(), OpApplicability::Infeasible); }
-                    else if (op_app->check_entailed() and action_op->guard_entailed(*successor_generator->cachedSolver)) { op_app->set_applicability(action_op->_op_id(), OpApplicability::Entailed); }
-                    else { op_app->set_applicability(action_op->_op_id(), OpApplicability::Feasible); }
+                    op_app->set_applicability(action_op->_op_id(), outcome == ApplicabilityCache::Infeasible ? OpApplicability::Infeasible
+                                                                   : outcome == ApplicabilityCache::Entailed ? OpApplicability::Entailed : OpApplicability::Feasible);
                 }
             }
 
@@ -364,9 +387,11 @@ struct SuccessorGeneratorAbstractExplorer {
 
 void SuccessorGeneratorAbstract::explore(const AbstractState& abstract_state, Z3_IN_PLAJA::SMTSolver& solver) {
     cachedSolver = &solver;
+    cachedState = &abstract_state;
     //
     SuccessorGeneratorAbstractExplorer::explore<true>(this, abstract_state);
     //
+    cachedState = nullptr;
     cachedSolver = nullptr; // de-cache
 }
 

@@ -24,7 +24,7 @@ void SEARCH_PA_BASE::add_stats(PLAJA::StatsBase& stats) {
 #ifdef ENABLE_TERMINAL_STATE_SUPPORT
             PLAJA::StatsUnsigned::TERMINAL_TESTS_SAT,
 #endif
-            PLAJA::StatsUnsigned::APP_TESTS, PLAJA::StatsUnsigned::APP_TESTS_UNSAT, PLAJA::StatsUnsigned::TRANSITION_TESTS, PLAJA::StatsUnsigned::TRANSITION_TESTS_UNSAT,
+            PLAJA::StatsUnsigned::APP_TESTS, PLAJA::StatsUnsigned::APP_TESTS_UNSAT, PLAJA::StatsUnsigned::APP_TESTS_CACHED, PLAJA::StatsUnsigned::TRANSITION_TESTS, PLAJA::StatsUnsigned::TRANSITION_TESTS_UNSAT,
             PLAJA::StatsUnsigned::NN_SELECTION_TESTS, PLAJA::StatsUnsigned::NN_SELECTION_TESTS_UNSAT,
             PLAJA::StatsUnsigned::NN_APP_TESTS, PLAJA::StatsUnsigned::NN_APP_TESTS_UNSAT, PLAJA::StatsUnsigned::NN_TRANSITION_TESTS, PLAJA::StatsUnsigned::NN_TRANSITION_TESTS_UNSAT,
             PLAJA::StatsUnsigned::NN_STALLING_TESTS, PLAJA::StatsUnsigned::NN_STALLING_TESTS_UNSAT,
@@ -37,7 +37,7 @@ void SEARCH_PA_BASE::add_stats(PLAJA::StatsBase& stats) {
 #ifdef ENABLE_TERMINAL_STATE_SUPPORT
             "TerminalTestsSat",
 #endif
-            "AppTests", "AppTestsUnsat", "TransitionTests", "TransitionTestsUnsat",
+            "AppTests", "AppTestsUnsat", "AppTestsCached", "TransitionTests", "TransitionTestsUnsat",
             "NNSelectionTests", "NNSelectionTestsUnsat", "NNAppTests", "NNAppTestsUnsat", "NNTransitionTests", "NNTransitionTestsUnsat", "NNStallingTests", "NNStallingTestsUnsat",
             "ReusedSolutions", "ReusedTransitionExistence", "ReusedTransitionExclusion", "TransitionWithoutWitness"
         },

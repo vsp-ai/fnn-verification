@@ -63,6 +63,7 @@ namespace PLAJA {
 #endif
         APP_TESTS,
         APP_TESTS_UNSAT,
+        APP_TESTS_CACHED,
         TRANSITION_TESTS,
         TRANSITION_TESTS_UNSAT,
         NN_SELECTION_TESTS,

@@ -3,6 +3,7 @@ set(PA_SUCCESSOR_GENERATION_SOURCES
         ${CMAKE_CURRENT_LIST_DIR}/update/update_pa.cpp ${CMAKE_CURRENT_LIST_DIR}/update/update_pa.h
         ${CMAKE_CURRENT_LIST_DIR}/action_op/action_op_abstract.cpp ${CMAKE_CURRENT_LIST_DIR}/action_op/action_op_abstract.h
         ${CMAKE_CURRENT_LIST_DIR}/action_op/action_op_pa.cpp ${CMAKE_CURRENT_LIST_DIR}/action_op/action_op_pa.h
+        ${CMAKE_CURRENT_LIST_DIR}/applicability_cache.cpp ${CMAKE_CURRENT_LIST_DIR}/applicability_cache.h
         ${CMAKE_CURRENT_LIST_DIR}/successor_generator_abstract.cpp ${CMAKE_CURRENT_LIST_DIR}/successor_generator_abstract.h
         ${CMAKE_CURRENT_LIST_DIR}/successor_generator_pa.cpp ${CMAKE_CURRENT_LIST_DIR}/successor_generator_pa.h
         )
