@@ -663,6 +663,12 @@ std::unique_ptr<PAExpression> Parser::parse_PAExpression(const nlohmann::json& i
         paExp->set_predicates(parse_PredicatesExpression(load_label_or_external_if(input.at(JANI::PREDICATES))));
     }
 
+    // invariants:
+    if (input.contains(JANI::INVARIANTS)) {
+        ++object_size;
+        paExp->set_invariants(parse_PredicatesExpression(load_label_or_external_if(input.at(JANI::INVARIANTS))));
+    }
+
     PARSER::check_for_unexpected_element(input, object_size);
     return paExp;
 }

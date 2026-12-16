@@ -140,6 +140,14 @@ namespace Z3_IN_PLAJA {
             variableBounds.emplace(var, std::move(bound));
         }
 
+        /** Conjoin a constraint to the bound of var; every solver that registers the bound gets it. */
+        inline void strengthen_bound(VarId_type var, const z3::expr& constraint) {
+            PLAJA_ASSERT(exists(var))
+            const auto it = variableBounds.find(var);
+            if (it == variableBounds.end()) { variableBounds.emplace(var, constraint); }
+            else { it->second = it->second && constraint; }
+        }
+
         [[nodiscard]] inline bool has_bound(VarId_type var) const {
             PLAJA_ASSERT(exists(var))
             return variableBounds.count(var);

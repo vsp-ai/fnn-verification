@@ -298,6 +298,7 @@ void AstVisitorConst::visit(const PAExpression* exp) {
     AST_CONST_ACCEPT_IF(exp->get_reach(), StateConditionExpression)
     AST_CONST_ACCEPT_IF(exp->get_objective(), ObjectiveExpression)
     AST_CONST_ACCEPT_IF(exp->get_predicates(), PredicatesExpression)
+    AST_CONST_ACCEPT_IF(exp->get_invariants(), PredicatesExpression)
 }
 
 void AstVisitorConst::visit(const PredicatesExpression* exp) { AST_CONST_ITERATOR(exp->predicatesIterator(), Expression) }

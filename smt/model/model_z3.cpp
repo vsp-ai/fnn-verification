@@ -206,6 +206,17 @@ void ModelZ3::generate_steps(StepIndex_type max_step) {
 
     PLAJA_ASSERT(variablesPerStep.size() == get_max_num_step())
 
+    /* State invariants: each invariant (instantiated at step k) is conjoined to the bound of every step-k variable it
+     * mentions, so every solver check that involves one of these variables includes it. */
+    if (_invariants()) {
+        for (; invariantSteps < variablesPerStep.size(); ++invariantSteps) {
+            for (auto it = _invariants()->predicatesIterator(); !it.end(); ++it) {
+                const auto constraint = to_z3_condition(*it, invariantSteps);
+                for (const auto var: Z3_IN_PLAJA::collect_smt_vars(*it, get_state_vars(invariantSteps))) { context->strengthen_bound(var, constraint); }
+            }
+        }
+    }
+
     // policy (FNN):
     if (fnnSupport) {
         PLAJA_ASSERT(interface)

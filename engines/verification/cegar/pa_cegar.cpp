@@ -26,6 +26,8 @@
 #include "engines/verification/cegar/search_statistics_cegar.h"
 #include "engines/verification/cegar/spuriousness_checker.h"
 #include "engines/verification/cegar/spuriousness_result.h"
+#include "engines/verification/cegar/state_invariants.h"
+#include "engines/verification/pa_options.h"
 #include "core/state_base.h"
 
 namespace MODEL_Z3_PA { extern void make_sharable(const PLAJA::Configuration& config); }
@@ -63,6 +65,19 @@ PACegar::PACegar(const SearchEngineConfigPA& config):
     propInfoSub->set_reach(get_pa_expression()->get_reach());
     if constexpr (PLAJA_GLOBAL::enableTerminalStateSupport) { propInfoSub->set_terminal(propertyInfo->get_terminal()); }
     propInfoSub->set_predicates(get_pa_expression()->get_predicates());
+
+    // invariants
+    if (const auto* property_exp = PLAJA_UTILS::cast_ptr_if<PAExpression>(propertyInfo->_property()->get_propertyExpression()); property_exp and property_exp->get_invariants()) {
+        if (config.get_bool_option(PLAJA_OPTION::state_invariants)) {
+            PLAJA::Configuration config_invariants(*config.share_option_parser());
+            config_invariants.set_sharable_const(PLAJA::SharableKey::MODEL, model);
+            config_invariants.set_sharable_const(PLAJA::SharableKey::PROP_INFO, propInfoSub.get());
+            STATE_INVARIANTS::check_inductive(*property_exp->get_invariants(), config_invariants);
+            get_pa_expression()->set_invariants(property_exp->get_invariants()->deepCopy());
+            propInfoSub->set_invariants(get_pa_expression()->get_invariants());
+            PLAJA_LOG(PLAJA_UTILS::string_f("Using %zu proven state invariant(s).", property_exp->get_invariants()->get_number_predicates()))
+        } else { PLAJA_LOG("Ignoring the state invariants of the property, see --state-invariants.") }
+    } else if (config.get_bool_option(PLAJA_OPTION::state_invariants)) { PLAJA_LOG("Warning: --state-invariants is set, but the property has no invariants.") }
 
     PLAJA_ASSERT_EXPECT(config.size_sharable() == 1)
     PLAJA_ASSERT_EXPECT(config.size_sharable_ptr() == 1) // stats

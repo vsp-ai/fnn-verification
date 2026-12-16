@@ -48,6 +48,7 @@ ModelSmt::ModelSmt(std::shared_ptr<PLAJA::SmtContext>&& context, const PLAJA::Co
         if constexpr (PLAJA_GLOBAL::enableTerminalStateSupport) { set_non_terminal(prop_info->get_terminal() ? prop_info->get_terminal()->deepCopy_Exp() : nullptr, true); }
 
         predicates = prop_info->get_predicates();
+        invariants = prop_info->get_invariants();
     }
 
     modelInfo = &model->get_model_information();

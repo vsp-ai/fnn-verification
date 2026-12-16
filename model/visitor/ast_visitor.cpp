@@ -304,6 +304,7 @@ void AstVisitor::visit(PAExpression* exp) {
     AST_ACCEPT_IF(exp->get_reach, exp->set_reach, StateConditionExpression)
     AST_ACCEPT_IF(exp->get_objective, exp->set_objective, ObjectiveExpression)
     AST_ACCEPT_IF(exp->get_predicates, exp->set_predicates, PredicatesExpression)
+    AST_ACCEPT_IF(exp->get_invariants, exp->set_invariants, PredicatesExpression)
 }
 
 void AstVisitor::visit(PredicatesExpression* exp) { AST_ITERATOR(exp->predicatesIterator(), Expression) }

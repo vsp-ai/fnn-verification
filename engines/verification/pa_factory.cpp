@@ -92,6 +92,7 @@ void PACegarFactory::add_options(PLAJA::OptionParser& option_parser) const {
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::pa_state_aware, PLAJA_OPTION_DEFAULT::pa_state_aware);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::check_policy_spuriousness, PLAJA_OPTION_DEFAULT::check_policy_spuriousness);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::compute_wp, PLAJA_OPTION_DEFAULT::compute_wp);
+    OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::state_invariants, PLAJA_OPTION_DEFAULT::state_invariants);
     STMT_IF_LAZY_PA(OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::lazy_pa_state, PLAJA_OPTION_DEFAULT::lazy_pa_state);)
     STMT_IF_LAZY_PA(OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::lazy_pa_app, PLAJA_OPTION_DEFAULT::lazy_pa_app);)
     STMT_IF_LAZY_PA(OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::lazy_pa_sel, PLAJA_OPTION_DEFAULT::lazy_pa_sel);)
@@ -147,6 +148,7 @@ void PACegarFactory::print_options() const {
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::pa_state_aware, PLAJA_OPTION_DEFAULT::pa_state_aware, "Spuriousness check is aware of abstract state path.");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::check_policy_spuriousness, PLAJA_OPTION_DEFAULT::check_policy_spuriousness, "Check policy-spuriousness exactly (experimental).");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::compute_wp, PLAJA_OPTION_DEFAULT::compute_wp, "Apply weakest precondition for refinement. Required for completeness if pa-state-aware is not set.");
+    OPTION_PARSER::print_bool_option(PLAJA_OPTION::state_invariants, PLAJA_OPTION_DEFAULT::state_invariants, "Add the state invariants of the property (key \"invariants\") to every Z3 and PB check, after proving that they are inductive.");
     STMT_IF_LAZY_PA(OPTION_PARSER::print_bool_option(PLAJA_OPTION::lazy_pa_state, PLAJA_OPTION_DEFAULT::lazy_pa_state, "Perform abstract state related refinement in CEGAR loop lazily.");)
     STMT_IF_LAZY_PA(OPTION_PARSER::print_bool_option(PLAJA_OPTION::lazy_pa_app, PLAJA_OPTION_DEFAULT::lazy_pa_app, "Perform operator applicability related refinement in CEGAR loop lazily.");)
     STMT_IF_LAZY_PA(OPTION_PARSER::print_bool_option(PLAJA_OPTION::lazy_pa_sel, PLAJA_OPTION_DEFAULT::lazy_pa_sel, "Perform (policy) selection related refinement in CEGAR loop lazily.");)

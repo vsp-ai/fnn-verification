@@ -602,6 +602,7 @@ void ToJSON_Visitor::visit(const PAExpression* exp) {
     JSON_ACCEPT_IF(exp->get_reach(), JANI::REACH)
     JSON_ACCEPT_IF(exp->get_objective(), JANI::OBJECTIVE)
     if (exp->get_predicates()) { JSON_ITERATOR_IF(exp->get_predicates()->predicatesIterator(), JANI::PREDICATES, exp->get_predicates()->get_number_predicates()) }
+    if (exp->get_invariants()) { JSON_ITERATOR_IF(exp->get_invariants()->predicatesIterator(), JANI::INVARIANTS, exp->get_invariants()->get_number_predicates()) }
     JSON_RETURN
 }
 

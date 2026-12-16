@@ -65,7 +65,7 @@ namespace JANI {
     extern const std::string NAME;
     extern const std::string OP;
     extern const std::string PREDICATES;
-    extern const std::string PROBABILITY;
+    extern const std::string INVARIANTS;    extern const std::string PROBABILITY;
     extern const std::string PROPERTIES;
     extern const std::string RATE;
     extern const std::string REACH;

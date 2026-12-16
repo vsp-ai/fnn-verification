@@ -3,6 +3,7 @@
 #include "model/ast/assignment.h"
 #include "model/ast/expression/binary_op_expression.h"
 #include "model/ast/expression/bool_value_expression.h"
+#include "model/ast/expression/non_standard/predicates_expression.h"
 #include "model/ast/expression/special_cases/linear_expression.h"
 #include "model/ast/expression/special_cases/nary_expression.h"
 #include "model/ast/expression/unary_op_expression.h"
@@ -282,6 +283,18 @@ public:
     PB::Literal reify_expression(PB::Formula& formula, const Expression& expression,
                                  StateCopy copy, const std::string& name) {
         return expression_literal(formula, expression, copy, name);
+    }
+
+    /* Constraints on every state: the variable domains and the state invariants. */
+    void state_constraints(PB::Formula& formula, StateCopy copy) {
+        state_domain(formula, copy);
+        const auto* invariants = query.modelZ3 ? query.modelZ3->_invariants() : nullptr;
+        if (not invariants) { return; }
+        std::size_t index = 0;
+        for (auto it = invariants->predicatesIterator(); !it.end(); ++it, ++index) {
+            const auto name = "invariant_" + std::to_string(index) + (copy == StateCopy::Current ? "_cur" : "_succ");
+            formula.add_fixed(expression_literal(formula, *it, copy, name), true);
+        }
     }
 
     /* Domain of every state variable: exactly one value, bits at most ub - lb, or x >= v + 1 implies x >= v. */
@@ -586,8 +599,8 @@ PB::Formula FNN_PB::build_fresh_formula(const QueryContext& query, IntEncoding e
     validate_base_query(query);
     Builder builder(query, encoding);
     PB::Formula formula;
-    builder.state_domain(formula, StateCopy::Current);
-    if (query.useUpdate or query.useTargetState) { builder.state_domain(formula, StateCopy::Successor); }
+    builder.state_constraints(formula, StateCopy::Current);
+    if (query.useUpdate or query.useTargetState) { builder.state_constraints(formula, StateCopy::Successor); }
     auto nodes = builder.fnn_constraints(formula);
     {
         builder.abstract_state(formula, *query.source, StateCopy::Current);
@@ -635,8 +648,8 @@ FNN_PB::IncrementalFormula FNN_PB::build_incremental_formula(const QueryContext&
     if (not error.empty()) { throw std::runtime_error("unsupported PB incremental query: " + error); }
     Builder builder(query, encoding);
     IncrementalFormula cached;
-    builder.state_domain(cached.formula, StateCopy::Current);
-    builder.state_domain(cached.formula, StateCopy::Successor);
+    builder.state_constraints(cached.formula, StateCopy::Current);
+    builder.state_constraints(cached.formula, StateCopy::Successor);
     auto nodes = builder.fnn_constraints(cached.formula);
     builder.output_constraints(cached.formula, nodes);
     {

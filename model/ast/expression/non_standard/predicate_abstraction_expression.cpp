@@ -35,6 +35,8 @@ void PAExpression::set_goal_objective(std::unique_ptr<Expression>&& goal_objecti
 
 void PAExpression::set_predicates(std::unique_ptr<PredicatesExpression>&& predicates_r) { predicates = std::move(predicates_r); }
 
+void PAExpression::set_invariants(std::unique_ptr<PredicatesExpression>&& invariants_r) { invariants = std::move(invariants_r); }
+
 /* Getter. */
 
 const Expression* PAExpression::get_objective_goal() const { return objective ? objective->get_goal() : nullptr; }
@@ -57,6 +59,7 @@ std::unique_ptr<PAExpression> PAExpression::deep_copy() const {
     if (reach) { copy->set_reach(reach->deepCopy_Exp()); }
     if (objective) { copy->set_objective(objective->deep_copy()); }
     if (predicates) { copy->set_predicates(predicates->deepCopy()); }
+    if (invariants) { copy->set_invariants(invariants->deepCopy()); }
     return copy;
 }
 

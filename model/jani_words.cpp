@@ -61,6 +61,7 @@ namespace JANI {
     const std::string METADATA { "metadata" }; // NOLINT(cert-err58-cpp)
     const std::string OP { "op" }; // NOLINT(cert-err58-cpp)
     const std::string PREDICATES { "predicates" }; // NOLINT(cert-err58-cpp)
+    const std::string INVARIANTS { "invariants" }; // NOLINT(cert-err58-cpp)
     const std::string PROBABILITY { "probability" }; // NOLINT(cert-err58-cpp)
     const std::string PROPERTIES { "properties" }; // NOLINT(cert-err58-cpp)
     const std::string NAME { "name" }; // NOLINT(cert-err58-cpp)

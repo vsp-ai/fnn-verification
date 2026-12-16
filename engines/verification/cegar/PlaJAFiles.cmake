@@ -7,5 +7,6 @@ set(CEGAR_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/selection_refinement.cpp ${CMAKE_CURRENT_LIST_DIR}/selection_refinement.h
     ${CMAKE_CURRENT_LIST_DIR}/spuriousness_checker.cpp ${CMAKE_CURRENT_LIST_DIR}/spuriousness_checker.h
     ${CMAKE_CURRENT_LIST_DIR}/path_existence_checker.cpp ${CMAKE_CURRENT_LIST_DIR}/path_existence_checker.h
+    ${CMAKE_CURRENT_LIST_DIR}/state_invariants.cpp ${CMAKE_CURRENT_LIST_DIR}/state_invariants.h
     ${CMAKE_CURRENT_LIST_DIR}/pa_cegar.cpp ${CMAKE_CURRENT_LIST_DIR}/pa_cegar.h
 )

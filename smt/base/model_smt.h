@@ -43,6 +43,7 @@ protected:
     FIELD_IF_TERMINAL_STATE_SUPPORT(std::unique_ptr<Expression> nonTerminal;)
     FIELD_IF_TERMINAL_STATE_SUPPORT(std::unique_ptr<Expression> reachNonTerminal;)
     const PredicatesExpression* predicates; // To be used by PA-based SMT-models.
+    const PredicatesExpression* invariants = nullptr; // State invariants, see ModelZ3::generate_steps.
 
     std::shared_ptr<SuccessorGeneratorC> successorGenerator;
 
@@ -127,6 +128,8 @@ public:
     /* Predicates. */
 
     [[nodiscard]] inline const PredicatesExpression* _predicates() const { return predicates; }
+
+    [[nodiscard]] inline const PredicatesExpression* _invariants() const { return invariants; }
 
     [[nodiscard]] std::size_t get_number_predicates() const;
 

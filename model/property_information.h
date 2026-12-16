@@ -38,6 +38,7 @@ private:
 #endif
     const Expression* costExp;
     const PredicatesExpression* predicates;
+    const PredicatesExpression* invariants = nullptr; // Only set if the engine uses them.
     const ObjectiveExpression* learningObjective;
     std::unique_ptr<Jani2Interface> interface;
 
@@ -70,6 +71,8 @@ public:
     inline void set_cost(const Expression* cost) { costExp = cost; }
 
     inline void set_predicates(const PredicatesExpression* predicates_) { predicates = predicates_; }
+
+    inline void set_invariants(const PredicatesExpression* invariants_) { invariants = invariants_; }
 
     inline void set_learning_objective(const ObjectiveExpression* learning_objective) { learningObjective = learning_objective; }
 
@@ -115,6 +118,8 @@ public:
     [[nodiscard]] inline const Expression* get_cost() const { return costExp; }
 
     [[nodiscard]] inline const PredicatesExpression* get_predicates() const { return predicates; }
+
+    [[nodiscard]] inline const PredicatesExpression* get_invariants() const { return invariants; }
 
     [[nodiscard]] inline const ObjectiveExpression* get_learning_objective() const { return learningObjective; }
 

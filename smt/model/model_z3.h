@@ -35,6 +35,7 @@ protected:
 
     std::unordered_map<ConstantIdType, Z3_IN_PLAJA::VarId_type> constants; // Array constants will not be inlined.
     std::vector<std::unique_ptr<Z3_IN_PLAJA::StateVarsInZ3>> variablesPerStep;
+    std::size_t invariantSteps = 0; // Steps whose variable bounds already carry the state invariants
 
     std::unique_ptr<z3::expr> startZ3;
     std::unique_ptr<z3::expr> startZ3WithInit;
