@@ -47,12 +47,6 @@ namespace PLAJA_GLOBAL {
     constexpr bool queryPerBranchInit = false;
 #endif
 
-#ifdef QUERY_PER_BRANCH_EXPANSION
-    constexpr bool queryPerBranchExpansion = true;
-#else
-    constexpr bool queryPerBranchExpansion = false;
-#endif
-
     /******************************************************************************************************************/
 
 #ifdef PA_ONLY_REACHABILITY

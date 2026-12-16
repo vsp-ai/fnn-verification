@@ -59,6 +59,7 @@ protected:
     bool goalPathSearch;
     bool optimalSearch;
     bool incOpAppTest;
+    bool queryPerBranch; // Check each predicate value when enumerating the successors.
 
     bool mayBeTerminal;
     bool intervalRefinement = false;

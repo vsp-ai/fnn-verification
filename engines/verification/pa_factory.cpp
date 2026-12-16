@@ -73,6 +73,7 @@ void PACegarFactory::add_options(PLAJA::OptionParser& option_parser) const {
     PLAJA_OPTION::add_initial_state_enum(option_parser);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::search_per_start, PLAJA_OPTION_DEFAULT::search_per_start);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::inc_op_app_test, PLAJA_OPTION_DEFAULT::inc_op_app_test);
+    OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::query_per_branch, PLAJA_OPTION_DEFAULT::query_per_branch);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::pa_app_cache, PLAJA_OPTION_DEFAULT::pa_app_cache);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::predicate_relations, PLAJA_OPTION_DEFAULT::predicate_relations);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::predicate_entailments, PLAJA_OPTION_DEFAULT::predicate_entailments);
@@ -119,6 +120,7 @@ void PACegarFactory::print_options() const {
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::inc_op_app_test, PLAJA_OPTION_DEFAULT::inc_op_app_test, "Apply operator applicability tests incrementally, i.e, per-operator expansion.", true);
     OPTION_PARSER::print_additional_specification("For selection tests or applicability filtering, it may improve performance to check applicability for all operators per-abstract-source-state expansion at once.");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::pa_app_cache, PLAJA_OPTION_DEFAULT::pa_app_cache, "Cache operator applicability tests per CEGAR iteration, keyed by the operator, the locations and the predicates connected to its guard.", true);
+    OPTION_PARSER::print_bool_option(PLAJA_OPTION::query_per_branch, PLAJA_OPTION_DEFAULT::query_per_branch, "Check satisfiability for each predicate value when enumerating successor states, instead of only for complete states.");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::predicate_relations, PLAJA_OPTION_DEFAULT::predicate_relations, "PA state expansion (and PA start state enumeration) reflect binary predicate relations.");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::predicate_entailments, PLAJA_OPTION_DEFAULT::predicate_entailments, "PA state expansion computes predicate truth values entailed by the action operator and the abstract source state.");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::incremental_search, PLAJA_OPTION_DEFAULT::incremental_search, "Run search in CEGAR loop incrementally.");

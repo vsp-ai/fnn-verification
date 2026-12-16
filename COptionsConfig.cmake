@@ -15,7 +15,6 @@ SET(REACH_MAY_BE_TERMINAL ON) # Reach states may be terminal -- disable to encod
 
 set(LAZY_PA OFF)
 set(QUERY_PER_BRANCH_INIT ON) # Query satisfiability for each predicate set during initial state enumeration.
-set(QUERY_PER_BRANCH_EXPANSION OFF) # Query satisfiability for each predicate set during the predicate state enumeration of expansion.
 set(ENABLE_HEURISTIC_SEARCH_PA ON) # Enable heuristic search options for predicate abstraction.
 
 set(PA_ONLY_REACHABILITY ON) # Only check for reachability, skipping redundant transition tests.

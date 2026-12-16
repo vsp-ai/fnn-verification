@@ -71,6 +71,7 @@ ExpansionPABase::ExpansionPABase(const SearchEngineConfigPA& config, bool goal_p
     , goalPathSearch(goal_path_search)
     , optimalSearch(optimal_search)
     , incOpAppTest(config.get_bool_option(PLAJA_OPTION::inc_op_app_test) and not(PLAJA_GLOBAL::enableApplicabilityFiltering and opApp))
+    , queryPerBranch(config.get_bool_option(PLAJA_OPTION::query_per_branch))
     , mayBeTerminal(true)
     , intervalRefinement(witness_interval)
     CONSTRUCT_IF_DEBUG(expectExactTerminalCheck(PLAJA_GLOBAL::enableTerminalStateSupport and config.has_bool_option(PLAJA_OPTION::terminal_as_preds) and config.get_bool_option(PLAJA_OPTION::terminal_as_preds)))
@@ -768,53 +769,33 @@ void ExpansionPABase::enumerate_pa_states(PredicateState& pred_state, PredicateT
         } else {
             PLAJA_ASSERT(pred_state.is_undefined(pred_index))
 
-            /* First branch */
-            if constexpr (PLAJA_GLOBAL::queryPerBranchExpansion) {
-                solver->push();
-                access_transition_struct()._update()->add_predicate_to_solver(*solver, pred_index, true);
-            }
+            for (const bool value: { true, false }) {
 
-            if (not PLAJA_GLOBAL::queryPerBranchExpansion or solver->check()) {
+                if (queryPerBranch) {
+                    solver->push();
+                    access_transition_struct()._update()->add_predicate_to_solver(*solver, pred_index, value);
+                }
 
-                pred_state.push_layer();
-                pred_state.set(pred_index, true);
-                if (predicateRelations) { predicateRelations->fix_predicate_state_asc_if_non_lazy(pred_state, pred_index); }
+                if (not queryPerBranch or solver->check()) {
 
-                predicate_traverser.next(pred_state);
+                    pred_state.push_layer();
+                    pred_state.set(pred_index, value);
+                    if (predicateRelations) { predicateRelations->fix_predicate_state_asc_if_non_lazy(pred_state, pred_index); }
 
-                enumerate_pa_states(pred_state, predicate_traverser);
+                    predicate_traverser.next(pred_state);
 
-                predicate_traverser.previous();
-                pred_state.pop_layer();
+                    enumerate_pa_states(pred_state, predicate_traverser);
+
+                    predicate_traverser.previous();
+                    pred_state.pop_layer();
+
+                }
+
+                if (queryPerBranch) { solver->pop(); }
 
                 if (access_hit_return()) { return; } // PATH_SEARCH: termination condition.
+
             }
-
-            if constexpr (PLAJA_GLOBAL::queryPerBranchExpansion) { solver->pop(); }
-            /* End first branch */
-
-            /* Second branch */
-            if constexpr (PLAJA_GLOBAL::queryPerBranchExpansion) {
-                solver->push();
-                access_transition_struct()._update()->add_predicate_to_solver(*solver, pred_index, false);
-            }
-
-            if (not PLAJA_GLOBAL::queryPerBranchExpansion or solver->check()) {
-
-                pred_state.push_layer();
-                pred_state.set(pred_index, false);
-                if (predicateRelations) { predicateRelations->fix_predicate_state_asc_if_non_lazy(pred_state, pred_index); }
-
-                predicate_traverser.next(pred_state);
-
-                enumerate_pa_states(pred_state, predicate_traverser);
-
-                predicate_traverser.previous();
-                pred_state.pop_layer();
-            }
-
-            if constexpr (PLAJA_GLOBAL::queryPerBranchExpansion) { solver->pop(); }
-            /* End second branch */
 
         }
 
@@ -850,7 +831,8 @@ void ExpansionPABase::compute_transition(PredicateState& pred_state) {
 
     /* SMT checks. */
 
-    if ((PLAJA_GLOBAL::queryPerBranchExpansion or transition_test()) and policy_transition_test()) {
+    // Also with queryPerBranch, where the transition is known to exist: the test computes a witness, and the policy check can reuse it.
+    if (transition_test() and policy_transition_test()) {
         handle_transition_existence(target_node);
     } else if (PLAJA_GLOBAL::useIncMt and not PLAJA_GLOBAL::useRefReg and not target_node.is_reached()) { searchSpace->unregister_state_if_possible(target_node.get_id()); }
 
