@@ -77,6 +77,26 @@ For instance,
 ```
 runs PA_CEGAR for each property of the model, and `--prop 1` picks the property with index 1.
 
+The refinement of `PA_CEGAR` has four optional components. All are off by default and can be combined,
+except `--policy-interpolation` with `--fnn-wp`.
+
+| Option | What it does |
+|---|---|
+| `--state-invariants true` | adds the invariants of the property to every solver query |
+| `--contextual-wp true` | simplifies each weakest precondition with the abstract state of the path it is computed on |
+| `--policy-interpolation true` | refines a policy conflict with one linear inequality learned from sampled states (FNN only) |
+| `--fnn-wp true` | refines a policy conflict with the few FNN conditions that are open in its abstract state (FNN only) |
+
+If a component finds no refinement, the standard refinement is used. `--policy-interpolation` and `--fnn-wp` stop
+searching after 10 and 60 seconds, so a run close to these limits can differ from one machine to another.
+
+Invariants are written in the property, next to its predicates, as a list of JANI expressions with the key
+`invariants`. Z3 first proves that they hold in every start state and are preserved by every operator, except from
+terminal and unsafe states, where a run ends. If this fails, PlaJA stops with an error.
+
+`--query-per-branch true` checks each predicate value on its own when successor states are enumerated. It finds the same
+states. It is much faster on models with many related predicates, such as the Autobahn benchmarks.
+
 `--stats-file <file>` appends the main statistics of each run to a CSV file; with `--stats-verbose` it writes all statistics.
 
 

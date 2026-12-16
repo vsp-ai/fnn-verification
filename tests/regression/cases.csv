@@ -12,6 +12,10 @@ milp-safe,milp,twl_icy-fixed_nop_10_8,fnn/fnn-nn-32_32-kl.json,,yes
 pb-inc-unsafe,pb-inc,beluga_6_3_3,fnn/fnn-nn-32_32-ce.json,--pb-int-encoding onehot,yes
 pb-inc-unsafe-binary,pb-inc,beluga_6_3_3,fnn/fnn-nn-32_32-ce.json,--pb-int-encoding binary,yes
 pb-inc-unsafe-thermometer,pb-inc,beluga_6_3_3,fnn/fnn-nn-32_32-ce.json,--pb-int-encoding thermometer,yes
+fnn-wp,pb-inc,blocksworld_ci_4_3,fnn/fnn-nn-32_32-kl.json,--fnn-wp true,yes
+query-per-branch,pb-inc,beluga_6_3_3,fnn/fnn-nn-32_32-ce.json,--query-per-branch true,yes
+contextual-wp,pb-inc,beluga_4_2_2,fnn/fnn-nn-32_32-mse.json,--contextual-wp true,yes
+policy-interpolation,pb-inc,blocksworld_ca_4_3,fnn/fnn-nn-64_64-mse.json,--policy-interpolation true,yes
 eval-nn-max-length,eval,twl_icy-fixed_park_8_8,nn-32_32.nnet,,
 eval-nn-dead-end,eval,owl_icy-fixed_park_10_8,nn-32_32.nnet,,yes
 eval-fnn-failure,eval,owl_det_8_8,fnn/fnn-nn-32_32-mse.json,,yes
