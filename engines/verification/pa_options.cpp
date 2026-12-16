@@ -31,6 +31,7 @@ namespace PLAJA_OPTION {
     const std::string check_policy_spuriousness("check-policy-spuriousness"); // NOLINT(cert-err58-cpp)
     const std::string compute_wp("compute-wp"); // NOLINT(cert-err58-cpp)
     const std::string state_invariants("state-invariants"); // NOLINT(cert-err58-cpp)
+    const std::string contextual_wp("contextual-wp"); // NOLINT(cert-err58-cpp)
     FIELD_IF_LAZY_PA(const std::string lazy_pa_state("lazy-pa-state");) // NOLINT(cert-err58-cpp)
     FIELD_IF_LAZY_PA(const std::string lazy_pa_app("lazy-pa-app");) // NOLINT(cert-err58-cpp)
     FIELD_IF_LAZY_PA(const std::string lazy_pa_sel("lazy-pa-sel");) // NOLINT(cert-err58-cpp)

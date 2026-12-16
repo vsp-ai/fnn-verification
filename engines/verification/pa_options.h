@@ -32,6 +32,7 @@ namespace PLAJA_OPTION {
     extern const std::string check_policy_spuriousness;
     extern const std::string compute_wp;
     extern const std::string state_invariants;
+    extern const std::string contextual_wp;
     FIELD_IF_LAZY_PA(extern const std::string lazy_pa_state;)
     FIELD_IF_LAZY_PA(extern const std::string lazy_pa_app;)
     FIELD_IF_LAZY_PA(extern const std::string lazy_pa_sel;)
@@ -65,6 +66,7 @@ namespace PLAJA_OPTION_DEFAULT {
     constexpr bool check_policy_spuriousness(true);
     constexpr bool compute_wp(true);
     constexpr bool state_invariants(false);
+    constexpr bool contextual_wp(false);
     FIELD_IF_LAZY_PA(constexpr bool lazy_pa_state(PLAJA_GLOBAL::lazyPA);)
     FIELD_IF_LAZY_PA(constexpr bool lazy_pa_app(false);)
     FIELD_IF_LAZY_PA(constexpr bool lazy_pa_sel(PLAJA_GLOBAL::lazyPA);)

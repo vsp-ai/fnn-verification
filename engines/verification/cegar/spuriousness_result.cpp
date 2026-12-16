@@ -6,6 +6,8 @@
 
 #include <unordered_map>
 #include "engines/verification/cegar/spuriousness_result.h"
+#include "engines/verification/cegar/contextual_wp.h"
+#include "engines/verification/cegar/path_existence_checker.h"
 #include "core/option_parser/option_parser.h"
 #include "model/ast/expression/lvalue_expression.h"
 #include "model/ast/assignment.h"
@@ -105,6 +107,7 @@ SpuriousnessResult::SpuriousnessResult(const PredicatesStructure& predicates, st
     CONSTRUCT_IF_LAZY_PA(doLocalRefinement(false))
     , pathWpIn(new PathWP())
     , pathWpOut(new PathWP())
+    , contextualWpChecker(nullptr)
     , globalPredicatesAdded(0)
     , localPredicatesAdded(0) {
 }
@@ -295,6 +298,12 @@ void SpuriousnessResult::add_refinement_predicate_wp(std::unique_ptr<Expression>
     compute_wp();
 }
 
+void SpuriousnessResult::add_refinement_predicates_wp(std::list<std::unique_ptr<Expression>>&& refinement_preds, const PathExistenceChecker& checker, ActionLabel_type action) {
+    for (auto& pred: refinement_preds) { add_refinement_predicate(std::move(pred), get_spurious_prefix_length()); }
+    if (predicates->do_contextual_wp()) { compute_contextual_wp(checker, true, &action); }
+    else { compute_wp(); }
+}
+
 void SpuriousnessResult::add_refinement_predicate(std::unique_ptr<Expression>&& refinement_pred) {
     PLAJA_ASSERT(refinement_pred.get())
     PLAJA_ASSERT_EXPECT(TO_NORMALFORM::normalize_and_split(*refinement_pred, true).size() == 1)
@@ -365,7 +374,7 @@ void SpuriousnessResult::update_stats(PLAJA::StatsBase& stats) {
 
 /** Compute wp .*******************************************************************************************************/
 
-void SpuriousnessResult::compute_wp() {
+void SpuriousnessResult::compute_wp(ContextualWp* contextual_wp) {
 
     PLAJA_ASSERT(pathWpIn->get_path_size() == get_spurious_prefix_length() + 1)
 
@@ -377,6 +386,13 @@ void SpuriousnessResult::compute_wp() {
 
         for (const auto& pred: pathWpIn->wp_per_step(path_it.get_successor_step())) {
             auto pred_sub = var_sub.substitute(*pred, sub_non_det);
+
+            if (contextual_wp) {
+                bool is_constant = false;
+                auto simplified = contextual_wp->simplify(pred_sub ? *pred_sub : *pred, path_it.get_step(), is_constant);
+                if (is_constant) { continue; } // Decided in the abstract state: neither added nor propagated.
+                if (simplified) { pred_sub = std::move(simplified); }
+            }
 
             if (pred_sub) {
 
@@ -436,8 +452,46 @@ void SpuriousnessResult::compute_wp_internals() {
         }
     }
 
-    compute_wp();
+    if (contextualWpChecker) { compute_contextual_wp(*contextualWpChecker, pathInstance->includes_init(), nullptr); }
+    else { compute_wp(); }
 
+}
+
+void SpuriousnessResult::compute_contextual_wp(const PathExistenceChecker& checker, bool include_init, const ActionLabel_type* selected_label) {
+    PLAJA_ASSERT(predicates->do_compute_wp())
+
+    std::list<std::pair<StepIndex_type, std::unique_ptr<Expression>>> wp_input; // For the fallback.
+    for (StepIndex_type step = 0; step < pathWpIn->get_path_size(); ++step) {
+        for (const auto& pred: pathWpIn->wp_per_step(step)) { wp_input.emplace_back(step, pred->deepCopy_Exp()); }
+    }
+
+    ContextualWp contextual_wp(*path, checker);
+    compute_wp(&contextual_wp);
+    if (contextual_wp.get_num_simplified() == 0) { return; } // Identical to standard wp.
+
+    constexpr double timeout_ms = 60000;
+    const bool eliminated = checker.check_refined_prefix(*path, get_spurious_prefix_length(), get_wp_predicates(), include_init, selected_label, timeout_ms) == PathExistenceChecker::RefinedPrefix::Eliminated;
+    PLAJA_LOG(PLAJA_UTILS::string_f("Contextual wp: simplified %zu predicate(s)%s.", contextual_wp.get_num_simplified(), eliminated ? "" : ", falling back to standard wp"))
+    if (eliminated) { return; }
+
+    discard_wp_predicates();
+    for (auto& [step, pred]: wp_input) { pathWpIn->add_predicate(std::move(pred), step); }
+    compute_wp();
+}
+
+std::list<const Expression*> SpuriousnessResult::get_wp_predicates() const {
+    std::list<const Expression*> wp_predicates;
+    for (StepIndex_type step = 0; step < pathWpOut->get_path_size(); ++step) {
+        for (const auto& pred: pathWpOut->wp_per_step(step)) { wp_predicates.push_back(pred.get()); }
+    }
+    return wp_predicates;
+}
+
+void SpuriousnessResult::discard_wp_predicates() {
+    for (StepIndex_type step = 0; step < pathWpOut->get_path_size(); ++step) {
+        for (const auto& pred: pathWpOut->wp_per_step(step)) { get_new_predicates(step).erase(pred.get()); }
+        pathWpOut->clear(step);
+    }
 }
 
 void SpuriousnessResult::add_wp_out(std::unique_ptr<Expression>&& pred, StepIndex_type step) {

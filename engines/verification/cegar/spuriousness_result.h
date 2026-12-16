@@ -50,6 +50,8 @@ private:
     std::list<std::unique_ptr<Expression>> globalPredicates;
     std::pair<ExpressionSet, ExpressionSet> globalPredicatesSet;
 
+    const PathExistenceChecker* contextualWpChecker; // Set iff wp computation of refine is contextual.
+
     PredicatesNumber_type globalPredicatesAdded; // Stats during refine.
     PredicatesNumber_type localPredicatesAdded;
 
@@ -72,7 +74,9 @@ private:
 
     ExpressionSet& get_new_predicates(StepIndex_type step);
 
-    void compute_wp();
+    void compute_wp(class ContextualWp* contextual_wp = nullptr);
+    /** Contextual wp; standard wp if the simplified predicates do not eliminate the abstract path up to the spurious step. */
+    void compute_contextual_wp(const PathExistenceChecker& checker, bool include_init, const ActionLabel_type* selected_label);
     void compute_wp_internals();
     void add_wp_out(std::unique_ptr<Expression>&& pred, StepIndex_type step);
 
@@ -84,6 +88,8 @@ public:
     [[nodiscard]] inline const PredicatesStructure& get_predicates() const { return *predicates; }
 
     [[nodiscard]] inline const SolutionCheckerInstancePaPath& get_path_instance() const { return *pathInstance; }
+
+    [[nodiscard]] inline const AbstractPath& get_path() const { return *path; }
 
     [[nodiscard]] const ExpressionSet* get_used_predicates(StepIndex_type step) const;
 
@@ -127,6 +133,13 @@ public:
 
     /** Immediately trigger wp computation for added predicate. */
     void add_refinement_predicate_wp(std::unique_ptr<Expression>&& refinement_pred);
+
+    /** Immediately trigger wp computation for predicates of a policy refinement; contextual wp if enabled. */
+    void add_refinement_predicates_wp(std::list<std::unique_ptr<Expression>>&& refinement_preds, const PathExistenceChecker& checker, ActionLabel_type action);
+
+    /** Predicates added by completed wp computations, and their removal. */
+    [[nodiscard]] std::list<const Expression*> get_wp_predicates() const;
+    void discard_wp_predicates();
 
     /** Predicate is not associated with a path step & will not be feed to wp computation. */
     void add_refinement_predicate(std::unique_ptr<Expression>&& refinement_pred);

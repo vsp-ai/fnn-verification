@@ -28,6 +28,7 @@ PredicatesStructure::PredicatesStructure(const PLAJA::Configuration& config, Pre
     CONSTRUCT_IF_LAZY_PA(lazyPaSel(config.get_bool_option(PLAJA_OPTION::lazy_pa_sel)))
     CONSTRUCT_IF_LAZY_PA(lazyPaTarget(config.get_bool_option(PLAJA_OPTION::lazy_pa_target)))
     , computeWp(config.get_bool_option(PLAJA_OPTION::compute_wp))
+    , contextualWp(computeWp and config.get_bool_option(PLAJA_OPTION::contextual_wp))
     , addGuards(config.is_flag_set(PLAJA_OPTION::add_guards))
     , addPredicates(config.is_flag_set(PLAJA_OPTION::add_predicates))
     , excludeEntailments(config.get_bool_option(PLAJA_OPTION::exclude_entailments))

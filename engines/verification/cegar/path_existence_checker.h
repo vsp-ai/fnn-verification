@@ -31,6 +31,8 @@
 
 class SolutionCheckerInstancePaPath;
 
+namespace z3 { class solver; }
+
 class PathExistenceChecker final {
 
 private:
@@ -73,6 +75,9 @@ private:
     [[nodiscard]] std::unique_ptr<SpuriousnessResult> check_policy_incrementally_nn(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const class SelectionRefinement& selection_refinement);
 
 public:
+    /** Result of check_refined_prefix. */
+    enum class RefinedPrefix { Eliminated, Exists, Unknown };
+
     explicit PathExistenceChecker(const PLAJA::Configuration& configuration, const PredicatesStructure& predicates);
     ~PathExistenceChecker();
     DELETE_CONSTRUCTOR(PathExistenceChecker)
@@ -97,6 +102,21 @@ public:
 
     [[nodiscard]] bool check_start(const AbstractState& abstract_state, bool include_model_init);
     [[nodiscard]] std::unique_ptr<SpuriousnessResult> check_incrementally(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem);
+
+    /**
+     * Does the abstract path up to step still exist after adding new predicates to the abstraction?
+     * Abstract paths only require that the concrete states of consecutive steps agree on the predicates. The policy has to
+     * select the labels of the path before step; if selected_label is given, it also has to select this label at step.
+     */
+    [[nodiscard]] RefinedPrefix check_refined_prefix(const AbstractPath& path, StepIndex_type step, const std::list<const Expression*>& new_preds, bool include_init, const ActionLabel_type* selected_label, double timeout_ms) const;
+
+    [[nodiscard]] inline ModelZ3PA& get_model_z3() const { return *modelZ3; }
+
+    /** Non-terminal condition must be encoded in addition to the abstract states of a path. */
+    [[nodiscard]] inline bool encode_non_terminal() const { return check_terminal(true); }
+
+    /** Limit the time of each check to timeout_ms and the remaining time of the engine. */
+    static void set_timeout(z3::solver& solver, double timeout_ms);
 
     /* Applicable if path is non-spuriousness under standard PA. */
     [[nodiscard]] std::unique_ptr<SpuriousnessResult> check_policy_incrementally(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const class SelectionRefinement& selection_refinement);

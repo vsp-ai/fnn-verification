@@ -37,6 +37,7 @@ private:
     FIELD_IF_LAZY_PA(bool lazyPaSel;)
     FIELD_IF_LAZY_PA(bool lazyPaTarget;)
     bool computeWp;
+    bool contextualWp;
     bool addGuards; // whether to compute WP of *all* guards on the path
     bool addPredicates; // whether to compute WP of each predicate value (respectively its negation) on the path
     bool excludeEntailments; // exclude the guards and predicates above if entailed on the path (in this case: the guards/predicates are to be checked and added externally)
@@ -82,6 +83,8 @@ public:
     FCT_IF_LAZY_PA([[nodiscard]] inline bool do_lazy_pa_target() const { return lazyPaTarget; })
 
     [[nodiscard]] inline bool do_compute_wp() const { return computeWp; }
+
+    [[nodiscard]] inline bool do_contextual_wp() const { return contextualWp; }
 
     [[nodiscard]] inline bool do_add_guards() const { return addGuards; }
 

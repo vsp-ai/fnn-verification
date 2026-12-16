@@ -5,6 +5,8 @@
 //
 
 #include "engines/verification/cegar/path_existence_checker.h"
+#include <algorithm>
+#include <z3++.h>
 #include "model/ast/expression/non_standard/predicates_expression.h"
 #include "model/visitor/to_normalform.h"
 #include "core/configuration.h"
@@ -277,6 +279,60 @@ void PathExistenceChecker::add_predicates_aux(SpuriousnessResult& result, StepIn
     }
 }
 
+void PathExistenceChecker::set_timeout(z3::solver& solver, double timeout_ms) {
+    z3::params params(solver.ctx());
+    params.set("timeout", static_cast<unsigned int>(std::max(1.0, std::min(timeout_ms, SearchEngine::time_left() * 1000))));
+    solver.set(params);
+}
+
+PathExistenceChecker::RefinedPrefix PathExistenceChecker::check_refined_prefix(const AbstractPath& path, StepIndex_type step, const std::list<const Expression*>& new_preds, bool include_init, const ActionLabel_type* selected_label, double timeout_ms) const {
+
+    /* Variables: start state at 0; for each step i of the path, source state at 2i+1 and successor state at 2i+2. */
+    const StepIndex_type last = selected_label ? 2 * step + 1 : 2 * step;
+    modelZ3->generate_steps(last + 1);
+
+    Z3_IN_PLAJA::SMTSolver collector(modelZ3->share_context());
+    for (StepIndex_type i = 0; i <= last; ++i) { modelZ3->add_bounds(collector, i, not do_locs()); }
+
+    const auto add_selection = [&](ActionLabel_type label, StepIndex_type index) {
+        if (not has_fnn()) { return; } // Without the policy, the check is conservative.
+        modelZ3->add_fnn(collector, index);
+        modelZ3->add_output_interface(collector, label, index);
+    };
+
+    modelZ3->add_start(collector, include_init);
+    modelZ3->add_to(path.get_pa_state(0), collector, 0);
+
+    for (auto it = path.init_prefix_iterator(step); !it.end(); ++it) {
+        const StepIndex_type source = 2 * it.get_step() + 1;
+        modelZ3->add_to(it.get_pa_state(), collector, source);
+        if (encode_non_terminal()) { modelZ3->exclude_terminal(collector, source); }
+        modelZ3->add_guard(collector, it.get_op_id(), do_locs(), source);
+        modelZ3->add_update(collector, it.get_op_id(), it.get_update_index(), do_locs(), true, source);
+        modelZ3->add_to(path.get_pa_state(it.get_step() + 1), collector, source + 1);
+        add_selection(it.retrieve_label(), source);
+    }
+
+    if (selected_label) {
+        modelZ3->add_to(path.get_pa_state(step), collector, last);
+        modelZ3->add_guard(collector, path.get_op_id(step), do_locs(), last);
+        add_selection(*selected_label, last);
+    }
+
+    z3::solver z3_solver(modelZ3->get_context_z3());
+    z3_solver.add(collector.collect_assertions());
+    for (const auto* pred: new_preds) {
+        for (StepIndex_type i = 0; i < last; i += 2) { z3_solver.add(modelZ3->to_z3_condition(*pred, i) == modelZ3->to_z3_condition(*pred, i + 1)); }
+    }
+
+    set_timeout(z3_solver, timeout_ms);
+    switch (z3_solver.check()) {
+        case z3::unsat: { return RefinedPrefix::Eliminated; }
+        case z3::sat: { return RefinedPrefix::Exists; }
+        default: { return RefinedPrefix::Unknown; }
+    }
+}
+
 bool PathExistenceChecker::add_predicates(SpuriousnessResult& result, StepIndex_type step, const AbstractState& abstract_state, Z3_IN_PLAJA::SMTSolver& solver_, bool pa_state_aware) {
     PLAJA_ASSERT(not pa_state_aware or modelZ3->_predicates()->equals(abstract_state.get_predicates()))
 
@@ -295,6 +351,7 @@ bool PathExistenceChecker::add_predicates(SpuriousnessResult& result, StepIndex_
 
             PLAJA_ASSERT(step > 0)
             result.set_spurious(SpuriousnessResult::Concretization);
+            if (predicates->do_contextual_wp()) { result.contextualWpChecker = this; }
 
             /* If not already done, we still need to add the (non-entailed) predicate (values). */
             if (not result.do_add_non_entailed_predicates_externally()) { add_predicates_aux(result, step, abstract_state, solver_); }
