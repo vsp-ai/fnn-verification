@@ -42,7 +42,7 @@ parameters, in quotes; options that are not given come from `--config`.
 |---|---|---|
 | `--policy` | – | `nn(file=...)`, `fnn(file=...)`, or `expert(name=...)` for `POLICY_EVALUATION`. The solver must fit: `marabou()` for NNs, the others for FNNs. |
 | `--config` | all | Settings of a version: `socs26`, `icaps27`, `dev` (default `dev`). |
-| `--search` | 1. Search for an abstract path to an unsafe state | `hamming()`, `none()`, `constant()`, `pa()`: the heuristic of the search. |
+| `--heuristic` | 1. Search for an abstract path to an unsafe state | `hamming()`, `none()`, `constant()`, `pa()`: the heuristic of the search. |
 | `--expansion` | 2. Successors of an abstract state | `per_state()` checks complete successor states with the solver, `per_branch()` each predicate value. `app_cache` caches applicability tests. `invariants` adds the invariants of the property. |
 | `--policy-solver` | 3. Queries with the policy | `smt()` (Z3), `milp()` (Gurobi), `pb(...)` (RoundingSat) for FNNs; `marabou(...)` for NNs. |
 | `--concretization` | 4. Check of an abstract path in the model | `witness()` checks the policy on the concrete states found, `solver()` also searches a concrete path with a solver. `state_aware`: states must stay in their abstract states. |
@@ -80,18 +80,15 @@ Each PlaJA branch has a matching branch of the benchmarks repository.
 
 ## Reference results
 
-Runs that show what the dev refinements change, on three problems of `dev-new-instances`: seed 0, at most 1200 s
-(Autobahn) and 1800 s (TWL-batch), with `per_branch()` and `pb(state=binary)` (the former options
-`--query-per-branch true --pb-int-encoding binary`). Measured with development builds before the options were merged,
-so the times are indicative. The number of an FNN is the size of its rule layer. Times in seconds.
+Runs on a laptop with this branch, on two problems of `dev-new-instances`: `--config dev`, seed 0, at most 1200 s.
+The NN is verified with Marabou, the FNN with `pb(incremental=label, state=binary)` and three
+refinements: `split()` alone, with `--weakest-precondition "contextual()"`, and with `--policy-refinement
+"interpolation()"` as well. Times in seconds.
 
-| Problem | Policy | `split()` | `contextual()` | `contextual()` + `interpolation()` |
-|---|---|---|---|---|
-| `autobahn_ice_D100_G80` | [FNN 128](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/autobahn_ice_D100_G80/fnn/fnn-real64_128.json) | timeout | not run | unsafe 82 |
-| `autobahn_react_D10_G8` | [FNN 128](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/autobahn_react_D10_G8/fnn/fnn-real64_128.json) | timeout | safe 441 | not run |
-| `twl_batch_noice_B5_N15` | [FNN 128](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/twl_batch_noice_B5_N15/fnn/fnn-wide.json) | timeout | not run | safe 1140 |
-
-`contextual()` is `--weakest-precondition "contextual()"`, `interpolation()` is `--policy-refinement "interpolation()"`.
+| Problem | Marabou (NN) | `split()` (FNN) | `contextual()` (FNN) | `contextual()` + `interpolation()` (FNN) | Links |
+|---|---|---|---|---|---|
+| `autobahn_ice_D100_G80` | timeout | timeout | timeout | unsafe 64 | [FNN](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/autobahn_ice_D100_G80/fnn/fnn-real64_128.json) [NN](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/autobahn_ice_D100_G80/nn-64_64.nnet) |
+| `autobahn_speedlimit_D100_G80` | timeout | timeout | unsafe 816 | unsafe 961 | [FNN](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/autobahn_speedlimit_D100_G80/fnn/fnn-real64_128.json) [NN](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/autobahn_speedlimit_D100_G80/nn-64_64.nnet) |
 
 ## Dependencies
 

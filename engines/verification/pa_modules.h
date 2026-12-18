@@ -8,7 +8,7 @@
 
 #include "core/option_parser/forward_option_parser.h"
 
-/** Options for the steps of PPA (--search, --expansion, --policy-solver, --concretization, --weakest-precondition,
+/** Options for the steps of PPA (--heuristic, --expansion, --policy-solver, --concretization, --weakest-precondition,
  * --policy-refinement), each the class of the step with its parameters, and the classes of each version (--config).
  * They are translated into internal options before the command line is parsed. */
 namespace PA_MODULES {

@@ -50,7 +50,7 @@ ENGINES = {
 }
 
 # A PPA step given in the options of a case replaces the same step of the engine.
-STEPS = {"--search", "--expansion", "--policy-solver", "--concretization", "--weakest-precondition", "--policy-refinement"}
+STEPS = {"--heuristic", "--expansion", "--policy-solver", "--concretization", "--weakest-precondition", "--policy-refinement"}
 
 # Not compared: times, memory, and what only names the inputs.
 IGNORED = {"property", "commandline", "memory_peak"}
