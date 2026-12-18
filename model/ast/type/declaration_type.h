@@ -35,16 +35,11 @@ public:
     // numeric types: INT, REAL, CLOCK, CONTINUOUS, BOUNDED (if base is)
     [[nodiscard]] virtual bool is_numeric_type() const;
 
-    // basic types: BOOL, INT, REAL
-    [[nodiscard]] virtual bool is_basic_type() const;
-
     // trivial types: BOOL, INT, REAL, CLOCK, CONTINUOUS, BOUNDED (if base is)
     [[nodiscard]] virtual bool is_trivial_type() const;
 
     // array types: ARRAY
     [[nodiscard]] virtual bool is_array_type() const;
-
-    [[nodiscard]] inline bool is_scalar_type() const { return not is_array_type(); }
 
     // bounded types: Bound
     [[nodiscard]] virtual bool is_bounded_type() const;
@@ -67,8 +62,6 @@ public:
      * @return common type, *nullptr* if none can be derived.
      */
     virtual std::unique_ptr<DeclarationType> infer_common(const DeclarationType& ref_type) const;
-
-    // virtual bool operator==(const DeclarationType& refType) const = 0; // deprecated
 
     /** Deep copy of a declaration type. */
     [[nodiscard]] virtual std::unique_ptr<DeclarationType> deep_copy_decl_type() const;

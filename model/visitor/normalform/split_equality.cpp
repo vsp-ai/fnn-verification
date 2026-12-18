@@ -15,12 +15,6 @@ SplitEquality::~SplitEquality() = default;
 
 /*********************************************************************************************************************/
 
-void SplitEquality::split_equality(std::unique_ptr<AstElement>& ast_elem, Mode mode) {
-    SplitEquality split_equality(mode);
-    ast_elem->accept(&split_equality);
-    if (split_equality.replace_by_result) { ast_elem = split_equality.move_result<AstElement>(); }
-}
-
 void SplitEquality::split_equality(std::unique_ptr<Expression>& expr, Mode mode) {
     SplitEquality split_equality(mode);
     expr->accept(&split_equality);

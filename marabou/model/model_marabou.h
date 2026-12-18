@@ -52,8 +52,6 @@ protected:
 
     [[nodiscard]] std::vector<MarabouVarIndex_type> extract_nn_inputs(const StateIndexesInMarabou& state_indexes) const; // NN after state indexes
 
-    void match_state_vars_to_nn(const NNInMarabou& nn_in_marabou, StateIndexesInMarabou& state_indexes) const; // state indexes after NN
-
 public:
     explicit ModelMarabou(const PLAJA::Configuration& config, bool init_suc_gen = true);
     ~ModelMarabou() override;
@@ -89,11 +87,7 @@ public:
 
     /* Start & reach. */
 
-    void add_start(MARABOU_IN_PLAJA::QueryConstructable& query) const;
-
     void add_init(MARABOU_IN_PLAJA::QueryConstructable& query, StepIndex_type step = 0) const;
-
-    void exclude_start(MARABOU_IN_PLAJA::QueryConstructable& query, bool include_init, StepIndex_type step = 0) const;
 
     void add_reach(MARABOU_IN_PLAJA::QueryConstructable& query, StepIndex_type step = 0) const;
 
@@ -120,19 +114,9 @@ public:
 
     [[nodiscard]] const std::vector<const ActionOpMarabou*>& get_action_structure(ActionLabel_type label) const;
 
-    [[nodiscard]] const ActionOpMarabou& get_action_op(ActionOpID_type op_id) const;
-
-    void add_guard(MARABOU_IN_PLAJA::QueryConstructable& query, ActionOpID_type op_id, bool do_locs, StepIndex_type step = 0) const;
-
-    void add_update(MARABOU_IN_PLAJA::QueryConstructable& query, ActionOpID_type op_id, UpdateIndex_type update, bool do_locs, bool do_copy, StepIndex_type step = 0) const;
-
     void add_action_op(MARABOU_IN_PLAJA::QueryConstructable& query, ActionOpID_type op_id, UpdateIndex_type update, bool do_locs, bool do_copy, StepIndex_type step = 0) const;
 
     [[nodiscard]] std::unique_ptr<MarabouConstraint> guards_to_marabou(ActionLabel_type action_label, StepIndex_type step = 0) const;
-
-    void add_guard_disjunction(MARABOU_IN_PLAJA::QueryConstructable& query, ActionLabel_type action_label, StepIndex_type step = 0) const;
-
-    void add_loop_exclusion(MARABOU_IN_PLAJA::QueryConstructable& query, StepIndex_type step_index) const;
 
     /* aux */
 
@@ -145,7 +129,6 @@ public:
 
     /** Solver interface. *********************************************************************************************/
 
-   [[nodiscard]] std::unique_ptr<PLAJA::SmtSolver> init_solver(const PLAJA::Configuration& config, StepIndex_type step) const final;
 
     [[nodiscard]] std::unique_ptr<PLAJA::SmtConstraint> to_smt(const Expression& expr, StepIndex_type step) const final;
 

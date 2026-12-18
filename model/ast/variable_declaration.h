@@ -9,13 +9,12 @@
 
 #include <memory>
 #include "model/ast/ast_element.h"
-#include "model/ast/commentable.h"
 #include "model/ast/expression/expression.h"
 
 // forward declaration:
 class DeclarationType;
 
-class VariableDeclaration: public AstElement, public Commentable {
+class VariableDeclaration: public AstElement {
 private:
     std::string name;
     std::unique_ptr<DeclarationType> declarationType;
@@ -25,8 +24,6 @@ private:
     VariableID_type id;
     VariableIndex_type index; // the model dependent state index
     std::size_t size; // the size of the elements in the domain, i.e., the size of the initial value array and otherwise 1 for scalars.
-
-    // AutomatonIndex_type automatonIndex; // system index of corresponding automaton or AUTOMATON::invalid iff global (deprecated)
 
 public:
     explicit VariableDeclaration(VariableID_type var_id);
@@ -65,8 +62,6 @@ public:
     [[nodiscard]] inline VariableIndex_type get_index() const { return index; }
 
     [[nodiscard]] inline std::size_t get_size() const { return size; }
-
-    [[nodiscard]] std::unique_ptr<VariableDeclaration> deep_copy() const;
 
     /* Override. */
     void accept(AstVisitor* ast_visitor) override;

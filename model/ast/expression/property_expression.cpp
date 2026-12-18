@@ -25,8 +25,6 @@ std::unique_ptr<PropertyExpression> PropertyExpression::move_prop_exp() { throw 
 
 std::unique_ptr<AstElement> PropertyExpression::deep_copy_ast() const { return deepCopy_PropExp(); }
 
-std::unique_ptr<AstElement> PropertyExpression::move_ast() { return move_prop_exp(); }
-
 std::unique_ptr<class Property> PropertyExpression::move_to_property(std::unique_ptr<PropertyExpression>&& expr, const std::string& name) {
     std::unique_ptr<Property> property(new Property());
     property->set_name(name);

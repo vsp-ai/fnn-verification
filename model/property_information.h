@@ -36,7 +36,6 @@ private:
 #ifdef ENABLE_TERMINAL_STATE_SUPPORT
     const Expression* terminalExp;
 #endif
-    const Expression* costExp;
     const PredicatesExpression* predicates;
     const ObjectiveExpression* learningObjective;
     std::unique_ptr<Jani2Interface> interface;
@@ -67,15 +66,11 @@ public:
 
 #endif
 
-    inline void set_cost(const Expression* cost) { costExp = cost; }
-
     inline void set_predicates(const PredicatesExpression* predicates_) { predicates = predicates_; }
 
     inline void set_learning_objective(const ObjectiveExpression* learning_objective) { learningObjective = learning_objective; }
 
     [[nodiscard]] inline const Property* _property() const { return property; }
-
-    [[nodiscard]] inline PropertyType _property_type() const { return propertyType; }
 
     [[nodiscard]] inline bool is_non_property() const { return propertyType == PropertyType::NONE; }
 
@@ -83,12 +78,7 @@ public:
 
     [[nodiscard]] inline bool is_prob_property() const { return propertyType == PropertyType::PROBMIN or propertyType == PropertyType::PROBMAX or propertyType == PropertyType::MINCOST; }
 
-    [[nodiscard]] inline bool is_pa_property() const { return propertyType == PropertyType::PA_PROPERTY; }
-
-    [[nodiscard]] inline const Property* get_property() const { return property; }
-
     [[nodiscard]] const std::string& get_property_name() const;
-    [[nodiscard]] const PropertyExpression* get_property_expression() const;
 
     [[nodiscard]] inline const Model* get_model() const { return model; }
 
@@ -108,12 +98,6 @@ public:
 
 #endif
 
-    [[nodiscard]] std::unique_ptr<Expression> get_non_terminal() const;
-
-    [[nodiscard]] std::unique_ptr<Expression> get_non_terminal_reach() const;
-
-    [[nodiscard]] inline const Expression* get_cost() const { return costExp; }
-
     [[nodiscard]] inline const PredicatesExpression* get_predicates() const { return predicates; }
 
     [[nodiscard]] inline const ObjectiveExpression* get_learning_objective() const { return learningObjective; }
@@ -122,8 +106,6 @@ public:
 
     [[nodiscard]] bool has_nn_interface() const;
     [[nodiscard]] Jani2NNet* get_nn_interface() const;
-
-    static std::unique_ptr<PropertyInformation> construct_property_information(PropertyType property_type, const Property* property, const Model* model);
 
     /**
      * Analyse property and load property information structure.

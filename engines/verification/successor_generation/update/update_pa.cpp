@@ -40,8 +40,6 @@ namespace UPDATE_PA {
         inline void set_entailment(const AbstractState& source, PredicateState& pred_state) const {
             PLAJA_ASSERT(pred_state.is_undefined(predIndex)/* or ( source.predicate_value(predIndex) ? positiveEntailment : negativeEntailment ) == None*/) // latter is fall-back assert for inc refinement
 
-            if constexpr (PLAJA_GLOBAL::lazyPA) { if (not source.is_set(predIndex)) { return; } }
-
             PLAJA_ASSERT(source.is_set(predIndex))
 
             switch (source.predicate_value(predIndex) ? positiveEntailment : negativeEntailment) {
@@ -72,12 +70,6 @@ namespace UPDATE_PA {
         ~UpdateInZ3() = default;
 
         DELETE_CONSTRUCTOR(UpdateInZ3)
-
-        [[nodiscard]] inline bool is_helpful(const ModelZ3PA& model_z3, PredicateIndex_type pred_index) const {
-            // (entailed) bounds are helpful (if they are encoded; otherwise they are variable disjoint)
-            if (Z3_IN_PLAJA::expr_is(targetPredicates[pred_index])) { return model_z3.predicate_is_bound(pred_index); }
-            return false;
-        }
 
         [[nodiscard]] inline std::unique_ptr<Z3_IN_PLAJA::StateVarsInZ3> target_vars_to_z3(const ModelZ3& model_z3) const {
             std::unique_ptr<Z3_IN_PLAJA::StateVarsInZ3> target_vars_z3(new Z3_IN_PLAJA::StateVarsInZ3(model_z3.get_src_vars()));
@@ -126,9 +118,7 @@ namespace UPDATE_PA {
         inline void compute_and_set_predicate_entailment(PredicateIndex_type pred_index, PredicateState& pred_state, Z3_IN_PLAJA::SMTSolver& solver, const PredicateRelations* predicate_relations, std::unordered_map<PredicateIndex_type, bool>* entailments_cache) const {
             PLAJA_ASSERT(not pred_state.is_defined(pred_index))
 
-            PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or Z3_IN_PLAJA::expr_is(targetPredicates[pred_index]))
-
-            if (PLAJA_GLOBAL::lazyPA and Z3_IN_PLAJA::expr_is_none(targetPredicates[pred_index])) { return; } // predicate may be invariant but unknown in source
+            PLAJA_ASSERT(Z3_IN_PLAJA::expr_is(targetPredicates[pred_index]))
 
             bool truth_value;
             if (not solver.check_push_pop(targetPredicates[pred_index])) { truth_value = false; }
@@ -156,7 +146,7 @@ namespace UPDATE_PA {
         void compute_and_set_predicate_entailments(PredicateState& pred_state, Z3_IN_PLAJA::SMTSolver& solver, const PredEntailmentCacheInterface& entailment_cache_interface) const {
             PLAJA_ASSERT(pred_state.get_size_predicates() == targetPredicates.size())
 
-            if (not PLAJA_GLOBAL::lazyPA) { entailment_cache_interface.load_entailment(pred_state); }
+            entailment_cache_interface.load_entailment(pred_state);
 
             std::unordered_map<PredicateIndex_type, bool> new_entailments;
 
@@ -174,7 +164,7 @@ namespace UPDATE_PA {
                 // We need to (re-)compute entailment iff:
                 // (1) entailment for that predicate has not been checked before
                 // (2) the source involves a new predicate that affects the update operator structure (including guard)
-                if (not PLAJA_GLOBAL::lazyPA and pred_index < entailment_cache_interface.get_last_predicates_size() and parent->lastAffectingPred < entailment_cache_interface.get_last_predicates_size()) {  // no entailment will be found
+                if (pred_index < entailment_cache_interface.get_last_predicates_size() and parent->lastAffectingPred < entailment_cache_interface.get_last_predicates_size()) {  // no entailment will be found
                     if constexpr (PLAJA_GLOBAL::debug) { compute_and_set_predicate_entailment(pred_index, pred_state, solver, entailment_cache_interface.get_predicate_relations(), &new_entailments); }
                     PLAJA_LOG_DEBUG_IF(pred_state.is_defined(pred_index), PLAJA_UTILS::string_f("Num preds: %i, predicate: %i, last affected: %i, last_predicate_size: %i.", pred_state.get_size_predicates(), pred_index, parent->lastAffectingPred, entailment_cache_interface.get_last_predicates_size()))
                     if constexpr (PLAJA_GLOBAL::debug) { if (pred_state.is_defined(pred_index)) { solver.dump_solver(); } }
@@ -187,7 +177,7 @@ namespace UPDATE_PA {
 
             solver.pop();
 
-            if (not PLAJA_GLOBAL::lazyPA) { entailment_cache_interface.store_entailment(new_entailments, pred_state.get_size_predicates()); }
+            entailment_cache_interface.store_entailment(new_entailments, pred_state.get_size_predicates());
         }
 
     };
@@ -222,37 +212,15 @@ void UpdatePA::increment(Z3_IN_PLAJA::SMTSolver& solver) { finalize(solver); }
 
 const ModelZ3PA& UpdatePA::get_model_z3_pa() const { return static_cast<const ModelZ3PA&>(_model_z3()); } // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
 
-std::size_t UpdatePA::get_number_predicates() const { return get_model_z3_pa().get_number_predicates(); }
-
-const Expression* UpdatePA::get_predicate(PredicateIndex_type index) const { return get_model_z3_pa().get_predicate(index); }
-
-/* */
-
-bool UpdatePA::is_always_entailed(PredicateIndex_type pred_index) const {
-    PLAJA_ASSERT(pred_index < updateInZ3PA->targetPredicates.size())
-    return Z3_IN_PLAJA::expr_is_none(updateInZ3PA->targetPredicates[pred_index]);
-}
-
 /* */
 
 void UpdatePA::add_predicate_to_solver(Z3_IN_PLAJA::SMTSolver& solver, PredicateIndex_type pred_index, bool value) const {
     const auto& target_predicates = updateInZ3PA->targetPredicates;
     PLAJA_ASSERT(pred_index <= target_predicates.size())
-    PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or Z3_IN_PLAJA::expr_is(target_predicates[pred_index]))
+    PLAJA_ASSERT(Z3_IN_PLAJA::expr_is(target_predicates[pred_index]))
 
-    if (PLAJA_GLOBAL::lazyPA and Z3_IN_PLAJA::expr_is_none(target_predicates[pred_index])) {
-        /* Invariant predicate unknown in source but set in target.
-         * Just add source variable predicate */
-
-        if (value) { solver.add(get_model_z3_pa().get_src_predicate(pred_index)); }
-        else { solver.add(!get_model_z3_pa().get_src_predicate(pred_index)); }
-
-    } else {
-
-        if (value) { solver.add(target_predicates[pred_index]); }
-        else { solver.add(!target_predicates[pred_index]); }
-
-    }
+    if (value) { solver.add(target_predicates[pred_index]); }
+    else { solver.add(!target_predicates[pred_index]); }
 
 }
 
@@ -262,31 +230,11 @@ void UpdatePA::add_predicates_to_solver(Z3_IN_PLAJA::SMTSolver& solver, const Ab
     // add predicates
     for (auto pred_it = target.init_pred_state_iterator(); !pred_it.end(); ++pred_it) {
         // Entailed target predicates are still added if they are encoded for the target step.
-        if (pred_it.is_entailed() and not PLAJA_GLOBAL::lazyPA and Z3_IN_PLAJA::expr_is_none(updateInZ3PA->targetPredicates[pred_it.predicate_index()])) { continue; }
+        if (pred_it.is_entailed() and Z3_IN_PLAJA::expr_is_none(updateInZ3PA->targetPredicates[pred_it.predicate_index()])) { continue; }
 
-        if (PLAJA_GLOBAL::lazyPA and not pred_it.is_set()) {
-            if (pred_it.is_entailed()) { add_predicate_to_solver(solver, pred_it.predicate_index(), pred_it.entailment_value()); }
-        } else {
-            PLAJA_ASSERT(pred_it.is_set())
-            add_predicate_to_solver(solver, pred_it.predicate_index(), pred_it.predicate_value());
-        }
-
+        PLAJA_ASSERT(pred_it.is_set())
+        add_predicate_to_solver(solver, pred_it.predicate_index(), pred_it.predicate_value());
     }
-}
-
-bool UpdatePA::check_sat(Z3_IN_PLAJA::SMTSolver& solver, PredicateIndex_type pred_index, bool value) const {
-    PLAJA_ASSERT(pred_index <= updateInZ3PA->targetPredicates.size())
-    PLAJA_ASSERT(updateInZ3PA->targetPredicates[pred_index])
-    return solver.check_push_pop(value ? updateInZ3PA->targetPredicates[pred_index] : !updateInZ3PA->targetPredicates[pred_index]);
-}
-
-bool UpdatePA::check_sat(Z3_IN_PLAJA::SMTSolver& solver, const AbstractState& target) const {
-    solver.push();
-    // add predicates
-    add_predicates_to_solver(solver, target);
-    const bool rlt = solver.check();
-    solver.pop();
-    return rlt;
 }
 
 /** finalization routines *********************************************************************************************/
@@ -294,7 +242,7 @@ bool UpdatePA::check_sat(Z3_IN_PLAJA::SMTSolver& solver, const AbstractState& ta
 void UpdatePA::finalize(Z3_IN_PLAJA::SMTSolver& solver) {
     const auto& model_z3 = get_model_z3_pa();
     auto new_num_preds = model_z3.get_number_predicates();
-    PLAJA_ASSERT((PLAJA_GLOBAL::lazyPA and updateInZ3PA->targetPredicates.size() == new_num_preds) or updateInZ3PA->targetPredicates.size() < new_num_preds) // incremental usage: number of predicates should only increase
+    PLAJA_ASSERT(updateInZ3PA->targetPredicates.size() < new_num_preds) // incremental usage: number of predicates should only increase
 
     // target vars set for target-invariant optimization (see below)
     const auto target_vars_z3 = updateInZ3PA->target_vars_to_z3(model_z3);
@@ -321,7 +269,7 @@ void UpdatePA::fix(PredicateState& target, Z3_IN_PLAJA::SMTSolver& solver, const
 
     for (const PredicateIndex_type pred: invariantPreds) {
         PLAJA_ASSERT(not target.is_defined(pred))
-        if (not PLAJA_GLOBAL::lazyPA or source.is_set(pred)) { target.set_entailed(pred, source.predicate_value(pred)); }
+        target.set_entailed(pred, source.predicate_value(pred));
     }
 
     for (const auto& entailment_info: staticPredEntailments) { entailment_info.set_entailment(source, target); }
@@ -329,7 +277,5 @@ void UpdatePA::fix(PredicateState& target, Z3_IN_PLAJA::SMTSolver& solver, const
     // DYNAMIC ENTAILMENTS
 
     if (predicateEntailmentsFlag) { updateInZ3PA->compute_and_set_predicate_entailments(target, solver, entailment_cache_interface); }
-
-    if (PLAJA_GLOBAL::lazyPA and entailment_cache_interface.get_predicate_relations()) { entailment_cache_interface.get_predicate_relations()->fix_predicate_state_all(target); }
 
 }

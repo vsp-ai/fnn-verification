@@ -140,10 +140,3 @@ bool FnnCheckerZ3::check_() {
 
     return rlt;
 }
-
-bool FnnCheckerZ3::check_relaxed() {
-    const bool rlt = solver->check();
-    if constexpr (PLAJA_GLOBAL::reuseSolutions) { save_solution_if(rlt); }
-    solver->reset();
-    return rlt;
-}

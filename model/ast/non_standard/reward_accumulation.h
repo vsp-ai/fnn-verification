@@ -35,12 +35,8 @@ public:
     inline void reserve(std::size_t cap) { rewardAccumulation.reserve(cap); }
     inline void add_reward_accumulation_value(RewardAccValue reward_acc_val) { PLAJA_ASSERT(not accumulate(reward_acc_val)) rewardAccumulation.push_back(reward_acc_val); }
 
-    // setter:
-    inline void set_reward_acc_value(RewardAccValue reward_acc_val, std::size_t index) { PLAJA_ASSERT(index < rewardAccumulation.size()) rewardAccumulation[index] = reward_acc_val; }
-
     // getter:
     [[nodiscard]] inline std::size_t size() const { return rewardAccumulation.size(); }
-    [[nodiscard]] inline RewardAccValue get_reward_acc_value(std::size_t index) const { PLAJA_ASSERT(index < rewardAccumulation.size()) return rewardAccumulation[index]; }
     [[nodiscard]] inline const std::vector<RewardAccValue>& _reward_accumulation() const { return rewardAccumulation; }
 
     // auxiliary:

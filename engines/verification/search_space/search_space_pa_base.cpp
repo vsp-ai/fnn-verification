@@ -43,7 +43,7 @@ SearchSpacePABase::SearchSpacePABase(const PLAJA::Configuration& config, const M
 
     if (not sharedSearchSpace->has_state_registry()) {
         PLAJA_ASSERT(modelZ3->_predicates())
-        sharedSearchSpace->set_state_registry_pa(std::make_shared<StateRegistryPa>(config, *modelZ3->_predicates(), modelZ3->get_model_info()));
+        sharedSearchSpace->set_state_registry_pa(std::make_shared<StateRegistryPa>(*modelZ3->_predicates(), modelZ3->get_model_info()));
     }
     stateRegPa = sharedSearchSpace->share_state_registry();
 
@@ -117,20 +117,7 @@ PredicateTraverser SearchSpacePABase::init_predicate_traverser() const { return 
 void SearchSpacePABase::compute_initial_states() {
     initialStates.clear();
 
-    if constexpr (PLAJA_GLOBAL::lazyPA) { // for lazy PA we must unset predicates not in closure
-        const auto* pa_initial_state = modelZ3->get_pa_initial_state();
-
-        PaStateValues pa_initial_state_closed(stateRegPa->get_predicates_size(), modelZ3->get_number_automata_instances(), &stateRegPa->get_predicates());
-        pa_initial_state_closed.set_location_state(pa_initial_state->get_location_state());
-
-        for (auto pred_traverser = stateRegPa->init_predicate_traverser(); !pred_traverser.end(); pred_traverser.next(*pa_initial_state)) {
-            const auto pred_index = pred_traverser.predicate_index();
-            pa_initial_state_closed.set_predicate_value(pred_index, pa_initial_state->predicate_value(pred_index));
-        }
-
-        initialState = add_initial_state(pa_initial_state_closed);
-
-    } else { initialState = add_initial_state(*modelZ3->get_pa_initial_state()); }
+    initialState = add_initial_state(*modelZ3->get_pa_initial_state());
 
     if (initialStatesEnumerator->do_enumerate_explicitly()) {
         for (const auto& pa_state_values: initialStatesEnumerator->enumerate_explicitly()) { add_initial_state(*pa_state_values); }
@@ -155,31 +142,16 @@ void SearchSpacePABase::compute_initial_states() {
 }
 
 StateID_type SearchSpacePABase::add_initial_state(const PaStateValues& pa_initial_state) {
-    STMT_IF_LAZY_PA(PLAJA_ASSERT(stateRegPa->is_closed(pa_initial_state, true)))
     return *initialStates.insert(stateRegPa->add_pa_state(pa_initial_state)).first;
 }
 
 /**++++++++++++********************************************************************************************************/
 
-std::unique_ptr<AbstractState> SearchSpacePABase::get_abstract_state(PredicatesNumber_type num_preds, StateID_type state_id) const {
-    PLAJA_ASSERT_EXPECT(num_preds == modelZ3->get_number_predicates())
-    return stateRegPa->get_pa_state(num_preds, state_id);
-}
-
 std::unique_ptr<AbstractState> SearchSpacePABase::get_abstract_state(StateID_type state_id) const { return stateRegPa->get_pa_state(state_id); }
 
 std::unique_ptr<AbstractState> SearchSpacePABase::set_abstract_state(const PredicateState& pa_state_values) const {
-    STMT_IF_LAZY_PA(PLAJA_ASSERT(stateRegPa->is_closed(pa_state_values, true)))
     return stateRegPa->add_pa_state(pa_state_values);
 }
-
-#ifndef NDEBUG
-
-std::unique_ptr<AbstractState> SearchSpacePABase::set_abstract_state(const PaStateValues& pa_state_values) const {
-    return stateRegPa->get_pa_state(pa_state_values.get_size_predicates(), stateRegPa->add_pa_state(pa_state_values));
-}
-
-#endif
 
 std::unique_ptr<AbstractState> SearchSpacePABase::set_abstract_state(const AbstractState& different_reg_state) const {
     PLAJA_ASSERT(different_reg_state.get_size_predicates() < modelZ3->get_number_predicates())
@@ -201,17 +173,6 @@ void SearchSpacePABase::unregister_state_if_possible(StateID_type id) {
     PLAJA_ASSERT(PLAJA_GLOBAL::useIncMt and not PLAJA_GLOBAL::useRefReg) // Non-match tree state space uses state ids for exclusion information. NOLINT(*-dcl03-c)
     stateRegPa->unregister_state_if_possible(id);
 }
-
-#ifndef NDEBUG
-
-std::unique_ptr<PaStateValues> SearchSpacePABase::get_pa_state_values(StateID_type state_id) const { return get_abstract_state(state_id)->to_pa_state_values(true); }
-
-std::unique_ptr<PaStateValues> SearchSpacePABase::get_pa_initial_state_values() const {
-    PLAJA_ASSERT(initialState != STATE::none)
-    return get_pa_state_values(initialState);
-}
-
-#endif
 
 /**++++++++++++********************************************************************************************************/
 
@@ -322,8 +283,6 @@ AbstractPath SearchSpacePABase::extract_goal_path(StateID_type state_id) const {
 //
 
 std::size_t SearchSpacePABase::compute_goal_path_states() {
-    // PLAJA_ASSERT(goalPathFrontier.size() == 1)
-
     while (not goalPathFrontier.empty()) {
         ++numGoalPathStates;
 
@@ -351,32 +310,6 @@ std::size_t SearchSpacePABase::compute_goal_path_states() {
     }
 
     return numGoalPathStates;
-}
-
-void SearchSpacePABase::compute_dead_ends_backwards(StateID_type state_id) {
-
-    auto* node = &get_node_info(state_id);
-    PLAJA_ASSERT(not node->known_goal_distance())
-    node->set_dead_end();
-
-    // backwards ...
-    std::list<StateID_type> queue { state_id };
-    while (not queue.empty()) {
-
-        node = &get_node_info(queue.front());
-        PLAJA_ASSERT(not node->is_dead_end())
-        queue.pop_front();
-
-        for (auto it = node->_parents(); !it.end(); ++it) {
-            auto* parent_node = &get_node_info(it.parent_state());
-            PLAJA_ASSERT(not parent_node->has_goal_path())
-            if (parent_node->is_dead_end()) { continue; }
-            parent_node->set_dead_end();
-            queue.push_back(it.parent_state());
-        }
-
-    }
-
 }
 
 std::size_t SearchSpacePABase::number_of_initial_goal_path_states() const {

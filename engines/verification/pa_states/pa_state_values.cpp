@@ -10,11 +10,7 @@
 PaStateValuesBase::PaStateValuesBase(PredicatesNumber_type num_predicates, std::size_t num_locs, const PredicatesExpression* predicates):
     PaStateBase(predicates, num_predicates, num_locs)
     , locationState(num_locs > 0 ? new LocationState(num_locs) : nullptr)
-#ifdef LAZY_PA
-    , predicateValues(num_predicates, PA::unknown_value())
-#else
     , predicateValues(num_predicates)
-#endif
 {
 }
 
@@ -42,7 +38,7 @@ void PaStateValuesBase::set_location(VariableIndex_type state_index, PLAJA::inte
     PLAJA_ASSERT(has_location_state())
     PLAJA_ASSERT(state_index < locationState->size());
     PLAJA_ASSERT(locationState->size() == get_size_locs())
-    locationState->assign_int<true>(state_index, loc_value);
+    locationState->assign_int(state_index, loc_value);
 }
 
 void PaStateValuesBase::set_location_state(const PaStateValuesBase::LocationState& location_state) const {

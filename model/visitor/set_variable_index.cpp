@@ -168,57 +168,6 @@ namespace SET_VARS {
         ast_el.accept(&visitor);
     }
 
-    void set_var_index_by_id(const Model& model, AstElement& ast_el) {
-        SetVarIndexByID visitor(model);
-        ast_el.accept(&visitor);
-    }
-
-}
-
-/**********************************************************************************************************************/
-
-class SetVarIndexByIndex final: public SetVarIndexBase {
-private:
-    const std::vector<int>& indexToIndex; // mapping from old index to new
-
-    void visit(Destination* destination) override;
-    void visit(Edge* edge) override;
-    void visit(LocationValueExpression* exp) override;
-    void visit(VariableExpression* exp) override;
-
-public:
-    explicit SetVarIndexByIndex(const std::vector<int>& index_to_index);
-    ~SetVarIndexByIndex() override;
-    DELETE_CONSTRUCTOR(SetVarIndexByIndex)
-};
-
-SetVarIndexByIndex::SetVarIndexByIndex(const std::vector<int>& index_to_index):
-    indexToIndex(index_to_index) {
-}
-
-SetVarIndexByIndex::~SetVarIndexByIndex() = default;
-
-void SetVarIndexByIndex::visit(Destination* destination) { SetVarIndexBase::visit(destination); }
-
-void SetVarIndexByIndex::visit(Edge* edge) { SetVarIndexBase::visit(edge); }
-
-void SetVarIndexByIndex::visit(LocationValueExpression* exp) { SetVarIndexBase::visit(exp); }
-
-void SetVarIndexByIndex::visit(VariableExpression* exp) {
-    if constexpr (PLAJA_GLOBAL::debug) { // Should directly reference declaration.
-        MAYBE_UNUSED(indexToIndex)
-        MAYBE_UNUSED(exp)
-        PLAJA_ASSERT(exp->get_index() == indexToIndex.at(exp->get_index()))
-    }
-}
-
-namespace SET_VARS {
-
-    void set_var_index_by_index(const std::vector<int>& index_to_index, AstElement& ast_el) {
-        SetVarIndexByIndex visitor(index_to_index);
-        ast_el.accept(&visitor);
-    }
-
 }
 
 #endif

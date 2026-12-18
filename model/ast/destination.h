@@ -12,18 +12,16 @@
 #include "model/using_parser.h"
 #include "model/ast/expression/forward_expression.h"
 #include "model/ast/iterators/ast_iterator.h"
-#include "model/ast/commentable.h"
 #include "model/ast/forward_ast.h"
 #include "model/ast/location.h"
 
-class Destination final: public AstElement, public Commentable {
+class Destination final: public AstElement {
 private:
     const Automaton* automaton;
     const Location* location;
 
     // probability
     std::unique_ptr<Expression> probabilityExpression;
-    FIELD_IF_COMMENT_PARSING(std::string probabilityComment;)
 
     // assignments
     std::vector<std::unique_ptr<Assignment>> assignments;
@@ -36,25 +34,13 @@ public:
 
     /* Construction. */
 
-    /**
-     * No effect, if num_seq is smaller-equal get_number_assignments.
-     * @param num_seq, the maximal number of required sequences.
-     */
-    [[maybe_unused]] void add_sequences(std::size_t num_seq);
-
-    void reserve(std::size_t assignments_cap);
-
     void add_assignment(std::unique_ptr<Assignment>&& assignment);
 
     /* Setter. */
 
-    inline void set_automaton(const Automaton* automaton_ptr) { automaton = automaton_ptr; }
-
     inline void set_location(const Location* loc) { location = loc; }
 
     void set_probabilityExpression(std::unique_ptr<Expression>&& prob_exp);
-
-    inline void set_probabilityComment(const std::string& prob_comment) { SET_IF_COMMENT_PARSING(probabilityComment, prob_comment) }
 
     void set_assignment(std::unique_ptr<Assignment>&& assignment, std::size_t index);
 
@@ -75,8 +61,6 @@ public:
     [[nodiscard]] inline Expression* get_probabilityExpression() { return probabilityExpression.get(); }
 
     [[nodiscard]] inline const Expression* get_probabilityExpression() const { return probabilityExpression.get(); }
-
-    [[nodiscard]] const std::string& get_probabilityComment() const { return GET_IF_COMMENT_PARSING(probabilityComment); }
 
     [[nodiscard]] inline std::size_t get_number_assignments() const { return assignments.size(); }
 
@@ -103,9 +87,6 @@ public:
     }
 
     /* */
-
-    /** Deep copy of a destination. */
-    [[nodiscard]] std::unique_ptr<Destination> deepCopy() const;
 
     void evaluate(const StateBase* current, StateBase* target, SequenceIndex_type seq_index) const;
 
@@ -163,14 +144,8 @@ public:
     public:
         inline void operator++() { ++it; }
 
-        [[nodiscard]] inline bool end() const { return it == itEnd; }
-
         inline const Assignment* operator->() { return *it; }
     };
-
-    [[nodiscard]] inline AssignmentIteratorPerSequence assignmentIterator(SequenceIndex_type seq_index) const {
-        return AssignmentIteratorPerSequence(get_assignments_per_seq(seq_index));
-    }
 };
 
 #endif //PLAJA_DESTINATION_H

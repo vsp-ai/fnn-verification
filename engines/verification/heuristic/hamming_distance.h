@@ -17,7 +17,6 @@
 class HammingDistance final: public AbstractHeuristic {
 private:
     std::unique_ptr<PaEntailments> entailments;
-    std::shared_ptr<PredicateRelations> predicateRelations; // Only for lazy pa.
 
 public:
     explicit HammingDistance(const PLAJA::Configuration& config, const ModelZ3PA& model_pa);
@@ -28,8 +27,6 @@ public:
 
     [[nodiscard]] HeuristicValue_type _evaluate(const AbstractState& state) final;
     [[nodiscard]] HeuristicValue_type _evaluate(const AbstractState& state) const final;
-
-    [[nodiscard]] static std::unique_ptr<HeuristicStateQueue> make_heuristic_state_queue(PLAJA::Configuration& config, const ModelZ3PA& model_pa);
 
 };
 

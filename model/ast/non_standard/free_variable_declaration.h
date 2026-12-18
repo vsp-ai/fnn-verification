@@ -11,7 +11,6 @@
 #include <utility>
 #include "model/using_parser.h"
 #include "model/ast/ast_element.h"
-#include "model/ast/commentable.h"
 
 // forward declaration:
 class DeclarationType;
@@ -19,7 +18,7 @@ class DeclarationType;
 /**
  * In JANI standard this is simply an identifier.
  */
-class FreeVariableDeclaration: public AstElement, public Commentable {
+class FreeVariableDeclaration: public AstElement {
 
 private:
     std::string name;

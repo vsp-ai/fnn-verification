@@ -30,8 +30,6 @@ private:
 
         [[nodiscard]] inline const ConstantValueExpression* get_factor() const { return factor.get(); }
 
-        [[nodiscard]] inline const VariableExpression* get_var_expr() const { return var.get(); }
-
         [[nodiscard]] inline VariableExpression* get_var_expr() { return var.get(); }
 
         [[nodiscard]] VariableID_type get_var_id() const;
@@ -62,7 +60,6 @@ private:
 
     // internals
     [[nodiscard]] const Addend* get_addend(VariableIndex_type var_index) const;
-    [[nodiscard]] Addend* get_addend(VariableIndex_type var_index);
     void to_integer(); // store factors as scalars as integers if possible
     void set_trivially_true();
     void set_trivially_false();
@@ -70,9 +67,7 @@ private:
     // construction:
     void add_addend(std::unique_ptr<ConstantValueExpression>&& factor, std::unique_ptr<VariableExpression>&& var);
     void remove_addend(std::map<VariableIndex_type, std::unique_ptr<Addend>>::iterator addend_it);
-    void remove_addend(VariableIndex_type var_index);
     void add_to_scalar(const ConstantValueExpression& scalar_);
-    void add(const LinearExpression& lin_expr);
     [[nodiscard]] bool is_addends_integer() const;
 
     // setter:
@@ -86,8 +81,6 @@ private:
 public:
     ~LinearExpression() override;
     DELETE_CONSTRUCTOR(LinearExpression)
-
-    static std::unique_ptr<Expression> construct_bound(std::unique_ptr<Expression>&& var, std::unique_ptr<Expression>&& value, BinaryOpExpression::BinaryOp op);
 
     // getter:
     [[nodiscard]] inline std::size_t get_number_addends() const { return addends.size(); }

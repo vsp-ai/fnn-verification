@@ -58,16 +58,6 @@ public:
     DEFAULT_CONSTRUCTOR_ONLY(ActionOp)
     DELETE_ASSIGNMENT(ActionOp)
 
-    static std::unique_ptr<ActionOp> construct_operator(const ActionOpStructure& action_op_structure, const Model& model);
-    static std::unique_ptr<ActionOp> construct_operator(std::vector<const Edge*> edges, SyncID_type sync_id, const Model& model);
-
-    [[nodiscard]] inline PLAJA::Prob_type get_cached_probability(UpdateIndex_type index) const {
-        PLAJA_ASSERT(index < probabilityStructures.size())
-        return probabilityStructures[index].probability;
-    }
-
-    [[nodiscard]] inline PLAJA::Prob_type has_zero_probability(UpdateIndex_type index) const;
-
     [[nodiscard]] bool is_enabled(const StateBase& state) const;
     [[nodiscard]] PLAJA::Prob_type evaluate_probability(UpdateIndex_type index, const StateBase& state) const;
     [[nodiscard]] bool has_zero_probability(UpdateIndex_type index, const StateBase& state) const;
@@ -105,13 +95,6 @@ public:
     using TransitionIterator = UpdateIteratorBase<true>;
 
     [[nodiscard]] inline UpdateIterator updateIterator() const { return UpdateIterator(probabilityStructures, updates); }
-
-    [[nodiscard]] inline TransitionIterator transitionIterator() const { return TransitionIterator(probabilityStructures, updates); }
-
-    [[nodiscard]] inline TransitionIterator transitionIterator(const StateBase& state) {
-        initialise(&state);
-        return TransitionIterator(probabilityStructures, updates);
-    }
 
 };
 

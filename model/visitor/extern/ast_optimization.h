@@ -11,8 +11,6 @@
 
 namespace AST_OPTIMIZATION {
 
-    extern void optimize_ast(std::unique_ptr<AstElement>& ast_elem);
-    extern void optimize_ast(std::unique_ptr<Expression>& expr);
     extern void optimize_ast(Model& model);
 
     template<typename AstElement_t>

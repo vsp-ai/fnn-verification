@@ -57,7 +57,7 @@ StateValues SolutionCheckerPa::get_solution_constructor(const AbstractState& pa_
     // set locations in constructor
     auto solution = get_model_info().get_initial_values();
     for (auto loc_it = pa_state.init_loc_state_iterator(); !loc_it.end(); ++loc_it) {
-        solution.assign_int<false>(loc_it.state_index(), loc_it().location_value(loc_it.state_index()));
+        solution.assign_int(loc_it.state_index(), loc_it().location_value(loc_it.state_index()));
     }
     return solution;
 }

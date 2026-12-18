@@ -38,13 +38,10 @@ public:
 
     [[nodiscard]] inline bool is_boolean_array() const { return elementType->is_boolean_type(); }
     [[nodiscard]] inline bool is_integer_array() const { return elementType->is_integer_type(); }
-    [[nodiscard]] inline bool is_floating_array() const { return elementType->is_floating_type(); }
 
     [[nodiscard]] TypeKind get_kind() const override;
     [[nodiscard]] bool is_assignable_from(const DeclarationType& assigned_type) const override;
     [[nodiscard]] std::unique_ptr<DeclarationType> infer_common(const DeclarationType& ref_type) const override;
-
-    // bool operator==(const DeclarationType& ref_type) const override; // deprecated
 
     [[nodiscard]] std::unique_ptr<DeclarationType> deep_copy_decl_type() const override;
 

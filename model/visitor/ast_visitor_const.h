@@ -39,7 +39,6 @@ public:
     virtual void visit(const Destination* destination);
     virtual void visit(const Edge* edge);
     virtual void visit(const Location* loc);
-    virtual void visit(const Metadata* metadata);
     virtual void visit(const Model* model);
     virtual void visit(const Property* property);
     virtual void visit(const PropertyInterval* property_interval);

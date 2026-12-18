@@ -28,19 +28,11 @@ public:
     void reserve(std::size_t states_values_cap);
     void add_state_values(std::unique_ptr<StateValuesExpression>&& state_values);
 
-    /* Setter. */
-    inline void set_state_values(std::unique_ptr<StateValuesExpression>&& state_values, std::size_t index);
-
     /* Getter. */
 
     [[nodiscard]] inline std::size_t get_size_states_values() const { return statesValues.size(); }
 
     [[nodiscard]] inline const StateValuesExpression* get_state_values(std::size_t index) const {
-        PLAJA_ASSERT(index < statesValues.size())
-        return statesValues[index].get();
-    }
-
-    [[nodiscard]] inline StateValuesExpression* get_state_values(std::size_t index) {
         PLAJA_ASSERT(index < statesValues.size())
         return statesValues[index].get();
     }

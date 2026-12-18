@@ -37,22 +37,9 @@ namespace LINEAR_CONSTRAINTS_CHECKER {
             , nfRequest(NFRequest::NONE)
             , specialRequest(SpecialAstRequest::FALSE) {}
 
-        // short-cuts
-        inline static Specification set_nf(NFRequest request) {
-            Specification specification;
-            specification.nfRequest = request;
-            return specification;
-        }
-
         inline static Specification set_special(SpecialAstRequest request) {
             Specification specification;
             specification.specialRequest = request;
-            return specification;
-        }
-
-        inline static Specification set_strict_op(bool strict_op) {
-            Specification specification;
-            specification.allowStrictOp = strict_op;
             return specification;
         }
 
@@ -193,16 +180,6 @@ public:
      * Is of form [linear_sum_1] {<=,<,==,>,>=} [linear_sum_2] ?
      */
     inline static bool is_linear_constraint(const Expression& expr, const LINEAR_CONSTRAINTS_CHECKER::Specification& specification = {}) { return is_linear(expr, specification, CONSTRAINT); }
-
-    /**
-     * Is of form [linear_constraint_1|conjunction_bool_1|disjunction_bool_1] && ... && [linear_constraint_n|conjunction_bool_n|disjunction_bool_n] for n >= 1?
-     */
-    inline static bool is_linear_conjunction(const Expression& expr, const LINEAR_CONSTRAINTS_CHECKER::Specification& specification = {}) { return is_linear(expr, specification, CON); }
-
-    /**
-     * Is of form [linear_constraint_1|conjunction_bool_1|disjunction_bool_1] || ... || [linear_constraint_n|conjunction_bool_n|disjunction_bool_n] for n >= 1?
-     */
-    inline static bool is_linear_disjunction(const Expression& expr, const LINEAR_CONSTRAINTS_CHECKER::Specification& specification = {}) { return is_linear(expr, specification, DIS); }
 
     /**
      * Check whether a constraint is linear according to the requirements of the implementation,

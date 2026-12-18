@@ -42,10 +42,6 @@ public:
 
     /* */
 
-    [[nodiscard]] std::unordered_set<VariableID_type> collect_guard_variables() const;
-
-    /* */
-
     [[nodiscard]] std::unique_ptr<Z3_IN_PLAJA::Constraint> guard_to_z3_loc(const Z3_IN_PLAJA::StateVarsInZ3& vars) const;
 
     [[nodiscard]] std::unique_ptr<Z3_IN_PLAJA::Constraint> guard_to_z3(const Z3_IN_PLAJA::StateVarsInZ3& vars, bool do_locs) const;
@@ -55,8 +51,6 @@ public:
     [[nodiscard]] std::unique_ptr<Z3_IN_PLAJA::Constraint> update_to_z3(UpdateIndex_type update_index, const Z3_IN_PLAJA::StateVarsInZ3& src_vars, const Z3_IN_PLAJA::StateVarsInZ3& target_vars, bool do_locs, bool do_copy) const;
 
     [[nodiscard]] std::unique_ptr<Z3_IN_PLAJA::Constraint> to_z3(UpdateIndex_type update_index, const Z3_IN_PLAJA::StateVarsInZ3& src_vars, const Z3_IN_PLAJA::StateVarsInZ3& target_vars, bool do_locs, bool do_copy) const;
-
-    [[nodiscard]] std::unique_ptr<Z3_IN_PLAJA::Constraint> to_z3(const Z3_IN_PLAJA::StateVarsInZ3& src_vars, const Z3_IN_PLAJA::StateVarsInZ3& target_vars, bool do_locs, bool do_copy) const;
 
     [[nodiscard]] inline const UpdateToZ3& get_update(UpdateIndex_type index) const {
         PLAJA_ASSERT(index < updates.size())

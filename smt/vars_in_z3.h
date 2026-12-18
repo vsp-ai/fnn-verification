@@ -41,7 +41,6 @@ namespace Z3_IN_PLAJA {
         std::unordered_map<Z3_IN_PLAJA::VarId_type, VariableIndex_type> z3ToLoc;
 
         [[nodiscard]] std::unique_ptr<z3::expr> generate_bound(const VariableDeclaration& state_var) const;
-        [[nodiscard]] z3::expr generate_fix(const VariableDeclaration& state_var) const;
         [[nodiscard]] z3::expr generate_bound_loc(VariableIndex_type loc) const;
 
         [[nodiscard]] const Model& get_model() const;
@@ -61,10 +60,6 @@ namespace Z3_IN_PLAJA {
         [[nodiscard]] inline Z3_IN_PLAJA::Context& get_context() const { return *context; }
 
         [[nodiscard]] inline std::size_t size() const { return stateVarToZ3.size() + locToZ3.size(); }
-
-        [[nodiscard]] inline bool empty() const { return stateVarToZ3.empty() and locToZ3.empty(); }
-
-        [[nodiscard]] inline std::size_t num_locs() const { return locToZ3.size(); }
 
         [[nodiscard]] inline bool has_loc() const { return not locToZ3.empty(); }
 
@@ -93,13 +88,6 @@ namespace Z3_IN_PLAJA {
         [[nodiscard]] inline Z3_IN_PLAJA::VarId_type loc_to_z3(VariableIndex_type loc) const {
             PLAJA_ASSERT(exists_loc(loc))
             return locToZ3.at(loc);
-        }
-
-        [[nodiscard]] inline bool exists_reverse_loc(Z3_IN_PLAJA::VarId_type z3_var) const { return z3ToLoc.count(z3_var); }
-
-        [[nodiscard]] inline VariableIndex_type to_loc(Z3_IN_PLAJA::VarId_type z3_var) const {
-            PLAJA_ASSERT(exists_reverse_loc(z3_var))
-            return z3ToLoc.at(z3_var);
         }
 
         /* State index. */
@@ -132,19 +120,10 @@ namespace Z3_IN_PLAJA {
 
         [[nodiscard]] std::unique_ptr<Z3_IN_PLAJA::StateIndexes> cache_state_indexes(bool include_locs) const;
 
-        /* Bounds. */
-
-        [[nodiscard]] bool has_bound(VariableID_type state_var) const;
-        [[nodiscard]] const z3::expr& get_bound(VariableID_type state_var) const;
-        [[nodiscard]] const z3::expr& get_bound_loc(VariableIndex_type loc) const;
-        [[nodiscard]] const z3::expr& get_value_const(ConstantIdType const_id) const;
-        [[nodiscard]] z3::expr_vector bounds_to_vec() const;
-
         /* Solution. */
 
         void extract_solution(const Z3_IN_PLAJA::Solution& solution, StateValues& state, bool include_locs) const;
         void extract_solution(const Z3_IN_PLAJA::Solution& solution, StateValues& state, VariableIndex_type state_index) const;
-        [[nodiscard]] z3::expr encode_solution(const Z3_IN_PLAJA::Solution& solution, bool include_locs) const;
         [[nodiscard]] z3::expr encode_state(const StateValues& state, bool include_locs) const;
         [[nodiscard]] z3::expr encode_state_value(const StateBase& state, VariableIndex_type state_index) const;
 
@@ -169,11 +148,8 @@ namespace Z3_IN_PLAJA {
             inline void operator++() { ++it; }
 
             [[nodiscard]] virtual inline bool end() const { return it == itEnd; } // stop *after* max step
-            [[nodiscard]] inline VariableIndex_type loc() const { return it->first; }
 
             [[nodiscard]] inline Z3_IN_PLAJA::VarId_type loc_z3() const { return it->second; }
-
-            [[nodiscard]] const z3::expr& loc_z3_expr() const;
         };
 
         [[nodiscard]] inline LocIterator locIterator() const { return LocIterator(*this); }
@@ -225,13 +201,7 @@ namespace Z3_IN_PLAJA {
         StateIndexes(StateIndexes&& other) = delete;
         DELETE_ASSIGNMENT(StateIndexes)
 
-        [[nodiscard]] inline bool empty() const { return stateIndexes.empty(); }
-
         [[nodiscard]] inline std::size_t size() const { return stateIndexes.size(); }
-
-        [[nodiscard]] inline std::unordered_map<VariableIndex_type, std::unique_ptr<z3::expr>>::const_iterator begin() const { return stateIndexes.cbegin(); }
-
-        [[nodiscard]] inline std::unordered_map<VariableIndex_type, std::unique_ptr<z3::expr>>::const_iterator end() const { return stateIndexes.cend(); }
 
         [[nodiscard]] inline bool exists(VariableIndex_type state_index) const { return stateIndexes.count(state_index); }
 

@@ -42,25 +42,4 @@
 // Legacy general assertion, now assertion to emphasise assumption about the JANI input.
 #define JANI_ASSERT(expr) assert(expr);
 
-//#define RUNTIME_CHECKS // runtime assertions, set via cmake for debug mode
-
-// Runtime assertion to catch modelling error, that cannot be detected at parsing/checking etc.
-// Disable assertion if the models are "known" to be correct, as such checks may be costly, but are not needed to compute the target information.
-#ifdef RUNTIME_CHECKS
-#define RUNTIME_ASSERT(expr, info) if(!(expr)) { throw RuntimeException(info); }
-// Some syntactic sugar for runtime dependent behavior:
-#define FIELD_IF_RUNTIME_CHECKS(FIELD) FIELD
-#define FCT_IF_RUNTIME_CHECKS(FCT) FCT
-#define PARAM_IF_RUNTIME_CHECKS(PARAM) PARAM
-#define STMT_IF_RUNTIME_CHECKS(STMT) STMT;
-#define CONSTRUCT_IF_RUNTIME_CHECKS(CONSTRUCT) ,CONSTRUCT
-#else
-#define RUNTIME_ASSERT(expr, info);
-#define FIELD_IF_RUNTIME_CHECKS(FIELD)
-#define FCT_IF_RUNTIME_CHECKS(FCT)
-#define PARAM_IF_RUNTIME_CHECKS(PARAM)
-#define STMT_IF_RUNTIME_CHECKS(STMT)
-#define CONSTRUCT_IF_RUNTIME_CHECKS(CONSTRUCT)
-#endif
-
 #endif //PLAJA_ASSERTIONS_H

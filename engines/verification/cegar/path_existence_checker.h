@@ -56,7 +56,6 @@ private:
 
     /* Private aux. */
     [[nodiscard]] bool do_locs() const;
-    [[nodiscard]] Z3_IN_PLAJA::Context& get_context() const;
 
     /** Sanity check in debug model. */
     [[nodiscard]] bool check_entailed_non_terminal(Z3_IN_PLAJA::SMTSolver& solver, StepIndex_type step) const;
@@ -82,12 +81,9 @@ public:
     [[nodiscard]] const Expression* get_start() const;
     [[nodiscard]] const Expression* get_reach() const;
     [[nodiscard]] const class Jani2Interface* get_interface() const;
-    [[nodiscard]] bool has_interface() const;
     [[nodiscard]] bool has_nn() const;
     [[nodiscard]] bool has_fnn() const;
 
-
-    void set_interface(const class Jani2Interface* interface);
     void set_start(const Expression* start);
     void set_reach(const Expression* reach);
     [[nodiscard]] const Expression* get_non_terminal() const;

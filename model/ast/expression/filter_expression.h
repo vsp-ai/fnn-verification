@@ -26,7 +26,6 @@ public:
     static std::unique_ptr<FilterFun> str_to_filter_fun(const std::string& fun_str);
 
     // setter
-    [[maybe_unused]] inline void set_fun(FilterFun filter_fun) { fun = filter_fun;}
     inline void set_values(std::unique_ptr<PropertyExpression>&& values_) { values = std::move(values_); }
     inline void set_states(std::unique_ptr<PropertyExpression>&& states_) { states = std::move(states_); }
 

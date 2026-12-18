@@ -21,7 +21,6 @@ namespace JANI {
     extern const std::string ARRAY;
     extern const std::string ASSIGNMENTS;
     extern const std::string AV;
-    extern const std::string AUTHOR;
     extern const std::string AUTOMATON;
     extern const std::string AUTOMATA;
     extern const std::string BASE;
@@ -31,10 +30,8 @@ namespace JANI {
     extern const std::string CONSTANT;
     extern const std::string CONSTANTS;
     extern const std::string DER;
-    extern const std::string DESCRIPTION;
     extern const std::string DESTINATIONS;
     extern const std::string DISTRIBUTION;
-    extern const std::string DOI;
     extern const std::string EDGES;
     extern const std::string ELEMENTS;
     extern const std::string ELSE;
@@ -92,11 +89,9 @@ namespace JANI {
     extern const std::string VALUES;
     extern const std::string VAR;
     extern const std::string VARIABLES;
-    extern const std::string VERSION;
     extern const std::string UPPER;
     extern const std::string UPPER_BOUND;
     extern const std::string UPPER_EXCLUSIVE;
-    extern const std::string URL;
     // non-standard
     extern const std::string ELEMENT;
     extern const std::string GOAL;

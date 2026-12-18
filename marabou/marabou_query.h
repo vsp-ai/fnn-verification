@@ -87,7 +87,7 @@ namespace MARABOU_IN_PLAJA {
     public:
         explicit MarabouQuery(std::shared_ptr<MARABOU_IN_PLAJA::Context> c);
         explicit MarabouQuery(const MARABOU_IN_PLAJA::ContextView& view);
-        explicit MarabouQuery(const InputQuery& input_query/*, std::unordered_set<MarabouVarIndex_type>* integer_vars = nullptr*/); // handcraft query
+        explicit MarabouQuery(const InputQuery& input_query); // handcraft query
         MarabouQuery(const MarabouQuery& parent);
         ~MarabouQuery() final;
 
@@ -99,7 +99,6 @@ namespace MARABOU_IN_PLAJA {
         // vars:
 
         [[nodiscard]] inline bool exists(MarabouVarIndex_type var) const {
-            // PLAJA_ASSERT(context->exists(var))
             return var < inputQuery.getNumberOfVariables();
         }
 
@@ -199,8 +198,6 @@ namespace MARABOU_IN_PLAJA {
             PLAJA_ASSERT(not is_marked_output(var))
             _query().unmarkInteger(var);
         }
-
-        [[nodiscard]] inline const Set<MarabouVarIndex_type>& _integer_vars() const { return _query().getIntegerVars(); }
 
         // outputs:
         [[nodiscard]] inline std::size_t number_of_outputs() const { return inputQuery.getNumOutputVariables(); }

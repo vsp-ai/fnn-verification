@@ -12,7 +12,6 @@
 
 class AstElement;
 
-class Commentable;
 namespace TO_JSON_VISITOR { struct ToJsonIterator; }
 
 class ToJSON_Visitor: public AstVisitorConst {
@@ -23,8 +22,7 @@ private:
     // auxiliaries:
     void accept(const AstElement* ast_element, const std::string& key, nlohmann::json& j);
     void accept_if(const AstElement* ast_element, const std::string& key, nlohmann::json& j);
-    void accept_exp_comment_if(const AstElement* exp, const std::string& comment, const std::string& key, nlohmann::json& j);
-    static void accept_comment(const Commentable* element, nlohmann::json& j);
+    void accept_exp_if(const AstElement* exp, const std::string& key, nlohmann::json& j);
     friend TO_JSON_VISITOR::ToJsonIterator;
 
     explicit ToJSON_Visitor(bool use_instances);
@@ -52,7 +50,6 @@ public:
     void visit(const Destination* destination) override;
     void visit(const Edge* edge) override;
     void visit(const Location* loc) override;
-    void visit(const Metadata* metadata) override;
     void visit(const Model* model) override;
     void visit(const Property* prop) override;
     void visit(const PropertyInterval* propertyInterval) override;

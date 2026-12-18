@@ -20,16 +20,6 @@
 
 class GRBEnv; // Forward declaration Gurobi.
 
-/* Placed here for convenience. */
-namespace PLAJA_OPTION_DEFAULT {
-
-    constexpr bool perOpAppDis(PLAJA_GLOBAL::enableApplicabilityFiltering);
-    constexpr bool marabouDoSlackForLabelSel(PLAJA_GLOBAL::enableApplicabilityFiltering);
-    constexpr bool marabouOptSlackForLabelSel(PLAJA_GLOBAL::enableApplicabilityFiltering);
-    constexpr bool marabouPreOptDis(true);
-
-}
-
 namespace MARABOU_IN_PLAJA {
 
     /**
@@ -73,56 +63,11 @@ namespace MARABOU_IN_PLAJA {
 
 #endif
 
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-        bool perOpAppDis;
-        bool doSlackForLabelSel;
-        bool optSlackForLabelSel;
-        bool preOptDis;
-#endif
-
     public:
         Context();
-        explicit Context(const InputQuery& input_query/*, const std::unordered_set<MarabouVarIndex_type>* integer_vars = nullptr*/); // customize context for query
+        explicit Context(const InputQuery& input_query); // customize context for query
         ~Context() override;
         DELETE_CONSTRUCTOR(Context)
-
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-
-        [[nodiscard]] inline bool do_per_op_app_dis() const {
-            PLAJA_ASSERT(PLAJA_GLOBAL::enableApplicabilityFiltering)
-            return perOpAppDis;
-        }
-
-        [[nodiscard]] inline bool do_slack_for_label_sel() const {
-            PLAJA_ASSERT(PLAJA_GLOBAL::enableApplicabilityFiltering)
-            PLAJA_ASSERT(PLAJA_GLOBAL::marabouDisBaselineSupport)
-            return doSlackForLabelSel;
-        }
-
-        [[nodiscard]] inline bool do_opt_slack_for_label_sel() const {
-            PLAJA_ASSERT(PLAJA_GLOBAL::enableApplicabilityFiltering)
-            return optSlackForLabelSel;
-        }
-
-        [[nodiscard]] inline bool do_pre_opt_dis() const { return preOptDis; }
-
-#else
-
-        [[nodiscard]] inline bool do_per_op_app_dis() const {
-            PLAJA_ASSERT(PLAJA_GLOBAL::enableApplicabilityFiltering)
-            return PLAJA_OPTION_DEFAULT::perOpAppDis;
-        }
-
-        [[nodiscard]] inline bool do_slack_for_label_sel() const { PLAJA_ABORT }
-
-        [[nodiscard]] inline bool do_opt_slack_for_label_sel() const {
-            PLAJA_ASSERT(PLAJA_GLOBAL::enableApplicabilityFiltering)
-            return PLAJA_OPTION_DEFAULT::marabouOptSlackForLabelSel;
-        }
-
-        [[nodiscard]] inline bool do_pre_opt_dis() const { return PLAJA_OPTION_DEFAULT::marabouPreOptDis; }
-
-#endif
 
 #ifdef SUPPORT_GUROBI
 
@@ -176,30 +121,14 @@ namespace MARABOU_IN_PLAJA {
             return variableInformation.at(var).isInteger;
         }
 
-        inline void mark_integer(MarabouVarIndex_type var) {
-            PLAJA_ASSERT(exists(var))
-            PLAJA_ASSERT(not is_marked_output(var))
-            variableInformation.at(var).isInteger = true;
-        }
-
         [[nodiscard]] inline bool is_marked_input(MarabouVarIndex_type var) const {
             PLAJA_ASSERT(exists(var))
             return variableInformation.at(var).isInput;
         }
 
-        inline void mark_input(MarabouVarIndex_type var) {
-            PLAJA_ASSERT(exists(var))
-            variableInformation.at(var).isInput = true;
-        }
-
         [[nodiscard]] inline bool is_marked_output(MarabouVarIndex_type var) const {
             PLAJA_ASSERT(exists(var))
             return variableInformation.at(var).isOutput;
-        }
-
-        inline void mark_output(MarabouVarIndex_type var) {
-            PLAJA_ASSERT(exists(var))
-            variableInformation.at(var).isOutput = true;
         }
 
         class VariableIterator {

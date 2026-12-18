@@ -16,9 +16,6 @@ public:
     explicit BoolValueExpression(bool value);
     ~BoolValueExpression() override;
 
-    // setter:
-    inline void set_value(bool val) {value = val;}
-
     // getter:
     [[nodiscard]] inline bool get_value() const {return value;}
 

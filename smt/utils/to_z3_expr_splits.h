@@ -28,8 +28,6 @@ public:
     ~ToZ3ExprSplits();
     DELETE_CONSTRUCTOR(ToZ3ExprSplits)
 
-    [[nodiscard]] const z3::expr_vector& _splits_in_z3() const { return splitsInZ3; }
-
     class Iterator {
     private:
         std::list<std::unique_ptr<Expression>>::iterator it;
@@ -50,8 +48,6 @@ public:
         }
 
         [[nodiscard]] inline bool end() const { return it == itEnd; }
-
-        [[nodiscard]] inline const Expression& split() const { return **it; }
 
         [[nodiscard]] inline z3::expr split_z3() { return *itZ3; }
 

@@ -68,14 +68,12 @@ public:
     std::unordered_set<VariableID_type> collect_updated_vars(SequenceIndex_type sequence_index) const; // NOLINT(modernize-use-nodiscard)
     [[nodiscard]] std::unordered_set<VariableIndex_type> collect_updated_state_indexes(SequenceIndex_type sequence_index, bool include_locs = false, const StateBase* source = nullptr) const;
     [[nodiscard]] std::unordered_set<VariableID_type> collect_updating_vars(SequenceIndex_type sequence_index) const;
-    std::unordered_map<VariableID_type, std::vector<const Expression*>> collect_updated_array_indexes(SequenceIndex_type sequence_index) const; // NOLINT(modernize-use-nodiscard)
     /**/
     std::unordered_set<VariableIndex_type> infer_non_updated_locs(const std::unordered_set<VariableIndex_type>* updated_locs = nullptr) const;
     std::unordered_set<VariableID_type> infer_non_updated_vars(SequenceIndex_type sequence_index, const std::unordered_set<VariableID_type>* updated_vars = nullptr) const;
     std::unordered_set<VariableIndex_type> infer_non_updated_state_indexes(SequenceIndex_type sequence_index, bool include_locs = false, const std::unordered_set<VariableIndex_type>* updated_state_indexes = nullptr) const;
 
     [[nodiscard]] bool is_non_deterministic(SequenceIndex_type sequence_index) const;
-    [[nodiscard]] bool is_non_deterministic() const;
 
     /******************************************************************************************************************/
 
@@ -131,8 +129,6 @@ public:
         const Assignment& operator*() const;
 
         /* short-cuts */
-
-        [[nodiscard]] const LValueExpression* ref() const;
 
         [[nodiscard]] VariableID_type var() const;
 

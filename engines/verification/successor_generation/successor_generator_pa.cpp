@@ -14,7 +14,7 @@
 
 SuccessorGeneratorPA::SuccessorGeneratorPA(const ModelZ3& model_Z3, const PLAJA::Configuration& config):
     SuccessorGeneratorAbstract(model_Z3, config)
-    , predDepGraph(PLAJA_GLOBAL::lazyPA ? nullptr : new PredicateDependencyGraph(model_Z3))
+    , predDepGraph(new PredicateDependencyGraph(model_Z3))
     , lastNumPreds(model_Z3.get_number_predicates()) {
     UpdatePA::set_flags(); // set optimization flags within update structures
 }
@@ -69,14 +69,12 @@ void SuccessorGeneratorPA::increment() {
     OpIncDataPa op_inc_data(solver);
 
     /* Some variable information used by entailment opts. */
-    if constexpr (not PLAJA_GLOBAL::lazyPA) {
 
-        predDepGraph->increment();
+    predDepGraph->increment();
 
-        const auto num_preds = model_z3.get_number_predicates();
-        for (PredicateIndex_type pred_index = lastNumPreds; pred_index < num_preds; ++pred_index) {
-            predDepGraph->compute_variable_closure(op_inc_data.access_vars_in_newly_added_preds(), pred_index);
-        }
+    const auto num_preds = model_z3.get_number_predicates();
+    for (PredicateIndex_type pred_index = lastNumPreds; pred_index < num_preds; ++pred_index) {
+        predDepGraph->compute_variable_closure(op_inc_data.access_vars_in_newly_added_preds(), pred_index);
     }
 
     for (auto& non_sync_op: nonSyncOps) { PLAJA_UTILS::cast_ref<ActionOpPA>(*non_sync_op).increment(op_inc_data); }
@@ -90,19 +88,4 @@ void SuccessorGeneratorPA::increment() {
     lastNumPreds = model_z3.get_number_predicates();
 }
 
-/* */
-
-const ActionOpPA& SuccessorGeneratorPA::get_action_op_pa(ActionOpID_type action_op_id) const { return PLAJA_UTILS::cast_ref<ActionOpPA>(get_action_op(action_op_id)); }
-
-
 /**********************************************************************************************************************/
-
-namespace SUCCESSOR_GENERATOR_PA {
-
-    [[nodiscard]] extern std::list<const ActionOpPA*> extract_ops_per_label(const SuccessorGeneratorPA& successor_generator, ActionLabel_type action_label) {
-        std::list<const ActionOpPA*> ops_per_label;
-        for (const auto* op: successor_generator.extract_ops_per_label(action_label)) { ops_per_label.push_back(PLAJA_UTILS::cast_ptr<ActionOpPA>(op)); }
-        return ops_per_label;
-    }
-
-};

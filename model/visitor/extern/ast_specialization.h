@@ -12,7 +12,6 @@
 namespace AST_SPECIALIZATION {
 
     extern void specialize_ast(std::unique_ptr<AstElement>& ast_elem);
-    extern std::unique_ptr<AstElement> specialize_ast(const AstElement& ast_elem);
     extern void specialize_ast(class Model& model);
 
     template<typename AstElement_t>

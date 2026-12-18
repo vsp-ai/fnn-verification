@@ -14,7 +14,6 @@
 #include "model/using_parser.h"
 #include "model/ast/expression/forward_expression.h"
 #include "model/ast/ast_element.h"
-#include "model/ast/commentable.h"
 #include "model/ast/forward_ast.h"
 
 class Model final: public AstElement {
@@ -36,7 +35,6 @@ private:
 
     /* Restrict initial. */
     std::unique_ptr<Expression> restrictInitialExpression;
-    FIELD_IF_COMMENT_PARSING(std::string restrictInitialComment;)
 
     std::vector<std::unique_ptr<Property>> properties;
     std::vector<std::string> policyInputs; // "variable", or "automaton.variable" for a local one
@@ -44,8 +42,6 @@ private:
     std::unique_ptr<Composition> system;
     std::vector<AutomatonIndex_type> automata; // the description list of automata via the index of a instance in automataInstances (for proper model output)
     std::vector<std::unique_ptr<Automaton>> automataInstances; // instances of automata as described via system
-
-    FIELD_IF_COMMENT_PARSING(std::unique_ptr<Metadata> metaData;)
 
     /* Additional data. */
     std::unique_ptr<ModelInformation> modelInformation;
@@ -81,24 +77,7 @@ public:
 
     inline void set_name(std::string name_c) { name = std::move(name_c); }
 
-    [[maybe_unused]] inline void set_model_type(ModelType model_type) { modelType = model_type; }
-
-    [[maybe_unused]] inline void set_model_feature(ModelFeature model_feature, std::size_t index) {
-        PLAJA_ASSERT(index < modelFeatures.size())
-        modelFeatures[index] = model_feature;
-    }
-
-    [[maybe_unused]] void set_action(std::unique_ptr<Action>&& action, std::size_t index);
-
-    [[maybe_unused]] std::unique_ptr<ConstantDeclaration> set_constant(std::unique_ptr<ConstantDeclaration>&& constant, std::size_t index);
-
-    std::unique_ptr<VariableDeclaration> set_variable(std::unique_ptr<VariableDeclaration>&& var, std::size_t index);
-
     void set_restrict_initial_expression(std::unique_ptr<Expression>&& restrict_init_exp);
-
-    inline void set_restrict_initial_comment(const std::string& restrict_init_comment) { SET_IF_COMMENT_PARSING(restrictInitialComment, restrict_init_comment) }
-
-    [[maybe_unused]] void set_property(std::unique_ptr<Property>&& prop, std::size_t index);
 
     inline void set_policy(std::vector<std::string> inputs, std::vector<std::string> labels) {
         policyInputs = std::move(inputs);
@@ -106,12 +85,6 @@ public:
     }
 
     void set_system(std::unique_ptr<Composition>&& sys);
-
-    void set_metadata(std::unique_ptr<Metadata>&& meta_data);
-
-    /* Automata. */
-    [[maybe_unused]] void set_automaton(AutomatonIndex_type instance, std::size_t index);
-    [[maybe_unused]] void set_automatonInstance(std::unique_ptr<Automaton>&& automaton_instance, AutomatonIndex_type instance_index);
 
     /* Getter. */
 
@@ -123,19 +96,9 @@ public:
 
     [[nodiscard]] inline std::size_t get_number_model_features() const { return modelFeatures.size(); }
 
-    [[nodiscard]] inline ModelFeature get_model_feature(std::size_t index) const {
-        PLAJA_ASSERT(index < modelFeatures.size())
-        return modelFeatures[index];
-    }
-
     [[nodiscard]] inline const std::vector<ModelFeature>& get_model_features() const { return modelFeatures; }
 
     [[nodiscard]] inline std::size_t get_number_actions() const { return actions.size(); }
-
-    [[nodiscard]] inline Action* get_action(ActionID_type action_id) {
-        PLAJA_ASSERT(action_id < actions.size())
-        return actions[action_id].get();
-    }
 
     [[nodiscard]] inline const Action* get_action(ActionID_type action_id) const {
         PLAJA_ASSERT(action_id < actions.size())
@@ -143,11 +106,6 @@ public:
     }
 
     [[nodiscard]] inline std::size_t get_number_constants() const { return constants.size(); }
-
-    [[nodiscard]] inline ConstantDeclaration* get_constant(std::size_t index) {
-        PLAJA_ASSERT(index < constants.size())
-        return constants[index].get();
-    }
 
     [[nodiscard]] inline const ConstantDeclaration* get_constant(std::size_t index) const {
         PLAJA_ASSERT(index < constants.size())
@@ -170,13 +128,9 @@ public:
 
     [[nodiscard]] inline const Expression* get_restrict_initial_expression() const { return restrictInitialExpression.get(); }
 
-    [[nodiscard]] inline const std::string& get_restrict_initial_comment() const { return GET_IF_COMMENT_PARSING(restrictInitialComment); }
-
     [[nodiscard]] inline std::size_t get_number_properties() const { return properties.size(); }
 
     [[nodiscard]] inline Property* get_property(std::size_t index) { return properties[index].get(); }
-
-    [[nodiscard]] inline const Property* get_property(std::size_t index) const { return properties[index].get(); }
 
     [[nodiscard]] inline bool has_policy() const { return not policyInputs.empty(); }
 
@@ -187,10 +141,6 @@ public:
     [[nodiscard]] inline Composition* get_system() { return system.get(); }
 
     [[nodiscard]] inline const Composition* get_system() const { return system.get(); }
-
-    [[nodiscard]] inline Metadata* get_metadata() { return GET_IF_COMMENT_PARSING_ALT(metaData.get(), nullptr); }
-
-    [[nodiscard]] inline const Metadata* get_metadata() const { return GET_IF_COMMENT_PARSING_ALT(metaData.get(), nullptr); }
 
     // automata
     [[nodiscard]] inline std::size_t get_number_automata() const { return automata.size(); } // description ...
@@ -207,9 +157,6 @@ public:
     }
 
     FCT_IF_DEBUG([[nodiscard]] const Automaton* get_automaton_by_name(const std::string& automaton_name) const;)
-
-    /** Deep copy of a model. */
-    [[nodiscard]] std::unique_ptr<Model> deep_copy() const;
 
     /* Override. */
     void accept(AstVisitor* ast_visitor) override;
@@ -231,12 +178,7 @@ public:
     // ID must be valid according to some invariant; currently: global variables, then the local variables in ascending order of the system's automaton index.
 #ifndef NDEBUG
     [[nodiscard]] const VariableDeclaration& get_variable_by_name(const std::string& var_name) const;
-    [[nodiscard]] VariableID_type get_variable_id_by_name(const std::string& var_name) const;
     [[nodiscard]] VariableIndex_type get_variable_index_by_name(const std::string& var_name) const;
-#endif
-#ifdef RUNTIME_CHECKS
-    [[nodiscard]] const VariableDeclaration& get_variable_by_index(VariableIndex_type var_index) const;
-    [[nodiscard]] std::string gen_state_index_str(VariableIndex_type index) const;
 #endif
 
     /* Var to const. */

@@ -24,14 +24,6 @@ void TransientValue::set_value(std::unique_ptr<Expression>&& val) { value = std:
 
 //
 
-std::unique_ptr<TransientValue> TransientValue::deepCopy() const {
-    std::unique_ptr<TransientValue> copy(new TransientValue());
-    copy->copy_comment(*this);
-    if (ref) { copy->ref = ref->deep_copy_lval_exp(); }
-    if (value) { copy->value = value->deepCopy_Exp(); }
-    return copy;
-}
-
 //
 
 // source is typically just a const view of target, this is valid as transient variables are assigned by transient-variable-free expressions

@@ -78,8 +78,6 @@ public:
 
     [[nodiscard]] bool is_same_location_state(const StateBase& concrete_state) const;
 
-    [[nodiscard]] bool agree(const StateBase& concrete_state, PredicateIndex_type pred_index) const;
-
     [[nodiscard]] bool is_same_predicate_state_sub(const StateBase& concrete_state, PredicateIndex_type start_index) const;
 
     [[nodiscard]] inline bool is_same_predicate_state(const StateBase& concrete_state) const { return is_same_predicate_state_sub(concrete_state, 0); }
@@ -96,10 +94,6 @@ public:
     [[nodiscard]] std::unique_ptr<PaStateValues> to_pa_state_values(bool do_locs) const;
 
     void to_location_state(StateValues& location_state) const;
-
-    FCT_IF_DEBUG([[nodiscard]] std::size_t get_number_of_set_predicates() const;)
-
-    FCT_IF_DEBUG([[nodiscard]] StateValues to_state_values() const;)
 
     [[nodiscard]] std::unique_ptr<Expression> to_array_value(const Model* model = nullptr, bool include_entailment = false) const;
 
@@ -164,8 +158,6 @@ public:
         [[nodiscard]] inline PA::TruthValueType predicate_value() const { return paState->predicate_value(predicate_index()); }
 
         [[nodiscard]] inline bool is_set() const { return paState->is_set(predicate_index()); }
-
-        [[nodiscard]] inline bool has_entailment_information() const { return paState->has_entailment_information(); }
 
         [[nodiscard]] inline PA::EntailmentValueType entailment_value() const { return paState->entailment_value(predicate_index()); }
 

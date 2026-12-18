@@ -64,12 +64,10 @@ protected:
     std::vector<std::list<ActionOpAbstract*>> labeledOps; // action ops per action label (guard satisfiability may/must be checked at iteration)
 
     void initialize_edges(); // solver must contain src bounds already
-    void initialize_action_ops();
 
     explicit SuccessorGeneratorAbstract(const ModelZ3& model_z3, const PLAJA::Configuration& config);
 public:
     virtual ~SuccessorGeneratorAbstract();
-    static std::unique_ptr<SuccessorGeneratorAbstract> construct(const ModelZ3& model_z3, const PLAJA::Configuration& config); // hack to allow splitting construction in derived classes
     DELETE_CONSTRUCTOR(SuccessorGeneratorAbstract)
 
     [[nodiscard]] const ModelZ3& get_model_z3() const { return *modelZ3; }
@@ -83,31 +81,8 @@ public:
      */
     void explore(const AbstractState& abstract_state, Z3_IN_PLAJA::SMTSolver& solver);
     void explore_for_incremental(const AbstractState& abstract_state, Z3_IN_PLAJA::SMTSolver& solver); // determine applicable action ops modulo guard enabled.
-    void explore(Z3_IN_PLAJA::SMTSolver& solver); // locations not checked explicitly
-    void explore(); // basically to iterate all action ops
-
-    [[nodiscard]] const SuccessorGeneratorC& get_concrete() const { return *parent; }
-
-    [[nodiscard]] const ActionOpAbstract& get_action_op(ActionOpID_type action_op_id) const;
-    [[nodiscard]] const ActionOp& get_action_op_concrete(ActionOpID_type action_op_id) const;
-    [[nodiscard]] ActionLabel_type get_action_label(ActionOpID_type action_op_id) const;
 
     [[nodiscard]] std::list<const ActionOpAbstract*> extract_ops_per_label(ActionLabel_type action_label) const;
-
-    [[nodiscard]] std::list<const ActionOp*> get_action_concrete(const class StateBase& state, ActionLabel_type action_label) const;
-
-    /** Iterators *****************************************************************************************************/
-
-    [[nodiscard]] inline auto init_silent_action_it() const { return ActionOpIteratorBase<ActionOpAbstract, ActionOpAbstract*, std::list>(silentOps); }
-
-    [[nodiscard]] inline auto init_labeled_action_it(ActionLabel_type action_label) const {
-        PLAJA_ASSERT(0 <= action_label && action_label < labeledOps.size())
-        return ActionOpIteratorBase<ActionOpAbstract, ActionOpAbstract*, std::list>(labeledOps[action_label]);
-    }
-
-    [[nodiscard]] inline auto init_action_it(ActionLabel_type action_label) const { return action_label == ACTION::silentLabel ? init_silent_action_it() : init_labeled_action_it(action_label); }
-
-    [[nodiscard]] inline auto init_action_it() const { return ActionLabelIteratorBase<ActionOpAbstract, ActionOpAbstract*, std::list>(silentOps, labeledOps); }
 
 };
 

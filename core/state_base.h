@@ -17,8 +17,6 @@
 class StateBase {
 
 protected:
-    FIELD_IF_RUNTIME_CHECKS(std::vector<bool> writtenTo;) // To check for double assignments in one atomic sequence at runtime.
-    FIELD_IF_RUNTIME_CHECKS(static bool suppressWrittenTo;)
     FIELD_IF_DEBUG(static bool suppressIsValid;)
 
     StateBase& operator=(const StateBase& other);
@@ -29,33 +27,6 @@ protected:
     StateBase(StateBase&& values_) = default;
 public:
     virtual ~StateBase() = 0;
-
-#ifdef RUNTIME_CHECKS
-
-    inline static void suppress_written_to(bool suppress) { suppressWrittenTo = suppress; }
-
-    /** Reset writtenTo to check for double assignments, e.g., when sequence is finished */
-    inline void refresh_written_to() { writtenTo.assign(writtenTo.size(), false); }
-
-    /** Reset writtenTo to check for double assignments, e.g., when sequence is finished */
-    inline void refresh_written_to(VariableIndex_type state_index) {
-        PLAJA_ASSERT(state_index < writtenTo.size())
-        writtenTo[state_index] = false;
-    }
-
-    void update_written_to(VariableIndex_type index);
-
-#else
-
-    inline static void suppress_written_to(bool /*suppress*/) {}
-
-    inline void refresh_written_to() {}
-
-    inline void refresh_written_to(VariableIndex_type /*state_index*/) {}
-
-    void update_written_to(VariableIndex_type /*index*/) {}
-
-#endif
 
     FCT_IF_DEBUG(inline static void suppress_is_valid(bool suppress) { suppressIsValid = suppress; })
 
@@ -85,24 +56,15 @@ public:
 
     virtual void set_float(VariableIndex_type var, PLAJA::floating val) = 0;
 
-    template<bool upd_writ_to = true>
-    inline void assign_int(VariableIndex_type var, PLAJA::integer val) {
-        if constexpr (upd_writ_to) { update_written_to(var); }
-        set_int(var, val);
-    }
+    inline void assign_int(VariableIndex_type var, PLAJA::integer val) { set_int(var, val); }
 
-    template<bool upd_writ_to = true>
-    inline void assign_float(VariableIndex_type var, PLAJA::floating val) {
-        if constexpr (upd_writ_to) { update_written_to(var); }
-        set_float(var, val);
-    }
+    inline void assign_float(VariableIndex_type var, PLAJA::floating val) { set_float(var, val); }
 
     /* legacy */
 
     [[nodiscard]] PLAJA::floating operator[](VariableIndex_type var) const { return var < get_int_state_size() ? get_int(var) : get_float(var); }
 
-    template<bool update_written_to = true>
-    inline void assign(VariableIndex_type var, PLAJA::floating val) { if (var < get_int_state_size()) { assign_int<update_written_to>(var, static_cast<PLAJA::integer>(val)); } else { assign_float<update_written_to>(var, val); } }
+    inline void assign(VariableIndex_type var, PLAJA::floating val) { if (var < get_int_state_size()) { assign_int(var, static_cast<PLAJA::integer>(val)); } else { assign_float(var, val); } }
 
     /* */
 
@@ -113,10 +75,6 @@ public:
     [[nodiscard]] bool equal(const StateBase& other, VariableIndex_type state_index) const;
 
     [[nodiscard]] inline bool non_equal(const StateBase& other, VariableIndex_type state_index) const { return not equal(other, state_index); }
-
-    [[nodiscard]] std::size_t hash() const;
-
-    [[nodiscard]] bool lte(const StateBase& other, VariableIndex_type state_index) const;
 
     [[nodiscard]] bool lt(const StateBase& other, VariableIndex_type state_index) const;
 
@@ -152,7 +110,6 @@ public:
     void dump(const std::vector<unsigned int>& tab_pattern) const;
 
     [[nodiscard]] PLAJA::integer loc_value_by_name(const std::string& var_name) const;
-    [[nodiscard]] const std::string& loc_by_name(const std::string& var_name) const;
     [[nodiscard]] PLAJA::floating operator[](const std::string& var_name) const;
 
 #endif

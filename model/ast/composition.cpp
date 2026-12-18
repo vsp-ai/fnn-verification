@@ -29,33 +29,6 @@ void Composition::add_synchronisation(std::unique_ptr<Synchronisation>&& sync) {
     syncs.push_back(std::move(sync));
 }
 
-// setter:
-
-void Composition::set_element(std::unique_ptr<CompositionElement>&& elem, AutomatonIndex_type instance_index) {
-    PLAJA_ASSERT(instance_index < elements.size())
-    elements[instance_index] = std::move(elem);
-}
-
-void Composition::set_synchronisation(std::unique_ptr<Synchronisation>&& sync, SyncIndex_type sync_index) {
-    PLAJA_ASSERT(sync_index < syncs.size())
-    syncs[sync_index] = std::move(sync);
-}
-
-//
-
-std::unique_ptr<Composition> Composition::deepCopy() const {
-    std::unique_ptr<Composition> copy(new Composition());
-    copy->copy_comment(*this);
-
-    copy->elements.reserve(elements.size());
-    for (const auto& elem: elements) { copy->elements.emplace_back(elem->deepCopy()); }
-
-    copy->syncs.reserve(syncs.size());
-    for (const auto& sync: syncs) { copy->syncs.emplace_back(sync->deepCopy()); }
-
-    return copy;
-}
-
 // override:
 
 void Composition::accept(AstVisitor* ast_visitor) { ast_visitor->visit(this); }

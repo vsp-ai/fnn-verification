@@ -28,32 +28,6 @@
 #include "engines/verification/solution_checker_instance_pa.h"
 #include "engines/verification/base/expansion_cache_pa.h"
 
-
-namespace PLAJA_OPTION {
-
-    std::unique_ptr<PLAJA_OPTION::EnumOptionValuesSet> construct_pa_state_reachability_enum() {
-
-#ifdef PA_ONLY_REACHABILITY
-        PLAJA_ABORT
-#else
-
-        return std::make_unique<PLAJA_OPTION::EnumOptionValuesSet>(
-            std::list<PLAJA_OPTION::EnumOptionValue> {
-                PLAJA_OPTION::EnumOptionValue::PaReachabilityGlobal,
-                PLAJA_OPTION::EnumOptionValue::PaOnlyReachabilityPerSrc,
-                PLAJA_OPTION::EnumOptionValue::PaOnlyReachabilityPerLabel,
-                PLAJA_OPTION::EnumOptionValue::PaOnlyReachabilityPerOp,
-                PLAJA_OPTION::EnumOptionValue::None,
-            },
-            PLAJA_OPTION::EnumOptionValue::PaReachabilityGlobal
-        );
-
-#endif
-
-    }
-
-}
-
 /**********************************************************************************************************************/
 ExpansionPABase::ExpansionPABase(const SearchEngineConfigPA& config, bool goal_path_search, bool optimal_search, SearchSpacePABase& search_space, const ModelZ3PA& model_z3, bool witness_interval):
     sharedStats(config.get_sharable_ptr<PLAJA::StatsBase>(PLAJA::SharableKey::STATS))
@@ -61,13 +35,12 @@ ExpansionPABase::ExpansionPABase(const SearchEngineConfigPA& config, bool goal_p
     , solutionChecker(nullptr)
     , modelZ3(&model_z3)
     , solverOwn(new Z3_IN_PLAJA::SMTSolver(modelZ3->share_context(), sharedStats))
-    , solver(solverOwn.get()) // solver((z3::tactic(modelZ3->get_context(), "solve-eqs") & z3::tactic(modelZ3->get_context(), "smt")).mk_solver(), *modelZ3),
+    , solver(solverOwn.get())
     , reachChecker(new StateConditionCheckerPa(config, *modelZ3, not PLAJA_GLOBAL::enableTerminalStateSupport or PLAJA_GLOBAL::reachMayBeTerminal or not modelZ3->get_terminal() ? modelZ3->get_reach() : modelZ3->get_reach_non_terminal()))
     , terminalChecker(PLAJA_GLOBAL::enableTerminalStateSupport and config.get_bool_option(PLAJA_OPTION::check_for_pa_terminal_states) and modelZ3->get_terminal() ? new StateConditionCheckerPa(config, *modelZ3, modelZ3->get_terminal()) : nullptr)
     , predicateRelations(nullptr)
     , successorGenerator(nullptr)
     , opApp(PLAJA_GLOBAL::enableApplicabilityCache ? OpApplicability::construct(config) : nullptr)
-    , paStateReachability(PLAJA_GLOBAL::paOnlyReachability or goal_path_search ? nullptr : config.get_enum_option(PLAJA_OPTION::pa_state_reachability).copy_value())
     , goalPathSearch(goal_path_search)
     , optimalSearch(optimal_search)
     , incOpAppTest(config.get_bool_option(PLAJA_OPTION::inc_op_app_test) and not(PLAJA_GLOBAL::enableApplicabilityFiltering and opApp))
@@ -156,23 +129,13 @@ void ExpansionPABase::reset() {
 
 //
 
-const SuccessorGeneratorC& ExpansionPABase::get_concrete_suc_gen() { return successorGenerator->get_concrete(); }
-
 void ExpansionPABase::print_stats() const { if (policy) { policy->print_statistics(); } }
 
 /** expansion cache **************************************************************************************************/
 
-inline bool ExpansionPABase::do_global_reachability_search() const { return PLAJA_GLOBAL::paOnlyReachability or goalPathSearch or paStateReachability->get_value() == PLAJA_OPTION::EnumOptionValue::PaReachabilityGlobal; }
-
 inline PATransitionStructure& ExpansionPABase::access_transition_struct() { return cache->transitionStruct; }
 
 inline std::list<StateID_type>& ExpansionPABase::access_newly_reached() { return cache->newlyReached; }
-
-bool ExpansionPABase::cache_current_successors() const { return not do_global_reachability_search() and not paStateReachability->in_none(); }
-
-inline std::unordered_set<StateID_type>& ExpansionPABase::access_current_successors() { return cache->currentSuccessors; }
-
-bool ExpansionPABase::is_current_successor(StateID_type id) const { return PLAJA_GLOBAL::paCacheSuccessors and cache->currentSuccessors.count(id); }
 
 inline bool& ExpansionPABase::access_found_transition() { return cache->foundTransition; }
 
@@ -188,22 +151,6 @@ inline void ExpansionPABase::min_upper_bound_goal_distance(SearchDepth_type valu
 }
 
 /** solution cache ****************************************************************************************************/
-
-void ExpansionPABase::compute_transition_for_label(const StateValues& solution) {
-    auto& transition_struct = access_transition_struct();
-
-    PLAJA_ASSERT(transition_struct._source())
-    PLAJA_ASSERT(transition_struct.has_action_label())
-    PLAJA_ASSERT(not(policy and policy->has_label()) or solutionChecker->check_policy(solution, transition_struct._action_label(), access_transition_struct()._source()));
-
-    for (const auto* op: successorGenerator->get_action_concrete(solution, transition_struct._action_label())) {
-        transition_struct.set_action_op(successorGenerator->get_action_op_pa(op->_op_id()));
-        cache->set_op_applicable(op->_op_id(), true);
-        compute_transition_for_operator(solution, policy and policy->has_label());
-    }
-    transition_struct.unset_action_op();
-
-}
 
 void ExpansionPABase::compute_transition_for_operator(const StateValues& solution, bool under_policy) {
     auto& transition_struct = access_transition_struct();
@@ -383,15 +330,6 @@ bool ExpansionPABase::applicability_test() {
 
     const auto& transition_struct = access_transition_struct();
 
-    if constexpr (PLAJA_GLOBAL::reuseSolutions and PLAJA_GLOBAL::doSelectionTest) {
-
-        if (cache->op_is_applicable(transition_struct._action_op_id(), false)) {
-            sharedStats->inc_attr_unsigned(PLAJA::StatsUnsigned::REUSED_SOLUTIONS);
-            POP_LAP(sharedStats, PLAJA::StatsDouble::TIME_APP_TEST)
-            return true; // TODO may be beneficial to still (incrementally) check solver.
-        }
-    }
-
     const bool rlt = solver->check();
     if (rlt) {
 
@@ -454,73 +392,6 @@ bool ExpansionPABase::transition_test() {
     solver->pop();
 
     POP_LAP(sharedStats, PLAJA::StatsDouble::TIME_TRANSITION_TEST)
-    return rlt;
-}
-
-bool ExpansionPABase::policy_selection_test() {
-    PLAJA_ASSERT(PLAJA_GLOBAL::doSelectionTest)
-
-    if (not(policy and policy->has_label())) { return true; }
-
-    PUSH_LAP(sharedStats, PLAJA::StatsDouble::TIME_NN_SELECTION_TEST)
-    sharedStats->inc_attr_unsigned(PLAJA::StatsUnsigned::NN_SELECTION_TESTS);
-
-    const bool rlt = policy->check_selection();
-
-    if (rlt) {
-
-        if constexpr (PLAJA_GLOBAL::debug and not PLAJA_GLOBAL::doRelaxedSelectionTestOnly) {
-            PLAJA_ASSERT(not policy->has_solution() or solutionChecker->check_policy(policy->get_last_solution(), access_transition_struct()._action_label(), access_transition_struct()._source()))
-        }
-
-        if constexpr (PLAJA_GLOBAL::reuseSolutions) {
-            if (policy->has_solution()) { compute_transition_for_label(*policy->release_solution()); }
-        }
-
-    } else {
-        searchSpace->access_inc_ss().set_excluded_label(*access_transition_struct()._source(), access_transition_struct()._action_label()); // mark excluded
-        sharedStats->inc_attr_unsigned(PLAJA::StatsUnsigned::NN_SELECTION_TESTS_UNSAT);
-    }
-
-    POP_LAP(sharedStats, PLAJA::StatsDouble::TIME_NN_SELECTION_TEST)
-    return rlt;
-}
-
-bool ExpansionPABase::policy_applicability_test() {
-    PLAJA_ASSERT(PLAJA_GLOBAL::doNNApplicabilityTest)
-
-    if (not(policy and policy->has_label())) { return true; }
-
-    PUSH_LAP(sharedStats, PLAJA::StatsDouble::TIME_NN_APP_TEST)
-    sharedStats->inc_attr_unsigned(PLAJA::StatsUnsigned::NN_APP_TESTS);
-
-    if constexpr (PLAJA_GLOBAL::reuseSolutions) {
-        if (cache->op_is_applicable(access_transition_struct()._action_op_id(), true)) {
-            sharedStats->inc_attr_unsigned(PLAJA::StatsUnsigned::REUSED_SOLUTIONS);
-            POP_LAP(sharedStats, PLAJA::StatsDouble::TIME_NN_APP_TEST)
-            return true;
-        }
-    }
-
-    const bool rlt = policy->check_applicability();
-
-    if (rlt) {
-
-        if constexpr (PLAJA_GLOBAL::debug and not PLAJA_GLOBAL::doRelaxedNNApplicabilityTestOnly) {
-            PLAJA_ASSERT(not policy->has_solution() or solutionChecker->check_policy_applicability(policy->get_last_solution(), successorGenerator->get_action_op_concrete(access_transition_struct()._action_op_id()), access_transition_struct()._source()))
-        }
-
-        if constexpr (PLAJA_GLOBAL::reuseSolutions) {
-            if (policy->has_solution()) {
-                compute_transition_for_operator(*policy->release_solution(), true);
-            }
-        }
-
-    } else {
-        sharedStats->inc_attr_unsigned(PLAJA::StatsUnsigned::NN_APP_TESTS_UNSAT);
-    }
-
-    POP_LAP(sharedStats, PLAJA::StatsDouble::TIME_NN_APP_TEST)
     return rlt;
 }
 
@@ -592,7 +463,7 @@ std::list<StateID_type> ExpansionPABase::step(StateID_type src_id) {
             PLAJA_ASSERT_EXPECT(not expectExactTerminalCheck or terminalChecker->is_exact()) // Expected for now.
             if (mayBeTerminal and terminalChecker->is_exact()) {
                 sharedStats->inc_attr_unsigned(PLAJA::StatsUnsigned::TERMINAL_STATES);
-                return {}; // std::move(access_newly_reached());
+                return {};
             }
 
         }
@@ -626,13 +497,6 @@ std::list<StateID_type> ExpansionPABase::step(StateID_type src_id) {
             continue;
         }
 
-        if constexpr (PLAJA_GLOBAL::doSelectionTest) {
-            if (not policy_selection_test()) {
-                pop_action(); // POP ACTION
-                continue;
-            }
-        }
-
         bool any_applicable_op = false;
         bool found_transition = false; // Under policy restriction.
 
@@ -662,7 +526,6 @@ std::list<StateID_type> ExpansionPABase::step(StateID_type src_id) {
             solver->pop(); // POP GUARD
             unset_action_op(); // UNSET ACTION OP
 
-            if (not do_global_reachability_search() and paStateReachability->get_value() == PLAJA_OPTION::EnumOptionValue::PaOnlyReachabilityPerOp) { access_current_successors().clear(); }
             if (access_hit_return()) { break; } // PATH_SEARCH: termination condition.
         }
         POP_LAP(sharedStats, PLAJA::StatsDouble::PA_ACTION_OP_IT_TIME)
@@ -675,7 +538,6 @@ std::list<StateID_type> ExpansionPABase::step(StateID_type src_id) {
 
         pop_action(); // POP ACTION
 
-        if (not do_global_reachability_search() and paStateReachability->get_value() == PLAJA_OPTION::EnumOptionValue::PaOnlyReachabilityPerLabel) { access_current_successors().clear(); }
         if (access_hit_return()) { break; } // PATH_SEARCH: termination condition.
     }
     POP_LAP(sharedStats, PLAJA::StatsDouble::PA_ACTION_LABEL_IT_TIME)
@@ -691,12 +553,6 @@ std::list<StateID_type> ExpansionPABase::step(StateID_type src_id) {
 bool ExpansionPABase::step_per_op() {
 
     policy_push_action_op(); // PUSH ACTION OP
-    if constexpr (PLAJA_GLOBAL::doNNApplicabilityTest) {
-        if (not policy_applicability_test()) {
-            policy_pop_action_op(); // POP ACTION OP
-            return false;
-        }
-    }
 
     bool found_transition = false;
     const auto& transition_struct = access_transition_struct();
@@ -786,11 +642,11 @@ void ExpansionPABase::enumerate_pa_states(PredicateState& pred_state, PredicateT
 
                 predicate_traverser.previous();
                 pred_state.pop_layer();
-
-                if (access_hit_return()) { return; } // PATH_SEARCH: termination condition.
             }
 
             if constexpr (PLAJA_GLOBAL::queryPerBranchExpansion) { solver->pop(); }
+
+            if (access_hit_return()) { return; } // PATH_SEARCH: termination condition.
             /* End first branch */
 
             /* Second branch */
@@ -858,17 +714,14 @@ void ExpansionPABase::compute_transition(PredicateState& pred_state) {
 
 bool ExpansionPABase::pre_check_node(const SEARCH_SPACE_PA::SearchNode& target_node) const {
 
-    if (target_node().is_dead_end()) { PLAJA_ABORT /* return false; */ } // Do not expect any dead ends for now.
+    if (target_node().is_dead_end()) { PLAJA_ABORT } // Do not expect any dead ends for now.
 
     /* Only reachability? */
-    if (PLAJA_GLOBAL::paOnlyReachability or goalPathSearch) {
-        if (target_node.is_reached()) {
-            if (not optimalSearch or target_node().get_start_distance() <= get_current_search_depth() + 1) { // For optimal search we may have to reopen.
-                return false;
-            }
+    if (target_node.is_reached()) {
+        if (not optimalSearch or target_node().get_start_distance() <= get_current_search_depth() + 1) { // For optimal search we may have to reopen.
+            return false;
         }
-        /* Else: if only interested in step-reachability, we may still skip, if there is already an update from current source to target. */
-    } else if (is_current_successor(target_node.get_id())) { return false; }
+    }
 
     return true;
 
@@ -926,11 +779,6 @@ void ExpansionPABase::handle_transition_existence(SEARCH_SPACE_PA::SearchNode& t
 
     } else { // Additional parent.
         target_node().add_parent(transition_struct._source_id(), transition_struct.get_update_op_id());
-    }
-
-    if constexpr (PLAJA_GLOBAL::paCacheSuccessors) {
-        PLAJA_ASSERT(not access_current_successors().count(target_id))
-        access_current_successors().insert(target_id); // Cache successor in case we are only interested in step-reachability.
     }
 
 }

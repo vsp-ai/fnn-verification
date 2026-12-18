@@ -47,7 +47,6 @@ public:
     [[nodiscard]] virtual std::unique_ptr<PropertyExpression> move_prop_exp();
 
     [[nodiscard]] std::unique_ptr<AstElement> deep_copy_ast() const final;
-    [[nodiscard]] std::unique_ptr<AstElement> move_ast() final;
 
     static std::unique_ptr<class Property> move_to_property(std::unique_ptr<PropertyExpression>&& expr, const std::string& name);
     static std::unique_ptr<class Properties> move_to_properties(std::unique_ptr<PropertyExpression>&& expr, const std::string& name);

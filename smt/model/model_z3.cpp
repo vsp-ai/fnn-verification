@@ -17,7 +17,6 @@
 #include "model/visitor/to_normalform.h"
 #include "model/visitor/variables_of.h"
 #include "core/configuration.h"
-#include "smt/smt_options.h"
 #include "policies/fnn/jani_2_fnn.h"
 #include "model/model_information.h"
 #include "model/ast/expression/non_standard/predicates_expression.h"
@@ -327,25 +326,6 @@ void ModelZ3::add_start(Z3_IN_PLAJA::SMTSolver& solver, bool include_init) const
 
 void ModelZ3::add_init(Z3_IN_PLAJA::SMTSolver& solver, StepIndex_type step) const { solver.add(get_state_vars(step).encode_state(modelInfo->get_initial_values(), not ignore_locs())); }
 
-void ModelZ3::exclude_start(Z3_IN_PLAJA::SMTSolver& solver, bool include_init, StepIndex_type step) const {
-
-    if (step == 0) {
-        if (include_init) { solver.add(!(initial_state_is_subsumed_by_start() ? *startZ3 : *startZ3WithInit)); }
-        else {
-            if (start) { solver.add(!*startZ3); }
-            else { solver.add(context->bool_val(false)); }
-        }
-    }
-
-    if (include_init) {
-        solver.add(!get_state_vars(0).encode_state(modelInfo->get_initial_values(), not ignore_locs()));
-    }
-
-    if (start) { solver.add(!to_z3_condition(*start, step)); }
-    else if (not include_init) { solver.add(context->bool_val(false)); }
-
-}
-
 void ModelZ3::add_reach(Z3_IN_PLAJA::SMTSolver& solver, StepIndex_type step) const {
     if (not reach) { solver.add(context->bool_val(false)); return; }
     PLAJA_ASSERT(step < reachZ3.size())
@@ -425,45 +405,7 @@ void ModelZ3::add_action_op(Z3_IN_PLAJA::SMTSolver& solver, ActionOpID_type op, 
 
 std::unique_ptr<Z3_IN_PLAJA::Constraint> ModelZ3::guards_to_smt(ActionLabel_type action_label, StepIndex_type step) const { return successorGenerationToZ3->generate_guards(action_label, step); }
 
-void ModelZ3::add_guard_disjunction(Z3_IN_PLAJA::SMTSolver& solver, ActionLabel_type action_label, StepIndex_type step) const { guards_to_smt(action_label, step)->add_to_solver(solver); }
-
-void ModelZ3::add_loop_exclusion(Z3_IN_PLAJA::SMTSolver& solver, StepIndex_type step_index) const {
-    if (step_index < 1) { return; }
-
-    for (StepIndex_type step_index_1 = 0; step_index_1 <= step_index; ++step_index_1) {
-
-        const auto& variables_per_step_1 = get_state_vars(step_index_1);
-
-        for (StepIndex_type step_index_2 = 0; step_index_2 < step_index_1; ++step_index_2) {
-
-            const auto& variables_per_step_2 = get_state_vars(step_index_2);
-
-            std::vector<z3::expr> state_disjunction;
-            state_disjunction.reserve(variables_per_step_1.size());
-
-            // locations
-            for (auto it_loc = variables_per_step_1.locIterator(); !it_loc.end(); ++it_loc) {
-                state_disjunction.push_back(it_loc.loc_z3_expr() != variables_per_step_2.loc_to_z3_expr(it_loc.loc()));
-            }
-
-            for (auto it_var = variables_per_step_1.varIterator(); !it_var.end(); ++it_var) {
-                state_disjunction.push_back(it_var.var_z3_expr() != variables_per_step_2.to_z3_expr(it_var.var()));
-            }
-
-            solver.add(Z3_IN_PLAJA::to_disjunction(state_disjunction));
-        }
-
-    }
-}
-
 /**********************************************************************************************************************/
-
-std::unique_ptr<PLAJA::SmtSolver> ModelZ3::init_solver(const PLAJA::Configuration& config, StepIndex_type step) const {
-    auto solver = std::make_unique<Z3_IN_PLAJA::SMTSolver>(share_context(), config.get_sharable_ptr<PLAJA::StatsBase>(PLAJA::SharableKey::STATS));
-    if (step == SEARCH::noneStep) { return solver; }
-    for (auto it = iterate_steps(step); !it.end(); ++it) { add_bounds(*solver, it.step(), ignore_locs()); }
-    return solver;
-}
 
 std::unique_ptr<PLAJA::SmtConstraint> ModelZ3::to_smt(const Expression& expr, StepIndex_type step) const { return std::make_unique<Z3_IN_PLAJA::ConstraintExpr>(to_z3_condition(expr, step)); }
 

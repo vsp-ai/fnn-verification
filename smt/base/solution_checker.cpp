@@ -127,14 +127,6 @@ bool SolutionChecker::check_policy(const StateBase& source, ActionLabel_type act
     return policy->is_enabled(source, action_label);
 }
 
-bool SolutionChecker::check_policy_applicability(const StateBase& source, const ActionOp& action_op) const {
-    return check_applicability(source, action_op) and check_policy(source, action_op._action_label());
-}
-
-bool SolutionChecker::check_policy_transition(const StateValues& source, const ActionOp& action_op, UpdateIndex_type update_index, const StateValues& target) const {
-    return check_transition(source, action_op, update_index, target) and check_policy(source, action_op._action_label());
-}
-
 /* */
 
 PLAJA::floating SolutionChecker::policy_selection_delta() const { return policy ? policy->get_selection_delta() : 0; }

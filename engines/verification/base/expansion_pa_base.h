@@ -55,7 +55,6 @@ protected:
 /** solution cache ****************************************************************************************************/
 
     /* Search config. */
-    std::unique_ptr<PLAJA_OPTION::EnumOptionValuesSet> paStateReachability;
     bool goalPathSearch;
     bool optimalSearch;
     bool incOpAppTest;
@@ -64,7 +63,6 @@ protected:
     bool intervalRefinement = false;
     FIELD_IF_DEBUG(bool expectExactTerminalCheck;)
 
-    [[nodiscard]] bool do_global_reachability_search() const;
     void register_src_bounds(); // of start, reach and predicates
 
     /* Expansion cache. */
@@ -73,9 +71,6 @@ protected:
 
     [[nodiscard]] PATransitionStructure& access_transition_struct();
     [[nodiscard]] std::list <StateID_type>& access_newly_reached();
-    [[nodiscard]] bool cache_current_successors() const;
-    [[nodiscard]] std::unordered_set <StateID_type>& access_current_successors();
-    [[nodiscard]] bool is_current_successor(StateID_type id) const;
     [[nodiscard]] bool& access_found_transition();
     [[nodiscard]] bool& access_hit_return();
     [[nodiscard]] SearchDepth_type get_current_search_depth() const;
@@ -84,7 +79,6 @@ protected:
 
     /** solution cache ************************************************************************************************/
 
-    void compute_transition_for_label(const StateValues& solution);
     void compute_transition_for_operator(const StateValues& solution, bool under_policy);
     void compute_transition_for_update(const StateValues& solution, bool under_policy);
     void handle_transition_existence(const StateValues& solution, const StateValues& successor, bool under_policy);
@@ -111,8 +105,6 @@ protected:
     bool applicability_test();
     bool transition_test();
 
-    bool policy_selection_test();
-    bool policy_applicability_test();
     bool policy_transition_test();
 
     /******************************************************************************************************************/
@@ -134,19 +126,11 @@ public:
     // auxiliaries
     inline bool check_reach(const AbstractState& state) { return reachChecker->check(state); }
 
-    [[nodiscard]] const SuccessorGeneratorC& get_concrete_suc_gen();
-
     void print_stats() const;
-
-    FCT_IF_DEBUG(PolicyChecker* get_policy() { return policy.get(); })
-
-    [[nodiscard]] const PolicyChecker* get_policy() const { return policy.get(); }
 
     void increment();
     void reset();
     [[nodiscard]] std::list<StateID_type> step(StateID_type src_id);
 };
-
-namespace PLAJA_OPTION { extern std::unique_ptr<PLAJA_OPTION::EnumOptionValuesSet> construct_pa_state_reachability_enum(); }
 
 #endif //PLAJA_EXPANSION_PA_BASE_H

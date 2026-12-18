@@ -147,8 +147,6 @@ class InputFeatureIterator {
         [[nodiscard]] inline OutputIndex_type _output_index() const { return currentIndex; }
 
         [[nodiscard]] inline ActionLabel_type get_output_label() const { return interface->get_output_label(currentIndex); }
-
-        [[nodiscard]] inline bool is_learned() const { return interface->is_learned(get_output_label()); }
     };
 
     [[nodiscard]] inline OutputFeatureIterator init_output_feature_iterator() const { return OutputFeatureIterator(*this); }

@@ -28,7 +28,6 @@
 #include "model/ast/destination.h"
 #include "model/ast/edge.h"
 #include "model/ast/location.h"
-#include "model/ast/metadata.h"
 #include "model/ast/property.h"
 #include "model/ast/property_interval.h"
 #include "model/ast/reward_bound.h"
@@ -37,24 +36,6 @@
 #include "model/ast/synchronisation.h"
 #include "model/ast/variable_declaration.h"
 #include "model/parser_utils.h"
-
-/* Routines for testing purposes. */
-
-#ifndef NDEBUG
-
-[[maybe_unused]] AutomatonIndex_type Parser::set_automaton_index(AutomatonIndex_type automaton_index) {
-    const AutomatonIndex_type tmp = automaton_counter;
-    this->automaton_counter = automaton_index;
-    return tmp;
-}
-
-std::unique_ptr<VariableDeclaration> Parser::parse_VarDeclStr(const std::string& var_decl_str) {
-    nlohmann::json input;
-    std::stringstream(var_decl_str) >> input;
-    return this->parse_VariableDeclaration(input);
-}
-
-#endif
 
 /**********************************************************************************************************************/
 
@@ -68,7 +49,7 @@ std::unique_ptr<Action> Parser::parse_Action(const nlohmann::json& input) {
     actions.emplace(action->get_name(), action.get());
 
     unsigned int object_size = 1;
-    PARSER::parse_comment_if(input, *action, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
     return action;
 }
@@ -107,7 +88,7 @@ std::unique_ptr<Assignment> Parser::parse_Assignment(const nlohmann::json& input
         ++object_size;
     }
 
-    PARSER::parse_comment_if(input, *assignment, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
     return assignment;
 }
@@ -140,7 +121,6 @@ std::unique_ptr<Automaton> Parser::parse_Automaton(const nlohmann::json& input) 
         if (restrict_initial_j.contains(JANI::COMMENT)) {
             const auto& comment_j = restrict_initial_j.at(JANI::COMMENT);
             PARSER::check_string(comment_j, restrict_initial_j);
-            automaton->set_restrictInitialComment(comment_j);
             PARSER::check_for_unexpected_element(restrict_initial_j, 2);
         } else {
             PARSER::check_for_unexpected_element(restrict_initial_j, 1);
@@ -186,7 +166,7 @@ std::unique_ptr<Automaton> Parser::parse_Automaton(const nlohmann::json& input) 
         }
     }
 
-    PARSER::parse_comment_if(input, *automaton, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
 
     // Global maintenance:
@@ -226,7 +206,7 @@ std::unique_ptr<Composition> Parser::parse_Composition(const nlohmann::json& inp
             PARSER::throw_parser_exception_if(l_e != system->get_sync(i)->get_size_synchronise(), syncs_j[i], input, JANI::ELEMENTS); // Synchronise structures have same size as automaton.
         }
     }
-    PARSER::parse_comment_if(input, *system, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
     return system;
 }
@@ -242,7 +222,7 @@ std::unique_ptr<CompositionElement> Parser::parse_CompositionElement(const nlohm
     PARSER::throw_parser_exception_if(input.contains(JANI::INPUT_ENABLE), input, JANI::INPUT_ENABLE);
 
     unsigned int object_size = 1;
-    PARSER::parse_comment_if(input, *compElem, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
     return compElem;
 }
@@ -291,7 +271,7 @@ std::unique_ptr<ConstantDeclaration> Parser::parse_ConstantDeclaration(const nlo
 
     // Else: moved missing-value-check to restrictions checker.
 
-    PARSER::parse_comment_if(input, *const_decl, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
 
     // Global maintenance:
@@ -327,7 +307,6 @@ std::unique_ptr<Destination> Parser::parse_Destination(const nlohmann::json& inp
             ++object_size;
             const auto& comment_j = probability_j.at(JANI::COMMENT);
             PARSER::check_string(comment_j, probability_j);
-            destination->set_probabilityComment(comment_j);
         }
     }
 
@@ -339,7 +318,7 @@ std::unique_ptr<Destination> Parser::parse_Destination(const nlohmann::json& inp
         for (const auto& assignment_j: assignments_j) { destination->add_assignment(parse_Assignment(assignment_j)); }
     }
 
-    PARSER::parse_comment_if(input, *destination, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
     return destination;
 }
@@ -381,7 +360,6 @@ std::unique_ptr<Edge> Parser::parse_Edge(const nlohmann::json& input) {
         if (guard_j.contains(JANI::COMMENT)) {
             const auto& comment_j = guard_j.at(JANI::COMMENT);
             PARSER::check_string(comment_j, guard_j);
-            edge->set_guardComment(comment_j);
             PARSER::check_for_unexpected_element(guard_j, 2); // sub-size-check
         } else {
             PARSER::check_for_unexpected_element(guard_j, 1);
@@ -408,7 +386,7 @@ std::unique_ptr<Edge> Parser::parse_Edge(const nlohmann::json& input) {
         }
     }
 
-    PARSER::parse_comment_if(input, *edge, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
     return edge;
 }
@@ -430,7 +408,7 @@ std::unique_ptr<Location> Parser::parse_Location(const nlohmann::json& input) {
         for (const auto& transient_value_j: transient_values_j) { location->add_transient_value(parse_TransientValue(transient_value_j)); }
     }
 
-    PARSER::parse_comment_if(input, *location, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
 
     // Global maintenance:
@@ -523,7 +501,6 @@ std::unique_ptr<Model> Parser::parse_Model(const nlohmann::json& input) {
         if (restrict_initial_j.contains(JANI::COMMENT)) {
             const auto& comment_j = restrict_initial_j.at(JANI::COMMENT);
             PARSER::check_string(comment_j, restrict_initial_j);
-            model->set_restrict_initial_comment(comment_j);
             PARSER::check_for_unexpected_element(restrict_initial_j, 2);
         } else {
             PARSER::check_for_unexpected_element(restrict_initial_j, 1);
@@ -607,7 +584,7 @@ std::unique_ptr<Property> Parser::parse_Property(const nlohmann::json& input) {
     property->set_propertyExpression(parse_PropertyExpression(input.at(JANI::EXPRESSION), false));
 
     unsigned int object_size = 2;
-    PARSER::parse_comment_if(input, *property, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
 
     // Global maintenance:
@@ -707,7 +684,7 @@ std::unique_ptr<Synchronisation> Parser::parse_Synchronisation(const nlohmann::j
         sync->set_resultID(actions.at(result_j)->get_id());
     }
 
-    PARSER::parse_comment_if(input, *sync, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
     return sync;
 }
@@ -723,7 +700,7 @@ std::unique_ptr<TransientValue> Parser::parse_TransientValue(const nlohmann::jso
     transient_value->set_value(parse_Expression(input.at(JANI::VALUE)));
     unsigned int object_size = 2;
 
-    PARSER::parse_comment_if(input, *transient_value, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
     return transient_value;
 }
@@ -752,7 +729,7 @@ std::unique_ptr<VariableDeclaration> Parser::parse_VariableDeclaration(const nlo
         PARSER::throw_parser_exception_if(varDecl->is_transient(), input, (JANI::TRANSIENT + PLAJA_UTILS::commaString + JANI::INITIAL_VALUE)); // If transient, initial state is non-optional.
     }
 
-    PARSER::parse_comment_if(input, *varDecl, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
 
     // Global maintenance:
@@ -775,7 +752,7 @@ std::unique_ptr<FreeVariableDeclaration> Parser::parse_FreeVariableDeclaration(c
     varDecl->set_type(parse_DeclarationType(input.at(JANI::TYPE)));
     unsigned int object_size = 2;
 
-    PARSER::parse_comment_if(input, *varDecl, object_size);
+    PARSER::parse_comment_if(input, object_size);
     PARSER::check_for_unexpected_element(input, object_size);
 
     // Global maintenance:

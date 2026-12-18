@@ -25,10 +25,8 @@ struct ExpansionCachePa {
 
     // Successor cache.
     std::list<StateID_type> newlyReached;
-    std::unordered_set<StateID_type> currentSuccessors; // May be maintained per state, label, operator, ...
 
     // TODO rework structure, possibly combine with inc state space.
-    std::unordered_map<ActionOpID_type, bool> applicableOps; // True if policy applicable.
     std::unordered_map<UpdateOpID_type, std::unique_ptr<PaStateValues>> computedTransitions; // For now we expect to pre-compute for each update at most one non-policy successor.
     std::unordered_map<UpdateOpID_type, std::unordered_set<StateID_type>> computedPolicyTransitions;
 
@@ -38,8 +36,7 @@ struct ExpansionCachePa {
     SearchDepth_type upperBoundGoalDistance;
 
     explicit ExpansionCachePa(const SEARCH_SPACE_PA::SearchNode& src):
-        currentSuccessors()
-        , foundTransition(false)
+        foundTransition(false)
         , hitReturn(false)
         , currentSearchDepth(src().get_start_distance())
         , upperBoundGoalDistance(std::numeric_limits<SearchDepth_type>::max()) {
@@ -49,11 +46,6 @@ struct ExpansionCachePa {
 
     ExpansionCachePa() = delete;
     DELETE_CONSTRUCTOR(ExpansionCachePa)
-
-    void set_op_applicable(ActionOpID_type op, bool under_policy) {
-        PLAJA_ASSERT(not applicableOps.count(op))
-        applicableOps[op] = under_policy;
-    }
 
     void set_transition(UpdateOpID_type update_op, const AbstractState& target, bool under_policy) {
         PLAJA_ASSERT(update_op != ACTION::noneUpdateOp)
@@ -66,11 +58,6 @@ struct ExpansionCachePa {
             computedTransitions[update_op] = target.to_pa_state_values(PLAJA_GLOBAL::debug);
         }
 
-    }
-
-    [[nodiscard]] bool op_is_applicable(ActionOpID_type op, bool under_policy) const {
-        const auto it = applicableOps.find(op);
-        return it != applicableOps.end() and (not under_policy or it->second);
     }
 
     [[nodiscard]] bool transition_computed_already(UpdateOpID_type update_op, const AbstractState& target, bool under_policy) const {

@@ -13,7 +13,6 @@
 #include "model/ast/expression/non_standard/predicate_abstraction_expression.h"
 #include "model/ast/expression/non_standard/problem_instance_expression.h"
 #include "model/ast/expression/bool_value_expression.h"
-#include "model/ast/expression/integer_value_expression.h"
 #include "model/ast/expression/filter_expression.h"
 #include "model/ast/expression/state_predicate_expression.h"
 #include "model/ast/expression/path_expression.h"
@@ -31,12 +30,6 @@
 #include "model/ast/expression/non_standard/predicates_expression.h"
 #include "model/ast/expression/binary_op_expression.h"
 
-
-namespace PROPERTY_INFORMATION {
-    const std::unique_ptr<Expression> zeroCostExp(new IntegerValueExpression(0)); // NOLINT(cert-err58-cpp)
-    const std::unique_ptr<Expression> unitCostExp(new IntegerValueExpression(1)); // NOLINT(cert-err58-cpp)
-}
-
 PropertyInformation::PropertyInformation(const PLAJA::Configuration& config, PropertyType property_type, const Property* property_, const Model* model):
     propertyType(property_type)
     , property(property_)
@@ -47,7 +40,6 @@ PropertyInformation::PropertyInformation(const PLAJA::Configuration& config, Pro
 #ifdef ENABLE_TERMINAL_STATE_SUPPORT
     , terminalExp(nullptr)
 #endif
-    , costExp(nullptr)
     , predicates(nullptr)
     , learningObjective(nullptr) { load_interface(config); }
 
@@ -68,32 +60,6 @@ Jani2NNet* PropertyInformation::get_nn_interface() const { auto nn_interface = d
 const std::string& PropertyInformation::get_property_name() const {
     if (property) { return property->get_name(); }
     else { return PLAJA_UTILS::emptyString; }
-}
-
-const PropertyExpression* PropertyInformation::get_property_expression() const {
-    if (propertyOwn) { return propertyOwn.get(); }
-    if (property) { return property->get_propertyExpression(); }
-    else { return nullptr; }
-}
-
-std::unique_ptr<Expression> PropertyInformation::get_non_terminal() const {
-    PLAJA_ASSERT(get_terminal())
-    auto non_terminal = get_terminal()->deepCopy_Exp();
-    TO_NORMALFORM::negate(non_terminal);
-    return non_terminal;
-}
-
-std::unique_ptr<Expression> PropertyInformation::get_non_terminal_reach() const {
-    std::list<std::unique_ptr<Expression>> conjuncts;
-    conjuncts.push_back(get_non_terminal());
-    PLAJA_ASSERT(reachExp)
-    conjuncts.push_back(get_reach()->deepCopy_Exp());
-    return TO_NORMALFORM::construct_conjunction(std::move(conjuncts));
-}
-
-std::unique_ptr<PropertyInformation> PropertyInformation::construct_property_information(PropertyInformation::PropertyType property_type, const Property* property, const Model* model) {
-    const PLAJA::Configuration config(*PLAJA_GLOBAL::optionParser);
-    return std::make_unique<PropertyInformation>(config, property_type, property, model);
 }
 
 /**********************************************************************************************************************/
@@ -122,7 +88,6 @@ std::unique_ptr<PropertyInformation> PropertyInformation::analyse_property(const
             if ((FilterExpression::EXISTS == filter_exp->get_fun() or FilterExpression::VALUES == filter_exp->get_fun())) {
                 auto prop_info = std::make_unique<PropertyInformation>(config, PropertyInformation::GOAL, &property, &model);
                 prop_info->set_reach(extract_goal_exp(path_exp, property));
-                prop_info->set_cost(PROPERTY_INFORMATION::zeroCostExp.get());
                 return prop_info;
             } else { throw PropertyAnalysisException(property.get_name(), JANI::FUN); }
         }
@@ -212,7 +177,6 @@ std::unique_ptr<PropertyInformation> PropertyInformation::analyse_prob_prop(cons
     /* We only have to extract the goal ... */
     auto prop_info = std::make_unique<PropertyInformation>(config, values->get_op() == QfiedExpression::PMIN ? PropertyInformation::PROBMIN : PropertyInformation::PROBMAX, &property, &model);
     prop_info->set_reach(extract_goal_exp(path_exp, property));
-    prop_info->set_cost(PROPERTY_INFORMATION::zeroCostExp.get());
     return prop_info;
 
 }
@@ -240,7 +204,6 @@ std::unique_ptr<PropertyInformation> PropertyInformation::analyse_cost_prop(cons
 
     auto prop_info = std::make_unique<PropertyInformation>(config, PropertyInformation::MINCOST, &property, &model);
     prop_info->set_reach(goal);
-    prop_info->set_cost(values->get_value());
     return prop_info;
 }
 

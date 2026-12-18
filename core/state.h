@@ -19,8 +19,6 @@ private:
     const IntPacker* intPacker;
     StateID_type id;
 
-    [[nodiscard]] inline const StateRegistry* get_registry() const { return stateRegistry; }
-
     State(StateRegistry::PackedStateBin bin, StateRegistry* registry, StateID_type id);
 public:
     ~State() final;
@@ -46,8 +44,6 @@ public:
 
     // for state construction
 
-    [[nodiscard]] inline static State to_construct(StateRegistry& state_registry) { return { state_registry.push_state_construct(), &state_registry, STATE::none }; }
-
     [[nodiscard]] inline std::unique_ptr<State> to_construct() const { return std::unique_ptr<State>(new State(stateRegistry->push_state_construct(bin), stateRegistry, STATE::none)); }
 
     inline void finalize() {
@@ -58,10 +54,6 @@ public:
         bin = StateRegistry::PackedStateBin(stateRegistry->intDataPool[get_id_value()], stateRegistry->floatDataPool ? (*stateRegistry->floatDataPool)[get_id_value()] : nullptr);
     }
 
-    [[nodiscard]] inline std::unique_ptr<State> to_state(const StateValues& state_values) const { return stateRegistry->set_state(state_values); }
-
-    [[nodiscard]] inline State to_state() const { return { bin, stateRegistry, id }; }
-
     [[nodiscard]] inline std::unique_ptr<State> to_ptr() const { return std::unique_ptr<State>(new State(bin, stateRegistry, id)); }
 
     [[nodiscard]] StateValues to_state_values() const override { return StateValues(*this); }
@@ -71,10 +63,6 @@ public:
 /** hashing for states ************************************************************************************************/
 
 namespace utils {
-
-    void feed(HashState& hash_state, const State& state) = delete; // hashing state object directly is unintended
-
-    inline void feed(HashState& hash_state, const State* state) { hash_state.feed(state->get_id()); }
 
     inline void feed(HashState& hash_state, const std::unique_ptr<State>& state) { hash_state.feed(state->get_id()); }
 

@@ -18,9 +18,7 @@ struct OpIncDataPa final {
 private:
     mutable Z3_IN_PLAJA::SMTSolver* solver;
 
-#ifndef LAZY_PA
     std::unordered_set<VariableID_type> varsInNewlyAddedPreds;
-#endif
 
 public:
     explicit OpIncDataPa(Z3_IN_PLAJA::SMTSolver& solver):
@@ -32,19 +30,9 @@ public:
 
     inline Z3_IN_PLAJA::SMTSolver& get_solver() const { return *solver; }
 
-#ifdef LAZY_PA
-
-    inline const std::unordered_set<VariableID_type>& get_vars_in_newly_added_preds() const { PLAJA_ABORT }
-
-    inline std::unordered_set<VariableID_type>& access_vars_in_newly_added_preds() { PLAJA_ABORT }
-
-#else
-
     inline const std::unordered_set<VariableID_type>& get_vars_in_newly_added_preds() const { return varsInNewlyAddedPreds; }
 
     inline std::unordered_set<VariableID_type>& access_vars_in_newly_added_preds() { return varsInNewlyAddedPreds; }
-
-#endif
 
 };
 

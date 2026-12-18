@@ -207,8 +207,6 @@ AbstractPath SearchPABase::extract_goal_path() const {
     return path;
 }
 
-STMT_IF_DEBUG(PolicyChecker* SearchPABase::get_policy() { return expansionPa->get_policy(); })
-
 /** statistics ********************************************************************************************************/
 
 void SearchPABase::update_statistics() const { searchSpace->update_statistics(); }

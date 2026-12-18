@@ -22,10 +22,6 @@ namespace SET_VARS {
 
     extern void set_var_index_by_id(const std::vector<VariableIndex_type>& id_to_index, AstElement& ast_el, const ModelInformation* model_info = nullptr);
 
-    extern void set_var_index_by_id(const Model& model, AstElement& ast_el);
-
-    extern void set_var_index_by_index(const std::vector<int>& index_to_index, const AstElement& ast_el);
-
 }
 
 #endif //PLAJA_SET_VARIABLE_INDEX_H

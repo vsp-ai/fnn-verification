@@ -88,8 +88,6 @@ public:
 
     [[nodiscard]] inline const ActionOp& retrieve_op(StepIndex_type step) const { return retrieve_op(get_op_id(step)); }
 
-    [[nodiscard]] bool is_non_deterministic() const;
-
     [[nodiscard]] StateID_type get_witness_id(StepIndex_type step) const;
 
     [[nodiscard]] inline bool has_witness(StepIndex_type step) const { return STATE::none != get_witness_id(step); }
@@ -133,11 +131,7 @@ public:
 
         [[nodiscard]] inline bool has_witness() const { return path->has_witness(step); }
 
-        [[nodiscard]] inline StateID_type get_witness_id() const { return path->get_witness_id(step); }
-
         [[nodiscard]] std::unique_ptr<State> get_witness() const;
-
-        [[nodiscard]] inline StateID_type get_pa_state_id() const { return path->get_pa_state_id(step); }
 
         [[nodiscard]] inline const AbstractState& get_pa_state() const { return path->get_pa_state(step); }
 
@@ -160,8 +154,6 @@ public:
         [[nodiscard]] inline StepIndex_type get_step() const { return step; }
 
         [[nodiscard]] inline StepIndex_type get_successor_step() const { return step + 1; }
-
-        [[nodiscard]] inline StateID_type get_pa_target_id() const { return path->get_pa_target_id(); }
 
     };
 

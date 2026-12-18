@@ -48,7 +48,7 @@ void SolutionCheckerInstance::set_successor(const SolutionCheckWrapper& wrapper,
     auto target = src->to_ptr();
 
     /* Just assign locations, irrespectively whether they are part of SMT. */
-    for (auto it = update.locationIterator(); !it.end(); ++it) { target->assign_int<true>(it.loc(), it.dest()); }
+    for (auto it = update.locationIterator(); !it.end(); ++it) { target->assign_int(it.loc(), it.dest()); }
 
     /*
      * Set updated state vars.

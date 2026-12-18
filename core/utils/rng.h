@@ -31,8 +31,6 @@ public:
 
     /* Unsigned. */
 
-    ResultType sample();
-
     ResultType sample_unsigned(ResultType lower, ResultType upper);
 
     template<typename Result_t = std::size_t>
@@ -43,8 +41,6 @@ public:
     }
 
     /* Signed. */
-
-    inline SignedType sample_signed() { return static_cast<SignedType>(sample()); }
 
     inline SignedType sample_signed(SignedType lower, SignedType upper) { return static_cast<SignedType>(sample_unsigned(0, upper - lower)) + lower; }
 
@@ -59,8 +55,6 @@ public:
     inline bool flag() { return sample_unsigned(0, 1) == 0; }
 
     /* Shuffle. */
-
-    void shuffle(std::vector<int>& vec);
 
     void shuffle(std::vector<unsigned int>& vec);
 

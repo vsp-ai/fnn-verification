@@ -126,13 +126,3 @@ unsigned int IntPacker::pack_one_bin(const std::vector<Range_type>& ranges, std:
         ++num_vars_in_bin;
     }
 }
-
-#ifdef RUNTIME_CHECKS
-
-namespace PLAJA_GLOBAL { extern const Model* currentModel; }
-
-std::string IntPacker::gen_runtime_error_str(Var_type var, Value_type value) const {
-    return "out-of-bounds assignment: " + PLAJA_GLOBAL::currentModel->gen_state_index_str(var) + " <- " + std::to_string(value) + " out of bounds (" + std::to_string(lowerBounds[var]) + ", " + std::to_string(upperBounds[var]) + ").";
-}
-
-#endif

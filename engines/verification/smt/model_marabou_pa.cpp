@@ -104,8 +104,6 @@ void ModelMarabouPA::add_to(const PaStateBase& pa_state, MARABOU_IN_PLAJA::Query
     PLAJA_ASSERT(not pa_state.has_entailment_information())
     for (auto pred_it = pa_state.init_pred_state_it(); !pred_it.end(); ++pred_it) {
 
-        if constexpr (PLAJA_GLOBAL::lazyPA) { if (not pred_it.is_set()) { continue; } }
-
         if (pred_it.predicate_value()) { predicates_in_marabou[pred_it.predicate_index()]->add_to_query(query); }
         else { predicates_in_marabou[pred_it.predicate_index()]->add_negation_to_query(query); }
 

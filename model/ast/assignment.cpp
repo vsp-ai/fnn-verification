@@ -17,12 +17,6 @@
 #include "model/ast/expression/variable_expression.h"
 #include "model/ast/model.h"
 
-#ifdef RUNTIME_CHECKS
-
-#include "core/exception/runtime_exception.h"
-
-#endif
-
 Assignment::Assignment():
     ref()
     , value(nullptr)
@@ -53,22 +47,6 @@ void Assignment::set_upper_bound(std::unique_ptr<Expression>&& ub) {
 
 /* */
 
-std::unique_ptr<Assignment> Assignment::deep_copy() const {
-    std::unique_ptr<Assignment> copy(new Assignment());
-
-    copy->copy_comment(*this);
-
-    if (ref) { copy->set_ref(ref->deep_copy_lval_exp()); }
-
-    if (value) { copy->set_value(value->deepCopy_Exp()); }
-    if (lowerBound) { copy->set_lower_bound(lowerBound->deepCopy_Exp()); }
-    if (upperBound) { copy->set_upper_bound(upperBound->deepCopy_Exp()); }
-
-    copy->set_index(index);
-
-    return copy;
-}
-
 void Assignment::evaluate(const StateBase* current, StateBase* target) const {
 
     PLAJA_ASSERT(PLAJA_GLOBAL::currentModel) // Quick fix, we need lower and upper bounds when evaluating non-det. assignments.
@@ -84,23 +62,12 @@ void Assignment::evaluate(const StateBase* current, StateBase* target) const {
         if (ref->is_floating()) {
 
             const auto lb = std::max(lowerBound->evaluateFloating(current), model_info.get_lower_bound_float(state_index));
-            target->assign_float<true>(state_index, lb);
-
-            STMT_IF_RUNTIME_CHECKS(
-                const auto ub = std::min(upperBound->evaluateFloating(current), model_info.get_upper_bound_float(state_index));
-                RUNTIME_ASSERT(PLAJA_FLOATS::lte(lb, ub, PLAJA::floatingPrecision), this->to_string())
-            )
+            target->assign_float(state_index, lb);
 
         } else {
 
             const auto lb = std::max(lowerBound->evaluateInteger(current), model_info.get_lower_bound_int(state_index));
-            target->assign_int<true>(state_index, lb);
-
-            STMT_IF_RUNTIME_CHECKS(
-                const auto ub = std::min(upperBound->evaluateInteger(current), model_info.get_upper_bound_int(state_index));
-                RUNTIME_ASSERT(lb <= ub, this->to_string())
-            )
-
+            target->assign_int(state_index, lb);
         }
 
     }
@@ -137,7 +104,6 @@ bool Assignment::agrees(const StateBase& source, const StateBase& target) const 
 
             auto lb = lowerBound->evaluate_floating(source);
             auto ub = upperBound->evaluate_floating(source);
-            RUNTIME_ASSERT(PLAJA_FLOATS::lte(lb, ub, PLAJA::floatingPrecision), this->to_string())
 
             auto target_value = ref->access_floating(target, &source);
 
@@ -165,7 +131,6 @@ bool Assignment::agrees(const StateBase& source, const StateBase& target) const 
 
             auto lb = lowerBound->evaluate_integer(source);
             auto ub = upperBound->evaluate_integer(source);
-            RUNTIME_ASSERT(lb <= ub, this->to_string())
 
             auto target_value = ref->access_integer(target, &source);
 
@@ -190,24 +155,21 @@ void Assignment::clip(const StateBase* source, StateBase& target) const {
 
         const auto lb = lowerBound->evaluateFloating(source);
         const auto ub = upperBound->evaluateFloating(source);
-        RUNTIME_ASSERT(PLAJA_FLOATS::lte(lb, ub, PLAJA::floatingPrecision), this->to_string(true))
 
         const auto target_value = target.get_float(state_index);
 
-        if (PLAJA_FLOATS::lt(target_value, lb, PLAJA::floatingPrecision)) { target.assign_float<false>(state_index, lb); }
-        else if (PLAJA_FLOATS::lt(ub, target_value, PLAJA::floatingPrecision)) { target.assign_float<false>(state_index, ub); }
+        if (PLAJA_FLOATS::lt(target_value, lb, PLAJA::floatingPrecision)) { target.assign_float(state_index, lb); }
+        else if (PLAJA_FLOATS::lt(ub, target_value, PLAJA::floatingPrecision)) { target.assign_float(state_index, ub); }
 
     } else {
 
         const auto lb = lowerBound->evaluateInteger(source);
         const auto ub = upperBound->evaluateInteger(source);
-        RUNTIME_ASSERT(lb <= ub, this->to_string(true))
 
         const auto target_value = target.get_int(state_index);
 
-        if (target_value < lb) { target.assign_int<false>(state_index, lb); }
-        else if (ub < target_value) { target.assign_int<false>(state_index, ub); }
-
+        if (target_value < lb) { target.assign_int(state_index, lb); }
+        else if (ub < target_value) { target.assign_int(state_index, ub); }
     }
 
 }

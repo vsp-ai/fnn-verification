@@ -29,10 +29,6 @@ bool IsConstant::is_constant(VariableID_type var_id) const {
     return not nonConstantVars.count(var_id);
 }
 
-bool IsConstant::is_constant(VariableID_type var_id, const Model& model) {
-    return IsConstant(model).is_constant(var_id);
-}
-
 /* */
 
 void IsConstant::visit(const Assignment* assignment) {

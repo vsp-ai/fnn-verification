@@ -26,7 +26,6 @@ void SolutionEnumeratorTD::enumerate(StateValues& state_values) { // NOLINT(misc
     if (solver->check()) {
         auto solution = solver->get_solution();
         /* Extract solution. */
-        state_values.refresh_written_to();
         stateIndexes->extract_solution(*solution, state_values);
         /* Add solution. */
         solutions.emplace_back(state_values);
@@ -51,8 +50,3 @@ void SolutionEnumeratorTD::initialize() {
 
 /* */
 
-std::list<StateValues> SolutionEnumeratorTD::compute_solutions(Z3_IN_PLAJA::SMTSolver& solver, const ModelZ3& model_z3, StateValues&& constructor) {
-    SolutionEnumeratorTD solution_enumerator(solver, model_z3);
-    solution_enumerator.set_constructor(std::make_unique<StateValues>(std::move(constructor)));
-    return solution_enumerator.enumerate_solutions();
-}

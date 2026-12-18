@@ -110,7 +110,7 @@ void FnnCheckerPB::save_solution_if(bool result) {
                                                                 actionOpId, updateIndex, target);
     const auto to_state = [&instance](const std::vector<PLAJA::integer>& values) {
         auto state = std::make_unique<StateValues>(instance->get_solution_constructor());
-        for (VariableIndex_type index = 0; index < values.size(); ++index) { state->assign_int<false>(index, values[index]); }
+        for (VariableIndex_type index = 0; index < values.size(); ++index) { state->assign_int(index, values[index]); }
         return state;
     };
     instance->set_solution(to_state(source_values), 0);
@@ -146,5 +146,3 @@ bool FnnCheckerPB::check_() {
 
     return result;
 }
-
-bool FnnCheckerPB::check_relaxed() { return check_(); }

@@ -52,8 +52,6 @@ bool DeclarationType::is_floating_type() const { return false; }
 
 bool DeclarationType::is_numeric_type() const { return false; }
 
-bool DeclarationType::is_basic_type() const { return false; }
-
 bool DeclarationType::is_trivial_type() const { return false; }
 
 bool DeclarationType::is_array_type() const { return false; }

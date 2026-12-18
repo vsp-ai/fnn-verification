@@ -16,12 +16,6 @@ namespace PLAJA_GLOBAL {
 
     constexpr bool marabouHandleNumericIssues = true;
 
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-    constexpr bool marabouDisBaselineSupport = true;
-#else
-    constexpr bool marabouDisBaselineSupport = false;
-#endif
-
 #ifdef MARABOU_IGNORE_ARRAY_LEGACY
     constexpr bool marabouIgnoreArrayLegacy = true;
 #else

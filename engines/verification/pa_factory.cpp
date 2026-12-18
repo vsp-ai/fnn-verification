@@ -45,8 +45,6 @@ namespace PLAJA_OPTION {
         extern void print_options();
     }
 
-    extern std::unique_ptr<PLAJA_OPTION::EnumOptionValuesSet> construct_pa_state_reachability_enum();
-
 }
 
 /**********************************************************************************************************************/
@@ -92,10 +90,6 @@ void PACegarFactory::add_options(PLAJA::OptionParser& option_parser) const {
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::pa_state_aware, PLAJA_OPTION_DEFAULT::pa_state_aware);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::check_policy_spuriousness, PLAJA_OPTION_DEFAULT::check_policy_spuriousness);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::compute_wp, PLAJA_OPTION_DEFAULT::compute_wp);
-    STMT_IF_LAZY_PA(OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::lazy_pa_state, PLAJA_OPTION_DEFAULT::lazy_pa_state);)
-    STMT_IF_LAZY_PA(OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::lazy_pa_app, PLAJA_OPTION_DEFAULT::lazy_pa_app);)
-    STMT_IF_LAZY_PA(OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::lazy_pa_sel, PLAJA_OPTION_DEFAULT::lazy_pa_sel);)
-    STMT_IF_LAZY_PA(OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::lazy_pa_target, PLAJA_OPTION_DEFAULT::lazy_pa_target);)
     PLAJA_OPTION::SELECTION_REFINEMENT::add_options(option_parser);
     OPTION_PARSER::add_flag(option_parser, PLAJA_OPTION::add_guards);
     OPTION_PARSER::add_flag(option_parser, PLAJA_OPTION::add_predicates);
@@ -147,10 +141,6 @@ void PACegarFactory::print_options() const {
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::pa_state_aware, PLAJA_OPTION_DEFAULT::pa_state_aware, "Spuriousness check is aware of abstract state path.");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::check_policy_spuriousness, PLAJA_OPTION_DEFAULT::check_policy_spuriousness, "Check policy-spuriousness exactly (experimental).");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::compute_wp, PLAJA_OPTION_DEFAULT::compute_wp, "Apply weakest precondition for refinement. Required for completeness if pa-state-aware is not set.");
-    STMT_IF_LAZY_PA(OPTION_PARSER::print_bool_option(PLAJA_OPTION::lazy_pa_state, PLAJA_OPTION_DEFAULT::lazy_pa_state, "Perform abstract state related refinement in CEGAR loop lazily.");)
-    STMT_IF_LAZY_PA(OPTION_PARSER::print_bool_option(PLAJA_OPTION::lazy_pa_app, PLAJA_OPTION_DEFAULT::lazy_pa_app, "Perform operator applicability related refinement in CEGAR loop lazily.");)
-    STMT_IF_LAZY_PA(OPTION_PARSER::print_bool_option(PLAJA_OPTION::lazy_pa_sel, PLAJA_OPTION_DEFAULT::lazy_pa_sel, "Perform (policy) selection related refinement in CEGAR loop lazily.");)
-    STMT_IF_LAZY_PA(OPTION_PARSER::print_bool_option(PLAJA_OPTION::lazy_pa_target, PLAJA_OPTION_DEFAULT::lazy_pa_target, "Perform target condition related refinement in CEGAR loop lazily.");)
     PLAJA_OPTION::SELECTION_REFINEMENT::print_options();
     OPTION_PARSER::print_flag(PLAJA_OPTION::add_guards, "Add (wp of) guards of spurious paths.");
     OPTION_PARSER::print_flag(PLAJA_OPTION::add_predicates, "Add (path wp of) predicates (already present).");

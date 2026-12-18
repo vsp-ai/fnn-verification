@@ -12,8 +12,6 @@ BasicType::~BasicType() = default;
 
 /* Override. */
 
-bool BasicType::is_basic_type() const { return true; }
-
 bool BasicType::is_trivial_type() const { return true; }
 
 std::unique_ptr<DeclarationType> BasicType::deep_copy_decl_type() const { return deep_copy_basic_type(); }

@@ -52,13 +52,6 @@ StateIndexesInMarabou::StateIndexesInMarabou(MARABOU_IN_PLAJA::Context& c):
     modelInfo(nullptr)
     , context(&c) {}
 
-MarabouVarIndex_type StateIndexesInMarabou::add(VariableIndex_type state_index, MarabouFloating_type lb, MarabouFloating_type ub, bool is_integer, bool is_input, bool is_output) {
-    auto marabou_var = context->add_var(lb, ub, is_integer, is_input, is_output);
-    stateIndexToMarabou.emplace(state_index, marabou_var);
-    marabouToStateIndex.emplace(marabou_var, state_index);
-    return marabou_var;
-}
-
 #endif
 
 void StateIndexesInMarabou::extract_solution(const MARABOU_IN_PLAJA::Solution& solution, StateValues& solution_state, VariableIndex_type state_index, MarabouVarIndex_type marabou_var) const {
@@ -68,14 +61,13 @@ void StateIndexesInMarabou::extract_solution(const MARABOU_IN_PLAJA::Solution& s
     if (modelInfo->is_integer(state_index)) {
 
         PLAJA_ASSERT(context->is_marked_integer(marabou_var))
-        solution_state.assign_int<true>(state_index, static_cast<PLAJA::integer>(std::round(val)));
+        solution_state.assign_int(state_index, static_cast<PLAJA::integer>(std::round(val)));
 
     } else {
 
         PLAJA_ASSERT(modelInfo->is_floating(state_index))
         PLAJA_ASSERT(not context->is_marked_integer(marabou_var))
-        solution_state.assign_float<true>(state_index, val);
-
+        solution_state.assign_float(state_index, val);
     }
 
     PLAJA_ASSERT(solution_state.is_valid(state_index))
@@ -93,26 +85,6 @@ void StateIndexesInMarabou::extract_solution(const MARABOU_IN_PLAJA::Solution& s
         extract_solution(solution, solution_state, state_index, marabou_var);
     }
 
-}
-
-std::unique_ptr<MarabouConstraint> StateIndexesInMarabou::encode_solution(const MARABOU_IN_PLAJA::Solution& solution) const {
-
-    std::unique_ptr<ConjunctionInMarabou> solution_constraint(new ConjunctionInMarabou(*context));
-
-    for (auto& [state_index, marabou_var]: stateIndexToMarabou) {
-        const auto val = solution.get_value(marabou_var);
-        //
-        if (modelInfo->is_integer(state_index)) {
-            PLAJA_ASSERT(context->is_marked_integer(marabou_var))
-            solution_constraint->add_equality_constraint(marabou_var, static_cast<PLAJA::integer>(std::round(val)));
-        } else {
-            PLAJA_ASSERT(modelInfo->is_floating(state_index))
-            PLAJA_ASSERT(not context->is_marked_integer(marabou_var))
-            solution_constraint->add_equality_constraint(marabou_var, solution.get_value(marabou_var));
-        }
-    }
-
-    return solution_constraint;
 }
 
 std::unique_ptr<MarabouConstraint> StateIndexesInMarabou::encode_state(const StateValues& state) const {
@@ -134,30 +106,6 @@ std::unique_ptr<MarabouConstraint> StateIndexesInMarabou::encode_state(const Sta
 
 }
 
-void StateIndexesInMarabou::compute_substitution(std::unordered_map<MarabouVarIndex_type, MarabouVarIndex_type>& substitution, const StateIndexesInMarabou& other) const {
-    for (auto it = iterator(); !it.end(); ++it) {
-        PLAJA_ASSERT(not substitution.count(it.marabou_var()))
-        substitution[it.marabou_var()] = other.to_marabou(it.state_index());
-    }
-}
-
-std::unordered_map<MarabouVarIndex_type, MarabouVarIndex_type> StateIndexesInMarabou::compute_substitution(const StateIndexesInMarabou& other) const {
-    std::unordered_map<MarabouVarIndex_type, MarabouVarIndex_type> substitution;
-    compute_substitution(substitution, other);
-    return substitution;
-}
-
 /**********************************************************************************************************************/
 
-#ifndef NDEBUG
 
-void StateIndexesInMarabou::init(bool do_locs, bool mark_input) {
-
-    for (auto it = modelInfo->stateIndexIterator(true); !it.end(); ++it) {
-        if (it.is_location() and not do_locs) { continue; }
-        add(it.state_index(), it.is_location() or it.is_integer(), mark_input);
-    }
-
-}
-
-#endif

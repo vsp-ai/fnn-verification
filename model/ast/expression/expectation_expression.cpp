@@ -57,11 +57,6 @@ void ExpectationExpression::set_step_instant(std::unique_ptr<Expression>&& step_
 
 void ExpectationExpression::set_time_instant(std::unique_ptr<Expression>&& time_inst) { timeInstant = std::move(time_inst); }
 
-[[maybe_unused]] void ExpectationExpression::set_reward_instant(std::unique_ptr<RewardInstant>&& reward_inst, std::size_t index) {
-    PLAJA_ASSERT(index < rewardInstants.size())
-    rewardInstants[index] = std::move(reward_inst);
-}
-
 // override:
 
 const DeclarationType* ExpectationExpression::determine_type() {

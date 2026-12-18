@@ -40,16 +40,7 @@ PaMtNodeInformation::~PaMtNodeInformation() = default;
 
 /**********************************************************************************************************************/
 
-#ifdef LAZY_PA
-
-PAMatchTree::Node::Node():
-    predicateIndex(PREDICATE::none) {}
-
-#else
-
 PAMatchTree::Node::Node() = default;
-
-#endif
 
 PAMatchTree::Node::~Node() = default;
 
@@ -98,9 +89,6 @@ PAMatchTree::PAMatchTree(const PLAJA::Configuration& config, const PredicatesExp
 
     }
 
-    STMT_IF_LAZY_PA(const auto num_init_pred = predicates.get_number_predicates();)
-    STMT_IF_LAZY_PA(for (PredicateIndex_type pred_index = 0; pred_index < num_init_pred; ++pred_index) { add_global_predicate(pred_index); })
-
 }
 
 PAMatchTree::~PAMatchTree() = default;
@@ -110,89 +98,6 @@ PAMatchTree::~PAMatchTree() = default;
 std::size_t PAMatchTree::get_size_predicates() const { return get_predicates().get_number_predicates(); }
 
 void PAMatchTree::increment() { if (predicateRelations) { predicateRelations->increment(); } }
-
-void PAMatchTree::add_global_predicate(const PredicateIndex_type predicate_index) { // NOLINT(readability-convert-member-functions-to-static)
-#ifdef LAZY_PA
-    PLAJA_ASSERT(std::all_of(globalPredicates.cbegin(), globalPredicates.cend(), [predicate_index](PredicateIndex_type other) { return predicate_index != other; }))
-    globalPredicates.push_back(predicate_index);
-#else
-    MAYBE_UNUSED(predicate_index)
-    PLAJA_ABORT
-#endif
-}
-
-#ifdef LAZY_PA
-
-void PAMatchTree::set_closure(PAMatchTree::Node& current_node, const std::vector<PredicateIndex_type>& predicate_closure, std::size_t index, PredicateState* prefix_state) { // NOLINT(misc-no-recursion)
-
-    PLAJA_ASSERT(current_node.get_predicate_index() == PREDICATE::none)
-
-    if (index >= predicate_closure.size()) { return; }
-
-    const auto predicate_index = predicate_closure[index];
-
-    PLAJA_ASSERT(not prefix_state or not prefix_state->is_entailed(predicate_index))
-
-    current_node.set_predicate_index(predicate_index);
-
-    // true
-
-    auto next_index = index + 1;
-
-    if (prefix_state) {
-        prefix_state->push_layer();
-        prefix_state->set(predicate_index, true);
-        predicateRelations->fix_predicate_state(*prefix_state, predicate_index);
-        while (next_index < predicate_closure.size() and prefix_state->is_entailed(predicate_closure[next_index])) { ++next_index; }
-    }
-
-    set_closure(current_node.add_successor(true), predicate_closure, next_index, prefix_state);
-
-    if (prefix_state) { prefix_state->pop_layer(); }
-
-    // false
-
-    next_index = index + 1;
-
-    if (prefix_state) {
-        prefix_state->push_layer();
-        prefix_state->set(predicate_index, false);
-        predicateRelations->fix_predicate_state(*prefix_state, predicate_index);
-        while (next_index < predicate_closure.size() and prefix_state->is_entailed(predicate_closure[next_index])) { ++next_index; }
-    }
-
-    set_closure(current_node.add_successor(false), predicate_closure, next_index, prefix_state);
-
-    if (prefix_state) { prefix_state->pop_layer(); }
-
-}
-
-void PAMatchTree::set_closure(const PaStateBase& pa_state, std::vector<PredicateIndex_type>&& predicate_closure) {
-
-    auto traverser = PA_MATCH_TREE::TraverserConstructor::init(*this);
-
-    STMT_IF_DEBUG(for (auto pred_index: predicate_closure) { PLAJA_ASSERT(std::all_of(globalPredicates.cbegin(), globalPredicates.cend(), [pred_index](PredicateIndex_type other_index) { return pred_index != other_index; })) })
-
-    while (not traverser.traversed(pa_state)) {
-        traverser.next(pa_state);
-    }
-    PLAJA_ASSERT(traverser.is_sane())
-    PLAJA_ASSERT(traverser.closure.empty())
-
-    PLAJA_ASSERT(traverser.is_final()) // expected: pa_state should be closed
-    PLAJA_ASSERT(traverser.equals_prefix(pa_state))
-
-    STMT_IF_DEBUG(for (auto pred_index: predicate_closure) { PLAJA_ASSERT(std::all_of(traverser.get_prefix().cbegin(), traverser.get_prefix().cend(), [pred_index](PredicateIndex_type other_index) { return pred_index != other_index; })) })
-
-    STMT_IF_DEBUG(for (auto pred_index: predicate_closure) { PLAJA_ASSERT(not traverser.get_prefix_state().is_entailed(pred_index)) }) // no point to add entailed preds
-    set_closure(*traverser.currentNode, predicate_closure, 0, traverser.mtPrefix.get());
-}
-
-#else
-
-void PAMatchTree::set_closure(const PaStateBase& /*pa_state*/, std::vector<PredicateIndex_type>&& /*predicate_closure*/) { PLAJA_ABORT } // NOLINT(readability-convert-member-functions-to-static)
-
-#endif
 
 PA_MATCH_TREE::MtSize PAMatchTree::compute_size() const {
     PA_MATCH_TREE::MtSize mt_size;
@@ -205,11 +110,8 @@ PA_MATCH_TREE::MtSize PAMatchTree::compute_size() const {
 PA_MATCH_TREE::Traverser::Traverser(const PAMatchTree& match_tree):
     matchTree(&match_tree)
     , currentNode(matchTree->root.get())
-    , mtPrefix(PLAJA_GLOBAL::debug or (not PLAJA_GLOBAL::lazyPA and matchTree->predicateRelations) ? new PredicateState(match_tree.get_size_predicates(), 0, &match_tree.get_predicates()) : nullptr)
-#ifndef LAZY_PA
-, currentIndex(0)
-#endif
-{}
+    , mtPrefix(PLAJA_GLOBAL::debug or matchTree->predicateRelations ? new PredicateState(match_tree.get_size_predicates(), 0, &match_tree.get_predicates()) : nullptr)
+    , currentIndex(0) {}
 
 PA_MATCH_TREE::Traverser::~Traverser() = default;
 
@@ -227,7 +129,7 @@ void PA_MATCH_TREE::Traverser::next(const PaStateBase& pa_state) {
         PLAJA_ASSERT(std::all_of(get_prefix().begin(), get_prefix().end(), [current_index](PredicateIndex_type other_index) { return current_index != other_index; }))
         STMT_IF_DEBUG(closurePrefix.push_back(current_index);)
 
-        if (PLAJA_GLOBAL::debug or (not PLAJA_GLOBAL::lazyPA and matchTree->predicateRelations)) {
+        if (PLAJA_GLOBAL::debug or matchTree->predicateRelations) {
             PLAJA_ASSERT(not mtPrefix->is_entailed(current_index))
 
             mtPrefix->set(predicate_index(), truth_value);
@@ -239,8 +141,6 @@ void PA_MATCH_TREE::Traverser::next(const PaStateBase& pa_state) {
         }
 
         currentNode = currentNode->access_successor(truth_value);
-
-#ifndef LAZY_PA
 
         if (not currentNode) { return; }
 
@@ -254,8 +154,6 @@ void PA_MATCH_TREE::Traverser::next(const PaStateBase& pa_state) {
             if (not mtPrefix->is_entailed(currentIndex)) { break; }
         }
         if (currentIndex == mtPrefix->get_size_predicates()) { currentIndex = PREDICATE::none; }
-
-#endif
 
     }
 }
@@ -353,8 +251,6 @@ bool PA_MATCH_TREE::Traverser::equals_prefix(const PaStateBase& pa_state) const 
 
         if (it.is_set() and not mtPrefix->is_set(pred_index)) {
 
-            if constexpr (PLAJA_GLOBAL::lazyPA) { return false; }
-
             if (not mtPrefix->is_entailed(pred_index) or mtPrefix->predicate_value(pred_index) != it.predicate_value()) { return false; }
 
         }
@@ -388,15 +284,13 @@ PA_MATCH_TREE::TraverserModifier::~TraverserModifier() = default;
 //
 
 PA_MATCH_TREE::TraverserConstructor::TraverserConstructor(PAMatchTree& match_tree):
-    Traverser(match_tree)
-    CONSTRUCT_IF_LAZY_PA(closure(match_tree.get_global_predicates())) {
+    Traverser(match_tree) {
 
-    if (not PLAJA_GLOBAL::debug and (PLAJA_GLOBAL::lazyPA or not matchTree->get_predicate_relations())) {
+    if (not PLAJA_GLOBAL::debug and not matchTree->get_predicate_relations()) {
         PLAJA_ASSERT(not mtPrefix)
         mtPrefix = std::make_unique<PredicateState>(match_tree.get_size_predicates(), 0, &match_tree.get_predicates());
     }
 
-    STMT_IF_LAZY_PA(update();)
 }
 
 PA_MATCH_TREE::TraverserConstructor::~TraverserConstructor() = default;
@@ -408,27 +302,12 @@ inline void PA_MATCH_TREE::TraverserConstructor::update() {
 
     PLAJA_ASSERT(currentNode)
 
-#ifdef LAZY_PA
-
-    while (not closure.empty() and mtPrefix->is_defined(closure.front())) { closure.pop_front(); } // global preds may have been set already due to local refinement
-
-    if (not closure.empty() and predicate_index() == PREDICATE::none) {
-
-        currentNode->set_predicate_index(closure.front());
-        closure.pop_front();
-
-    }
-
-#else
-
     while (++currentIndex < mtPrefix->get_size_predicates()) {
         PLAJA_ASSERT(not mtPrefix->is_set(currentIndex))
         if (not mtPrefix->is_entailed(currentIndex)) { break; }
     }
 
     if (currentIndex == mtPrefix->get_size_predicates()) { currentIndex = PREDICATE::none; }
-
-#endif
 
 }
 
@@ -480,13 +359,4 @@ PAMatchTree::Node& PAMatchTree::access_node(const AbstractState& abstract_state)
 
     return it.node();
 
-}
-
-const PAMatchTree::Node& PAMatchTree::retrieve_node(const AbstractState& abstract_state) const {
-
-    auto it = PA_MATCH_TREE::TraverserConst::init(*this);
-
-    while (not it.traversed(abstract_state)) { it.next(abstract_state); }
-
-    return it.node();
 }

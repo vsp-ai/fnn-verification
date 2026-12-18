@@ -17,7 +17,6 @@ namespace PLAJA {
 
     using Prob_type = PLAJA::floating;
     constexpr Prob_type probabilityPrecision = floatingPrecision;
-    constexpr Prob_type noneProb = -1;
 
     using Cost_type = float;
 

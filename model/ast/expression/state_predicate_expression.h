@@ -23,9 +23,6 @@ public:
     static const std::string& op_to_str(StatePredicate op);
     static std::unique_ptr<StatePredicate> str_to_op(const std::string& op_str);
 
-    // setter:
-    [[maybe_unused]] inline void set_op(StatePredicate sp_op) { op = sp_op; }
-
     // getter:
     [[nodiscard]] inline StatePredicate get_op() const { return op; }
     [[nodiscard]] inline const std::string& get_name() const { return op_to_str(op); }

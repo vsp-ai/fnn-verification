@@ -11,11 +11,10 @@
 #include "model/ast/expression/forward_expression.h"
 #include "model/ast/iterators/ast_iterator.h"
 #include "model/ast/action.h"
-#include "model/ast/commentable.h"
 #include "model/ast/forward_ast.h"
 #include "model/ast/location.h"
 
-class Edge final: public AstElement, public Commentable {
+class Edge final: public AstElement {
 
 private:
     EdgeID_type id; // id for this edge (under edges in an automaton); defaults to EDGE::nullEdge, which is invalid for edge instances
@@ -25,11 +24,9 @@ private:
 
     // rate
     std::unique_ptr<Expression> rateExpression;
-    FIELD_IF_COMMENT_PARSING(std::string rateComment;)
 
     // guard
     std::unique_ptr<Expression> guardExpression;
-    FIELD_IF_COMMENT_PARSING(std::string guardComment;)
 
     // destinations
     std::vector<std::unique_ptr<Destination>> destinations;
@@ -55,13 +52,7 @@ public:
 
     void set_rateExpression(std::unique_ptr<Expression>&& rate_exp);
 
-    inline void set_rateComment(const std::string& rate_comment) { SET_IF_COMMENT_PARSING(rateComment, rate_comment) }
-
     void set_guardExpression(std::unique_ptr<Expression>&& guard_exp);
-
-    void set_guardComment(const std::string& guard_comment) { SET_IF_COMMENT_PARSING(guardComment, guard_comment) }
-
-    void set_destination(std::unique_ptr<Destination>&& dest, std::size_t index);
 
     void set_destinations(std::vector<std::unique_ptr<Destination>>&& destinations);
 
@@ -97,20 +88,11 @@ public:
 
     [[nodiscard]] inline const Expression* get_rateExpression() const { return rateExpression.get(); }
 
-    [[nodiscard]] inline const std::string& get_rateComment() const { return GET_IF_COMMENT_PARSING(rateComment); }
-
     [[nodiscard]] inline Expression* get_guardExpression() { return guardExpression.get(); }
 
     [[nodiscard]] inline const Expression* get_guardExpression() const { return guardExpression.get(); }
 
-    [[nodiscard]] inline const std::string& get_guardComment() const { return GET_IF_COMMENT_PARSING(guardComment); }
-
     [[nodiscard]] inline std::size_t get_number_destinations() const { return destinations.size(); }
-
-    [[nodiscard]] inline Destination* get_destination(std::size_t index) {
-        PLAJA_ASSERT(index < destinations.size())
-        return destinations[index].get();
-    }
 
     [[nodiscard]] inline const Destination* get_destination(std::size_t index) const {
         PLAJA_ASSERT(index < destinations.size())
@@ -120,9 +102,6 @@ public:
     [[nodiscard]] inline AstConstIterator<Destination> destinationIterator() const { return AstConstIterator(destinations); }
 
     [[nodiscard]] inline AstIterator<Destination> destinationIterator() { return AstIterator(destinations); }
-
-    /** Deep copy of an edge. */
-    [[nodiscard]] std::unique_ptr<Edge> deepCopy() const;
 
     /* Override. */
     void accept(AstVisitor* ast_visitor) override;

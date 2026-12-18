@@ -30,14 +30,11 @@ private:
 public:
     ~AstOptimization() override;
 
-    static void optimize_ast(std::unique_ptr<AstElement>& ast_elem);
     static void optimize_ast(Model& ast_elem); // special support for model, which should not be replaced
 
 };
 
 namespace AST_OPTIMIZATION {
-    extern void optimize_ast(std::unique_ptr<AstElement>& ast_elem);
-    extern void optimize_ast(std::unique_ptr<Expression>& expr);
     extern void optimize_ast(Model& model);
 }
 

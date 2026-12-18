@@ -29,8 +29,6 @@ public:
 
     [[nodiscard]] std::list<StateValues> enumerate_solutions() override;
 
-    [[nodiscard]] static std::list<StateValues> compute_solutions(const ModelInformation& model_info, const StatesValuesExpression& states_values);
-
 };
 
 #endif //PLAJA_STATE_VALUES_ENUMERATOR_H

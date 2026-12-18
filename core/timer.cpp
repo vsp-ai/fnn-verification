@@ -93,28 +93,6 @@ namespace TIMER {
 #endif
         }
 
-        inline static TimeIntern_type add(TimeIntern_type& ts1, TimeIntern_type& ts2) {
-#ifdef USE_GET_TIME
-            timespec ts; // NOLINT(*-pro-type-member-init)
-            ts.tv_sec = ts1.tv_sec + ts2.tv_sec;
-            ts.tv_nsec = ts1.tv_nsec + ts2.tv_nsec;
-            return ts;
-#else
-            return ts1 + ts2;
-#endif
-        }
-
-        inline static TimeIntern_type diff(TimeIntern_type& ts1, TimeIntern_type& ts2) {
-#ifdef USE_GET_TIME
-            timespec ts; // NOLINT(*-pro-type-member-init)
-            ts.tv_sec = ts1.tv_sec - ts2.tv_sec;
-            ts.tv_nsec = ts1.tv_nsec - ts2.tv_nsec;
-            return ts;
-#else
-            return ts1 - ts2;
-#endif
-        }
-
         /**************************************************************************************************************/
 
         explicit TimerInternal(Timer::Time_type max_time):
@@ -158,19 +136,6 @@ namespace TIMER {
             }
         }
 
-        inline TimeIntern_type stop() {
-            accumulatedTime = get_accumulated_time();
-            stopped = true;
-            return accumulatedTime;
-        }
-
-        inline void resume() {
-            if (stopped) {
-                stopped = false;
-                startTime = current_time();
-            }
-        }
-
         inline TimeIntern_type reset() {
             const auto result = get_accumulated_time();
             accumulatedTime = init_zero();
@@ -189,16 +154,6 @@ namespace TIMER {
             PLAJA_ASSERT(lap_entry.stats)
             auto lap_time = to_external(get_lap_time(lap_entry.startTime));
             lap_entry.stats->inc_attr_double(lap_entry.attribute, lap_time);
-            lapStack.pop_back();
-            return lap_time;
-        }
-
-        inline Timer::Time_type pop_lap_intermediate() const {
-            PLAJA_ASSERT(not lapStack.empty())
-            auto& lap_entry = lapStack.back();
-            PLAJA_ASSERT(lap_entry.stats)
-            auto lap_time = to_external(get_lap_time(lap_entry.startTime));
-            lap_entry.stats->set_attr_double(lap_entry.attribute, lap_time);
             lapStack.pop_back();
             return lap_time;
         }
@@ -234,10 +189,6 @@ Timer::~Timer() = default;
 
 Timer::Time_type Timer::operator()() const { return TIMER::TimerInternal::to_external(internals->get_accumulated_time()); }
 
-Timer::Time_type Timer::stop() { return TIMER::TimerInternal::to_external(internals->stop()); }
-
-void Timer::resume() { internals->resume(); }
-
 Timer::Time_type Timer::reset() { return TIMER::TimerInternal::to_external(internals->reset()); }
 
 bool Timer::is_almost_expired(Timer::Time_type tolerance) const {
@@ -249,7 +200,6 @@ bool Timer::is_expired() const { return is_almost_expired(std::numeric_limits<Ti
 void Timer::push_lap(PLAJA::StatsBase* stats, PLAJA::StatsDouble attribute) const { internals->push_lap(stats, attribute); }
 
 void Timer::pop_lap() const { internals->pop_lap(); }
-void Timer::pop_lap_intermediate() const { internals->pop_lap_intermediate(); }
 
 Timer::Time_type Timer::pop_lap_and_cache() const { return internals->pop_lap(); }
 

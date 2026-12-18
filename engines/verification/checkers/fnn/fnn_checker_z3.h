@@ -63,8 +63,6 @@ public:
 
     bool add_output_interface() override; // internally prior to each check
 
-    bool check_relaxed() override;
-
 };
 
 #endif // PLAJA_FNN_CHECKER_Z3_H

@@ -57,8 +57,6 @@ private:
 
     std::list<const LValueExpression*> compute_traversing_order();
 
-    /** inf-Norm. */
-    void add_perturbation_constraint(VariableIndex_type state_index, PLAJA::floating perturbation_bound);
     void add_perturbation_constraint_0_norm(PLAJA::floating perturbation_bound, const std::unordered_set<VariableIndex_type>& perturbed_vars);
 
     /** 1-Norm. */
@@ -76,16 +74,6 @@ public:
     explicit VariableSelection(const PLAJA::Configuration& config);
     ~VariableSelection();
     DELETE_CONSTRUCTOR(VariableSelection)
-
-    /* Flags for sanity checks. */
-
-    [[nodiscard]] inline bool is_asc_trav_ord() const { return ascTravOrd; }
-
-    [[nodiscard]] inline bool is_perturb_witness() const { return perturbWitness; }
-
-    [[nodiscard]] inline bool is_perturb_towards_ref() const { return perturbTowardsRef; }
-
-    [[nodiscard]] inline bool is_perturb_1_norm() const { return perturb1Norm; }
 
     /* Interface. */
 

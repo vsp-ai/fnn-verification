@@ -81,7 +81,7 @@ StateConditionCheckerPa::StateConditionCheckerPa(const PLAJA::Configuration& con
     solver_opt.add(!constraint_z3);
     for (const auto& [pred, value]: entailments->get_entailments()) { solver_opt.add(value ? model_pa.get_predicate_z3(pred, 0) : !model_pa.get_predicate_z3(pred, 0)); }
     entailmentsSufficient = not solver_opt.check_pop();
-    if (not PLAJA_GLOBAL::lazyPA and entailmentsSufficient) { solver = nullptr; }
+    if (entailmentsSufficient) { solver = nullptr; }
 }
 
 StateConditionCheckerPa::~StateConditionCheckerPa() = default;
@@ -108,11 +108,7 @@ bool StateConditionCheckerPa::check(const AbstractState& abstract_state) const {
 
     /* Abstract check. */
 
-    bool match_entailments(true);
-
     for (const auto& [pred, value]: entailments->get_entailments()) {
-
-        if constexpr (PLAJA_GLOBAL::lazyPA) { if (not abstract_state.is_set(pred)) { match_entailments = false; } }
 
         PLAJA_ASSERT(abstract_state.is_set(pred))
 
@@ -120,9 +116,7 @@ bool StateConditionCheckerPa::check(const AbstractState& abstract_state) const {
 
     }
 
-    PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or match_entailments)
-
-    if (match_entailments and entailmentsSufficient) { return true; }
+    if (entailmentsSufficient) { return true; }
 
     lastCheckExact = false;
 
@@ -136,7 +130,7 @@ bool StateConditionCheckerPa::check(const AbstractState& abstract_state) const {
 void StateConditionCheckerPa::increment() {
     if (not stateCondition or not stateCondition->get_constraint()) { return; }
 
-    if (PLAJA_GLOBAL::lazyPA or not entailmentsSufficient) { // No need to compute additional entailments if known entailments are sufficient already.
+    if (not entailmentsSufficient) { // No need to compute additional entailments if known entailments are sufficient already.
         entailments->increment();
         solver->reset(); // If entailments suffice, solver is unused ...
     }

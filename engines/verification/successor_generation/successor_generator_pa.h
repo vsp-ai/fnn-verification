@@ -32,26 +32,10 @@ public:
 
     void increment();
 
-    [[nodiscard]] const ActionOpPA& get_action_op_pa(ActionOpID_type action_op_id) const;
-
     /* Iterators. */
-
-    [[nodiscard]] inline auto init_silent_action_it_pa() const { return ActionOpIteratorBase<ActionOpPA, ActionOpAbstract*, std::list>(silentOps); }
-
-    [[nodiscard]] inline auto init_labeled_action_it_pa(ActionLabel_type action_label) const {
-        PLAJA_ASSERT(0 <= action_label and action_label < labeledOps.size())
-        return ActionOpIteratorBase<ActionOpPA, ActionOpAbstract*, std::list>(labeledOps[action_label]);
-    }
 
     [[nodiscard]] inline auto init_action_it_pa() const { return ActionLabelIteratorBase<ActionOpPA, ActionOpAbstract*, std::list>(silentOps, labeledOps); }
 
-};
-
-/**********************************************************************************************************************/
-
-/* Extern for interfacing. */
-namespace SUCCESSOR_GENERATOR_PA {
-    [[nodiscard]] extern std::list<const ActionOpPA*> extract_ops_per_label(const SuccessorGeneratorPA& successor_generator, ActionLabel_type action_label);
 };
 
 #endif //PLAJA_SUCCESSOR_GENERATOR_PA_H

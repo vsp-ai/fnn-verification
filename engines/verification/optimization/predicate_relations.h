@@ -62,8 +62,6 @@ public:
 
     static std::unique_ptr<PredicateRelations> construct(const PLAJA::Configuration& config, const Expression* ground_truth);
 
-    [[nodiscard]] inline PredicatesNumber_type get_size_predicates() const { return entailmentsPerPred.size(); }
-
     void increment(); // for incremental usage (within PA); external solver provided at construction must contain "ground truth"
 
     [[nodiscard]] inline const std::list<std::pair<PredicateIndex_type, PA::EntailmentValueType>>& entailments_for(PredicateIndex_type predicate, PA::TruthValueType value) const {
@@ -81,13 +79,7 @@ public:
 
     [[nodiscard]] inline bool is_any_entailed() const { return !groundTruthEntailments.empty(); }
 
-    /** Is the truth value of the predicate entailed by the state. */
-    [[nodiscard]] bool is_entailed(PredicateIndex_type predicate_index, PA::TruthValueType truth_value, const PaStateBase& pa_state) const;
-
-    [[nodiscard]] inline bool is_entailed(PredicateIndex_type predicate_index, const PaStateBase& pa_state) const { return is_entailed(predicate_index) or is_entailed(predicate_index, true, pa_state) or is_entailed(predicate_index, false, pa_state); }
-
     [[nodiscard]] bool is_equivalent_to(PredicateIndex_type pred_index1, PredicateIndex_type pred_index2) const;
-    [[nodiscard]] bool is_equivalent_to_other(PredicateIndex_type pred_index) const;
     [[nodiscard]] bool is_equivalent_to_other_asc(PredicateIndex_type pred_index) const;
     [[nodiscard]] bool check_equivalence() const;
 
@@ -100,9 +92,6 @@ public:
      */
     void fix_predicate_state(PredicateState& predicate_state, PredicateIndex_type predicate_index) const;
 
-    /** Fix entailments with respect to defined predicates. */
-    void fix_predicate_state_all(PredicateState& predicate_state) const;
-
     /**
      * Works as fix_predicate_state only fixing predicates of a larger index.
      * Idea: predicates are fixed/set in ASC index.
@@ -112,8 +101,7 @@ public:
     void fix_predicate_state_asc_index(PredicateState& predicate_state, PredicateIndex_type predicate_index) const;
 
     inline void fix_predicate_state_asc_if_non_lazy(PredicateState& predicate_state, PredicateIndex_type predicate_index) const {
-        if constexpr (PLAJA_GLOBAL::lazyPA) { fix_predicate_state(predicate_state, predicate_index); }
-        else { fix_predicate_state_asc_index(predicate_state, predicate_index); }
+        fix_predicate_state_asc_index(predicate_state, predicate_index);
     }
 
 private:
@@ -121,13 +109,8 @@ private:
 public:
     FCT_IF_DEBUG(void check_all_entailments(const PredicateState& predicate_state) const;) // check whether all entailed predicates are marked entailed
 
-    /**
-     * Check if predicate is useful wrt. existing predicate.
-     * @param pa_state if provided then check usefulness wrt. provided predicate-truth-values.
-     */
-    [[nodiscard]] bool check_if_useful(const Expression& predicate, const PaStateBase* pa_state) const;
-    [[nodiscard]] bool check_if_useful(const Expression& predicate, const PaStateBase& pa_state) const;
-    [[nodiscard]] bool check_if_useful(const Expression& predicate, const std::list<PredicateIndex_type>& preds_already_used) const;
+    /** Check if predicate is useful wrt. existing predicate. */
+    [[nodiscard]] bool check_if_useful(const Expression& predicate) const;
 
     [[nodiscard]] bool check_equivalence(const Expression& pred1, const Expression& pred2) const;
 

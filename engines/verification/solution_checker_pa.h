@@ -19,7 +19,6 @@ public:
 
     /* Solution interface. */
 
-    using SolutionChecker::get_solution_constructor;
     [[nodiscard]] StateValues get_solution_constructor(const AbstractState& pa_state) const;
     // TODO: might try to reuse last solution instead
     //  intention: keep solution values (of preceding queries) for variables non-relevant to the current query;

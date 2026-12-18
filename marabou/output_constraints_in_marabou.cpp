@@ -221,8 +221,7 @@ std::unique_ptr<ConjunctionInMarabou> MARABOU_IN_PLAJA::OutputConstraintsAppFilt
 
     auto& context = nn_in_marabou._context();
 
-    const bool opt_slack_var = queryConstruct and context.do_opt_slack_for_label_sel();
-    const bool do_slack_var = PLAJA_GLOBAL::marabouDisBaselineSupport ? not opt_slack_var and queryConstruct and context.do_slack_for_label_sel() : false;
+    const bool opt_slack_var = queryConstruct;
     std::unique_ptr<ConjunctionInMarabou> selection_constraint(new ConjunctionInMarabou(context));
 
     // Add guard disjunction:
@@ -259,38 +258,14 @@ std::unique_ptr<ConjunctionInMarabou> MARABOU_IN_PLAJA::OutputConstraintsAppFilt
 
             }
 
-            if (queryConstruct and not context.do_per_op_app_dis() and context.do_pre_opt_dis()) { // Apply entailment early if not using per op disjunction.
-
-                auto rlt = action_op->guard_negation_to_marabou(*queryConstruct, do_locs, step);
-
-                if (not rlt.first) {
-
-                    if (rlt.second) { continue; } // Guard negation is entailed.
-                    else { // Guard negation is infeasible
-                        other_label_enabled = true;
-                        break;
-                    }
-
-                } else {
-                    neg_guards.push_back(std::move(rlt.first));
-                }
-
-            } else {
-                neg_guards.push_back(action_op->guard_negation_to_marabou(do_locs, step)); //->move_to_conjunction(neg_guard_conjunction);
-            }
-
+            neg_guards.push_back(action_op->guard_negation_to_marabou(do_locs, step));
         }
 
         const auto other_output_var = nn_in_marabou.get_output_var(neuron_index);
 
         if (other_label_enabled) { // Special case other labeled is entailed to be enabled -> encode o >= o'.
 
-            /* if (max_constraints_per_label) {
-            PLAJA_ASSERT((*max_constraints_per_label)[neuron_index]->getEquations().size() == 1)
-            selection_constraint->add_equation((*max_constraints_per_label)[neuron_index]->getEquations().front());
-            } else { */
             selection_constraint->add_equation(compute_eq(output_var, other_output_var));
-            // }
 
         } else {
 
@@ -301,7 +276,7 @@ std::unique_ptr<ConjunctionInMarabou> MARABOU_IN_PLAJA::OutputConstraintsAppFilt
             // Top-disjunction encoding turns out to be not feasible since each "not g'_i" is usually a disjunction itself.
             // Hence, transformation to DNF results in tremendous blow-up (10^6 disjuncts on 4 Blocks).
 
-            MarabouVarIndex_type aux_var = opt_slack_var ? queryConstruct->add_aux_var() : MARABOU_IN_PLAJA::noneVar;
+            const MarabouVarIndex_type aux_var = opt_slack_var ? queryConstruct->add_aux_var() : MARABOU_IN_PLAJA::noneVar;
 
             // TODO: Might check for equations with unbounded vars that do not occur in any other constraint on Marabou level and remove them during preprocessing.
             //  This covers the case where the aux-var-bound disjunct has been optimized out (e.g., due to entailment).
@@ -309,60 +284,11 @@ std::unique_ptr<ConjunctionInMarabou> MARABOU_IN_PLAJA::OutputConstraintsAppFilt
 
             /**********************************************************************************************************/
 
-            if (not context.do_per_op_app_dis()) {
-
-                if (do_slack_var) {
-                    PLAJA_ASSERT(not opt_slack_var)
-                    PLAJA_ASSERT(aux_var == MARABOU_IN_PLAJA::noneVar)
-                    aux_var = queryConstruct->add_aux_var();
-                    selection_constraint->add_equation(compute_aux_eq(output_var, other_output_var, aux_var));
-                }
-
-                std::unique_ptr<ConjunctionInMarabou> neg_guard_conjunction(new ConjunctionInMarabou(context));
-
-                for (auto& neg_guard: neg_guards) { neg_guard->move_to_conjunction(*neg_guard_conjunction); }
-
-                DisjunctionInMarabou dis_over_ops(context);
-
-                if (opt_slack_var or do_slack_var) {
-
-                    PiecewiseLinearCaseSplit case_split;
-                    case_split.storeBoundTightening(compute_aux_var_tightening(aux_var));
-                    dis_over_ops.add_case_split(std::move(case_split));
-
-                } else {
-
-                    PiecewiseLinearCaseSplit case_split;
-                    case_split.addEquation(compute_eq(output_var, other_output_var));
-                    dis_over_ops.add_case_split(std::move(case_split));
-
-                }
-
-                neg_guard_conjunction->move_to_disjunction(dis_over_ops);
-
-                // TODO Might instead check for conflicting bounds on conjunction level (i.e., prior to adding negated guard conjunction to disjunction.)
-                if (dis_over_ops.get_disjuncts().size() == 1) {
-                    selection_constraint->add_case_split(dis_over_ops.get_disjuncts().first());
-                } else {
-                    dis_over_ops.move_to_conjunction(*selection_constraint);
-                }
-
-                continue;
-            }
-
-            /**********************************************************************************************************/
-
             for (auto& neg_guard: neg_guards) {
-
-                if (do_slack_var) {
-                    PLAJA_ASSERT(not opt_slack_var)
-                    aux_var = queryConstruct->add_aux_var();
-                    selection_constraint->add_equation(compute_aux_eq(output_var, other_output_var, aux_var));
-                }
 
                 DisjunctionInMarabou dis_per_op(context);
 
-                if (opt_slack_var or do_slack_var) {
+                if (opt_slack_var) {
 
                     PiecewiseLinearCaseSplit case_split;
                     case_split.storeBoundTightening(compute_aux_var_tightening(aux_var));
@@ -370,11 +296,9 @@ std::unique_ptr<ConjunctionInMarabou> MARABOU_IN_PLAJA::OutputConstraintsAppFilt
 
                 } else {
 
-                    /* if (max_constraints_per_label) { dis_per_op.add_case_split(*((*max_constraints_per_label)[neuron_index])); } else { */
                     PiecewiseLinearCaseSplit case_split;
                     case_split.addEquation(compute_eq(output_var, other_output_var));
                     dis_per_op.add_case_split(std::move(case_split));
-                    /* } */
 
                 }
 
@@ -403,7 +327,7 @@ std::unique_ptr<MarabouConstraint> MARABOU_IN_PLAJA::OutputConstraintsAppFilter:
 
     auto& context = nn_in_marabou._context();
 
-    const bool introduce_slack_vars = queryConstruct and context.do_opt_slack_for_label_sel();
+    const bool introduce_slack_vars = queryConstruct;
     std::unique_ptr<ConjunctionInMarabou> exclusion_conjunction(introduce_slack_vars ? new ConjunctionInMarabou(context) : nullptr); // Needed for aux vars
     std::unique_ptr<DisjunctionInMarabou> exclusion_disjunction(new DisjunctionInMarabou(context));
     // not (o >= o' or (not g'_1 and ... and not g'_n)) or ... or not (...)

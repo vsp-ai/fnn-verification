@@ -70,11 +70,8 @@ public:
     DELETE_CONSTRUCTOR(StatsBase)
 
     virtual inline void reset() { reset_generic(); reset_specific(); }
-    inline void clear() { statsInt.clear(); statsUnsigned.clear(); statsDouble.clear(); }
 
     inline void set_attr_int(StatsInt attr, int value) { statsInt[attr] = value; }
-    inline void inc_attr_int(StatsInt attr, int inc = 1) { PLAJA_ASSERT(statsInt.count(attr)) statsInt[attr] += inc; }
-    static void inc_attr_int(StatsBase* stats, StatsInt attr, int value = 1) { if (stats) { stats->inc_attr_int(attr, value); } }
     [[nodiscard]] inline int get_attr_int(StatsInt attr) const { return statsInt.at(attr); }
 
     inline void set_attr_unsigned(StatsUnsigned attr, unsigned value) { statsUnsigned[attr] = value; }
@@ -84,7 +81,6 @@ public:
 
     inline void set_attr_double(StatsDouble attr, double value) { statsDouble[attr] = value; }
     virtual inline void inc_attr_double(StatsDouble attr, double inc) { PLAJA_ASSERT(statsDouble.count(attr)) statsDouble[attr] += inc; }
-    static void inc_attr_double(StatsBase* stats, StatsDouble attr, double value) { if (stats) { stats->inc_attr_double(attr, value); } }
     [[nodiscard]] inline double get_attr_double(StatsDouble attr) const { return statsDouble.at(attr); }
 
     inline void add_int_stats(StatsInt attr, const std::string& attr_str, int init) { if (not statsInt.count(attr)) { intAttrs.push_back(attr); intAttrsStr.push_back(attr_str); set_attr_int(attr, init); } }

@@ -28,7 +28,6 @@ public:
     static std::unique_ptr<Qfier> str_to_qfier(const std::string& qfier_str);
 
     // setter:
-    [[maybe_unused]] inline void set_op(Qfier qfier_op) {op = qfier_op;}
     inline void set_path_formula(std::unique_ptr<PropertyExpression>&& path_formula) { pathFormula = std::move(path_formula); }
 
     // getter:

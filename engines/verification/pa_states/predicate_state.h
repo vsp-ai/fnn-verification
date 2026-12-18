@@ -90,7 +90,7 @@ public:
 
     /** Shall only be called if predicate is *defined*. */
     [[nodiscard]] PA::TruthValueType predicate_value(PredicateIndex_type pred_index) const final {
-        PLAJA_ASSERT(is_defined(pred_index) /*or PA::is_unknown(PaStateValuesBase::predicate_value(pred_index))*/)
+        PLAJA_ASSERT(is_defined(pred_index))
         return PaStateValuesBase::predicate_value(pred_index);
     }
 
@@ -113,15 +113,6 @@ public:
     inline void add_to_layer(PredicateIndex_type /*pred_index*/) {}
 
 #endif
-
-    inline void reset_layer() {
-        PLAJA_ASSERT(not predicateStatesStack.empty())
-        if constexpr (PLAJA_GLOBAL::useFineGrainedPredicateStateStack) {
-            for (PredicateIndex_type pred_index: predicateStatesStack.front()) { unset(pred_index); }
-        } else {
-            predicateStates = predicateStatesStack.front();
-        }
-    }
 
     inline void pop_layer() {
         PLAJA_ASSERT(not predicateStatesStack.empty())
@@ -150,7 +141,6 @@ public:
     FCT_IF_DEBUG([[nodiscard]] bool agrees_on_predicate_states(const PredicateState& other) const;)
 
     /** Compares truth values of defined predicates. */
-    FCT_IF_DEBUG([[nodiscard]] bool agrees_on_defined(const PredicateState& other) const;)
 
     /**
      * Concrete state matches predicate state?
@@ -176,12 +166,7 @@ public:
 
         [[nodiscard]] inline const PredicateState& operator()() const { return PLAJA_UTILS::cast_ref<PredicateState>(*paState); }
 
-        [[nodiscard]] inline bool is_undefined() const { return operator()().is_undefined(predicate_index()); }
-
         [[nodiscard]] inline bool is_defined() const { return operator()().is_defined(predicate_index()); }
-
-        // template<bool is_const = CONST>
-        // [[nodiscard]] inline typename std::enable_if<is_const, void>::type set(PredicateIndex_type pred_index, bool value) { predicateState.set(pred_index, value); }
 
     };
 

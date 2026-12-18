@@ -33,8 +33,8 @@ PolicyChecker::PolicyChecker(const Jani2Interface& jani_2_interface, const PLAJA
     :
     jani2Interface(&jani_2_interface)
     , solutionChecker(nullptr)
-    , lazyNonTerminalPush(PLAJA_GLOBAL::enableTerminalStateSupport and not PLAJA_GLOBAL::doSelectionTest and config.get_bool_option(PLAJA_OPTION::lazyNonTerminalPush))
-    , lazyInterfacePush(PLAJA_GLOBAL::enableApplicabilityFiltering and not PLAJA_GLOBAL::doSelectionTest and config.get_bool_option(PLAJA_OPTION::lazyPolicyInterfacePush))
+    , lazyNonTerminalPush(PLAJA_GLOBAL::enableTerminalStateSupport and config.get_bool_option(PLAJA_OPTION::lazyNonTerminalPush))
+    , lazyInterfacePush(PLAJA_GLOBAL::enableApplicabilityFiltering and config.get_bool_option(PLAJA_OPTION::lazyPolicyInterfacePush))
     , sharedStatistics(config.get_sharable_ptr<PLAJA::StatsBase>(PLAJA::SharableKey::STATS))
     , opApp(nullptr)
     , actionLabel(ACTION::noneLabel)
@@ -122,10 +122,10 @@ void PolicyChecker::pop_target() {
 }
 
 bool PolicyChecker::push_output_interface() {
-    // Skip the label's guard disjunction: each check also has an operator guard of the label (not so with selection tests).
-    if constexpr (PLAJA_GLOBAL::enableApplicabilityCache and not PLAJA_GLOBAL::doSelectionTest) { if (opApp) { opApp->set_self_applicability(true); } }
+    // Skip the label's guard disjunction: each check also has an operator guard of the label.
+    if constexpr (PLAJA_GLOBAL::enableApplicabilityCache) { if (opApp) { opApp->set_self_applicability(true); } }
     const bool rlt = add_output_interface();
-    if constexpr (PLAJA_GLOBAL::enableApplicabilityCache and not PLAJA_GLOBAL::doSelectionTest) { if (opApp) { opApp->unset_self_applicability(); } }
+    if constexpr (PLAJA_GLOBAL::enableApplicabilityCache) { if (opApp) { opApp->unset_self_applicability(); } }
     return rlt;
 }
 
@@ -166,10 +166,6 @@ bool PolicyChecker::check() {
 
     return rlt;
 }
-
-bool PolicyChecker::check_selection() { return PLAJA_GLOBAL::doRelaxedSelectionTestOnly ? check_relaxed() : check(); }
-
-bool PolicyChecker::check_applicability() { return PLAJA_GLOBAL::doRelaxedNNApplicabilityTestOnly ? check_relaxed() : check(); }
 
 /***********************************************************************************************************************/
 

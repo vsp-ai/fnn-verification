@@ -82,25 +82,6 @@ SEARCH_SPACE_PA::SourceNode* SEARCH_SPACE_PA::IncStateSpace::get_and_cache_sourc
     }
 }
 
-SEARCH_SPACE_PA::UpdateOpNode* SEARCH_SPACE_PA::IncStateSpace::get_and_cache_update_op(const AbstractState& src, UpdateOpID_type update_op_id) {
-    if (cachedUpdateOpId == update_op_id and cachedSrcId == src.get_id_value()) {
-        PLAJA_ASSERT(cachedUpdateOp)
-        PLAJA_ASSERT(src.get_size_predicates() == predicatesSize)
-        PLAJA_ASSERT(get_update_op(src, update_op_id) == cachedUpdateOp) // Sanity check.
-        return cachedUpdateOp;
-    } else {
-        auto* src_node = get_and_cache_source_node(src);
-        if (not src_node) { return nullptr; }
-
-        auto* update_op = src_node->get_update_op(update_op_id);
-        if (not update_op) { return nullptr; }
-
-        cachedUpdateOpId = update_op_id;
-        cachedUpdateOp = update_op;
-        return cachedUpdateOp;
-    }
-}
-
 SEARCH_SPACE_PA::SourceNode& SEARCH_SPACE_PA::IncStateSpace::add_and_cache_source_node(const AbstractState& src) {
     if (cachedSrcId == src.get_id_value()) {
         PLAJA_ASSERT(cachedSrc)

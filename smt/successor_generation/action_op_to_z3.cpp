@@ -33,10 +33,6 @@ ActionOpID_type ActionOpToZ3::_op_id() const { return actionOp._op_id(); }
 
 FCT_IF_DEBUG(void ActionOpToZ3::dump() const { actionOp.dump(&modelZ3.get_model(), true); })
 
-/**********************************************************************************************************************/
-
-std::unordered_set<VariableID_type> ActionOpToZ3::collect_guard_variables() const { return actionOp.collect_guard_vars(); }
-
 /* */
 
 std::unique_ptr<Z3_IN_PLAJA::Constraint> ActionOpToZ3::guard_to_z3_loc(const Z3_IN_PLAJA::StateVarsInZ3& vars) const {
@@ -90,19 +86,3 @@ std::unique_ptr<Z3_IN_PLAJA::Constraint> ActionOpToZ3::to_z3(UpdateIndex_type up
     return action_op_in_z3;
 }
 
-std::unique_ptr<Z3_IN_PLAJA::Constraint> ActionOpToZ3::to_z3(const Z3_IN_PLAJA::StateVarsInZ3& src_vars, const Z3_IN_PLAJA::StateVarsInZ3& target_vars, bool do_locs, bool do_copy) const {
-    /* Guard */
-    auto guard_in_z3 = guard_to_z3(src_vars, do_locs);
-    if (guard_in_z3->is_trivially_false()) { return guard_in_z3; } // False.
-
-    std::vector<z3::expr> updates_in_z3;
-    for (const auto& update_to_z3: updates) {
-        const z3::expr_vector update_in_z3 = update_to_z3->to_z3(src_vars, target_vars, do_locs, do_copy);
-        PLAJA_ASSERT(not update_in_z3.empty())
-        updates_in_z3.push_back(Z3_IN_PLAJA::to_conjunction(update_in_z3));
-    }
-
-    PLAJA_ASSERT(not updates_in_z3.empty())
-    if (guard_in_z3->is_trivially_true()) { return std::make_unique<Z3_IN_PLAJA::ConstraintExpr>(Z3_IN_PLAJA::to_disjunction(updates_in_z3)); }
-    return std::make_unique<Z3_IN_PLAJA::ConstraintExpr>(Z3_IN_PLAJA::to_conjunction(PLAJA_UTILS::cast_ref<Z3_IN_PLAJA::ConstraintVec>(*guard_in_z3).operator()()) && Z3_IN_PLAJA::to_disjunction(updates_in_z3));
-}

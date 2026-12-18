@@ -201,11 +201,6 @@ public:
 
         [[nodiscard]] inline bool end() const override { return currentIndex >= maxStep; } // stop *before* max step
 
-        [[nodiscard]] inline StepIndex_type successor() const {
-            PLAJA_ASSERT(currentIndex < maxStep)
-            return currentIndex + 1;
-        }
-
     };
 
     [[nodiscard]] inline PathIterator iterate_path(StepIndex_type start_step = 0) const { return PathIterator(get_max_step(), start_step); }
@@ -214,7 +209,6 @@ public:
 
     /** Solver interface **********************************************************************************************/
 
-    [[nodiscard]] virtual std::unique_ptr<PLAJA::SmtSolver> init_solver(const PLAJA::Configuration& config, StepIndex_type step) const = 0;
 
     [[nodiscard]] virtual std::unique_ptr<PLAJA::SmtConstraint> to_smt(const Expression& expr, StepIndex_type step) const = 0;
 

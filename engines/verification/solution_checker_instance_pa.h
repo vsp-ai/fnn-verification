@@ -119,14 +119,6 @@ public:
 
     [[nodiscard]] StateValues get_solution_constructor() const override;
 
-    [[nodiscard]] const StateValues& get_target() const;
-
-    [[nodiscard]] std::unique_ptr<StateValues> retrieve_target();
-
-    [[nodiscard]] const StateValues& get_policy_target() const;
-
-    [[nodiscard]] std::unique_ptr<StateValues> retrieve_policy_target();
-
     void dump(const std::string& filename) const override;
 
     void dump_readable(const std::string& filename) const override;

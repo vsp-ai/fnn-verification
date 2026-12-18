@@ -19,18 +19,6 @@ void CheckForStatesValues::visit(const StateValuesExpression*) { rlt = 1; }
 
 void CheckForStatesValues::visit(const StatesValuesExpression*) { rlt = 2; }
 
-bool CheckForStatesValues::is_state_values(const Expression& expr) {
-    CheckForStatesValues check_for_states_values;
-    expr.accept(&check_for_states_values);
-    return check_for_states_values.rlt == 1;
-}
-
-bool CheckForStatesValues::is_states_values(const Expression& expr) {
-    CheckForStatesValues check_for_states_values;
-    expr.accept(&check_for_states_values);
-    return check_for_states_values.rlt == 2;
-}
-
 bool CheckForStatesValues::is_state_or_states_values(const Expression& expr) {
     CheckForStatesValues check_for_states_values;
     expr.accept(&check_for_states_values);

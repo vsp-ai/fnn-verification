@@ -19,7 +19,6 @@ public:
     [[nodiscard]] virtual std::unique_ptr<BasicType> deep_copy_basic_type() const = 0;
 
     /* Override. */
-    [[nodiscard]] bool is_basic_type() const override;
     [[nodiscard]] bool is_trivial_type() const override;
     [[nodiscard]] std::unique_ptr<DeclarationType> deep_copy_decl_type() const override;
 };

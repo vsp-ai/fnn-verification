@@ -75,12 +75,6 @@ void ProblemInstanceExpression::add_pa_state_path_step(std::unique_ptr<ArrayValu
 
 /* Setter. */
 
-void ProblemInstanceExpression::set_op_path_step(ActionOpID_type op, UpdateIndex_type update, StepIndex_type step) { // NOLINT(*-easily-swappable-parameters)
-    PLAJA_ASSERT(step < opPath.size())
-    opPath[step]->set_op(op);
-    opPath[step]->set_update(update);
-}
-
 void ProblemInstanceExpression::set_start(const Expression* start_new) {
     start = start_new;
     startPtr = nullptr;
@@ -109,23 +103,6 @@ void ProblemInstanceExpression::set_predicates(const PredicatesExpression* predi
 void ProblemInstanceExpression::set_predicates(std::unique_ptr<PredicatesExpression>&& predicates_new) {
     predicatesPtr = std::move(predicates_new);
     predicates = predicatesPtr.get();
-}
-
-void ProblemInstanceExpression::set_pa_state_path_step(std::unique_ptr<ArrayValueExpression>&& pa_state, StepIndex_type step) {
-    PLAJA_ASSERT(step < paStatePath.size())
-    paStatePath[step] = std::move(pa_state);
-}
-
-/* Getter. */
-
-const ActionOpTuple* ProblemInstanceExpression::get_op_path_step(StepIndex_type step) const {
-    PLAJA_ASSERT(step < opPath.size());
-    return opPath[step].get();
-}
-
-const ArrayValueExpression* ProblemInstanceExpression::get_pa_state_path_step(StepIndex_type step) const {
-    PLAJA_ASSERT(step < paStatePath.size());
-    return paStatePath[step].get();
 }
 
 /* Override. */

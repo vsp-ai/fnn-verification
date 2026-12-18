@@ -65,7 +65,6 @@ struct SuccessorGeneratorEvaluator {
     inline static void evaluate_successor(const SuccessorGeneratorBase* this_, const Update& update, State_t* successor) {
         // Set transient variables to their initial value:
         this_->initialise_transient(*successor);
-        successor->refresh_written_to(); // transient variables may be reassigned during the execution of the update
 
         // Execute update:
         update.evaluate(successor);
@@ -73,7 +72,6 @@ struct SuccessorGeneratorEvaluator {
         // TODO here we would need to compute STEPS-cost
 
         // Reset transient variables w.r.t. successor locations:
-        successor->refresh_written_to(); // for transients
         this_->execute_transient_values(*successor);
     }
 
@@ -93,13 +91,12 @@ bool SuccessorGeneratorBase::is_terminal(const StateBase& state) const {
 
 void SuccessorGeneratorBase::initialise_transient(StateBase& state) const {
     const auto& initial_values = get_model_information().get_initial_values();
-    for (auto index: get_model_information().get_transient_variables()) { state.template assign_int<true>(index, initial_values.get_int(index)); }
+    for (auto index: get_model_information().get_transient_variables()) { state.assign_int(index, initial_values.get_int(index)); }
 }
 
 void SuccessorGeneratorBase::execute_transient_values(StateBase& state) const {
     // Assign each transient its initial value, valid as transient values in locations do not reference transient variables
     initialise_transient(state);
-    state.refresh_written_to(); // only if *subsequently* a transient variable is assigned twice, this is a modelling error
 
     // If transient value in any current location assigns transient variable, overwrite
     const auto num_automata_instances = get_sync_information().num_automata_instances;
@@ -134,13 +131,3 @@ StateValues SuccessorGeneratorBase::compute_successor(const Update& update, cons
 }
 
 FCT_IF_DEBUG(bool SuccessorGeneratorBase::has_transient_variables() const { return not get_model_information().get_transient_variables().empty(); })
-
-/**********************************************************************************************************************/
-
-SuccessorGeneratorBase::ActionIdIterator::ActionIdIterator(const SynchronisationInformation* sync_info, bool include_silent):
-    currentAction(include_silent ? ACTION::silentAction : 0)
-    , numActions(sync_info->num_actions) {
-    PLAJA_ASSERT(ACTION::silentAction == -1)
-    PLAJA_ASSERT(ACTION::silentLabel == ACTION::silentAction)
-    PLAJA_ASSERT(ModelInformation::action_id_to_label(42) == 42) // Sanity.
-}

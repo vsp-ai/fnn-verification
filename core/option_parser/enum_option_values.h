@@ -37,14 +37,6 @@ namespace PLAJA_OPTION {
         Enumerate,
 #endif
 
-#ifdef BUILD_PA
-        PaReachabilityGlobal, // Only check state-reachability globally (default).
-        PaOnlyReachabilityPerSrc, // Only check for state-reachability per source state, skipping redundant transition tests.
-        PaOnlyReachabilityPerLabel, // Only check for state-reachability per label.
-        PaOnlyReachabilityPerOp, // Only check for state-reachability per op.
-        /* None -> check per update. */
-#endif
-
     };
 
     extern std::unique_ptr<EnumOptionValue> str_to_enum_option_value(const std::string& str);

@@ -20,7 +20,6 @@
 
 #endif
 
-#define SPLIT_SOLUTION
 namespace SOLUTION_ENUMERATOR_BS {
 
     constexpr bool split_solution = true; // Essentially branch and bound.
@@ -67,7 +66,7 @@ void SolutionEnumeratorBS::enumerate_bool(VariableIndex_type state_index, StateV
     solver->push();
     solver->add((*stateIndexes)[state_index]);
     if (solver->check()) {
-        state_values.assign_int<false>(state_index, true);
+        state_values.assign_int(state_index, true);
         enumerate_next(state_index, state_values);
     }
     solver->pop();
@@ -76,7 +75,7 @@ void SolutionEnumeratorBS::enumerate_bool(VariableIndex_type state_index, StateV
     solver->push();
     solver->add(!(*stateIndexes)[state_index]);
     if (solver->check()) {
-        state_values.assign_int<false>(state_index, false);
+        state_values.assign_int(state_index, false);
         enumerate_next(state_index, state_values);
     }
     solver->pop();
@@ -91,7 +90,7 @@ void SolutionEnumeratorBS::enumerate_integer(VariableIndex_type state_index, PLA
     if (upper_bound - lower_bound == 0) {
         solver->push();
         solver->add(state_indexes[state_index] == context.int_val(lower_bound));
-        state_values.assign_int<false>(state_index, lower_bound);
+        state_values.assign_int(state_index, lower_bound);
         enumerate_next(state_index, state_values);
         solver->pop();
     } else {
@@ -152,7 +151,7 @@ void SolutionEnumeratorBS::enumerate_floating(VariableIndex_type state_index, PL
         auto solution = solver->get_solution();
         auto rlt = solution->eval(state_indexes[state_index], true);
         solver->add(state_indexes[state_index] == rlt);
-        state_values.assign_float<false>(state_index, rlt.as_double());
+        state_values.assign_float(state_index, rlt.as_double());
         enumerate_next(state_index, state_values);
         solver->pop();
     } else {
@@ -206,7 +205,7 @@ void SolutionEnumeratorBS::enumerate_floating(VariableIndex_type state_index, PL
 
 void SolutionEnumeratorBS::initialize() {
     solutions.clear();
-    const VariableIndex_type state_index = 0; // solution_enumerator.modelInfo.get_automata_offset();
+    const VariableIndex_type state_index = 0;
     auto constructor = get_constructor();
     enumerate_next(state_index - 1, constructor);
     set_initialized();
@@ -214,8 +213,3 @@ void SolutionEnumeratorBS::initialize() {
 
 /**********************************************************************************************************************/
 
-std::list<StateValues> SolutionEnumeratorBS::compute_solutions(Z3_IN_PLAJA::SMTSolver& solver, const ModelZ3& model_z3, StateValues&& constructor) {
-    SolutionEnumeratorBS solution_enumerator(solver, model_z3);
-    solution_enumerator.set_constructor(std::make_unique<StateValues>(std::move(constructor)));
-    return solution_enumerator.enumerate_solutions();
-}

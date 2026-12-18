@@ -31,9 +31,6 @@ namespace MARABOU_IN_PLAJA {
             unsigned int originalNumVars; // To properly handle auxiliary variables.
             unsigned int originalNumEquations;
             unsigned int originalNumPlConstraints;
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-            unsigned int originalNumDisjunctions;
-#endif
 
             std::unordered_map<MarabouVarIndex_type, MarabouFloating_type> tightenedLowerBounds; // value before tightening
             std::unordered_map<MarabouVarIndex_type, MarabouFloating_type> tightenedUpperBounds;
@@ -53,10 +50,6 @@ namespace MARABOU_IN_PLAJA {
 
             void add_ub(MarabouVarIndex_type var, MarabouFloating_type val_prev);
 
-            void add_input(MarabouVarIndex_type var);
-
-            void add_output(MarabouVarIndex_type var);
-
             [[nodiscard]] inline LearnedConflicts* _learned_conflicts() { return learnedConflicts.get(); }
         };
 
@@ -66,21 +59,11 @@ namespace MARABOU_IN_PLAJA {
     private:
         std::unique_ptr<MARABOU_IN_PLAJA::MarabouQuery> currentQuery;
         std::forward_list<StackEntry> stack;
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-        std::vector<std::unique_ptr<DisjunctionConstraint>> disjunctions; // When handling disjunctions externally
-#endif
 
         std::unique_ptr<struct ExtendedEngine> lastEngine;
 
         /* Option flags. */
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-        bool enumDisjunctions;
-#endif
         bool learnConflicts;
-
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-        [[nodiscard]] bool enumerate_disjunctions(unsigned int disjunction_index, bool preprocess = true);
-#endif
 
         [[nodiscard]] inline StackEntry& top() {
             PLAJA_ASSERT(not stack.empty())
@@ -110,7 +93,6 @@ namespace MARABOU_IN_PLAJA {
 
         [[nodiscard]] inline MARABOU_IN_PLAJA::MarabouQuery& _query() { return *currentQuery; }
 
-        void set_query(const MARABOU_IN_PLAJA::MarabouQuery& query);
         void set_query(std::unique_ptr<MARABOU_IN_PLAJA::MarabouQuery>&& query);
         void push() final;
         void pop() final;
@@ -131,12 +113,6 @@ namespace MARABOU_IN_PLAJA {
         void tighten_lower_bound(MarabouVarIndex_type var, MarabouFloating_type lb) final;
 
         void tighten_upper_bound(MarabouVarIndex_type var, MarabouFloating_type ub) final;
-
-        void mark_input(MarabouVarIndex_type var);
-
-        void mark_integer(MarabouVarIndex_type var);
-
-        void mark_output(MarabouVarIndex_type var);
 
         [[nodiscard]] std::size_t get_num_equations() const final;
 
@@ -173,7 +149,6 @@ namespace MARABOU_IN_PLAJA {
         void reset();
 
         FCT_IF_DEBUG(void dump_solution(bool include_output);)
-        FCT_IF_DEBUG([[nodiscard]] const InputQuery* get_last_solution();)
 
     };
 

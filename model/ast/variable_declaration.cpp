@@ -17,8 +17,7 @@ VariableDeclaration::VariableDeclaration(VariableID_type var_id):
     , initialValue()
     , id(var_id)
     , index(STATE_INDEX::none)
-    , size(static_cast<std::size_t>(-1))
-/*automatonIndex(AUTOMATON::invalid)*/ {
+    , size(static_cast<std::size_t>(-1)) {
 }
 
 VariableDeclaration::~VariableDeclaration() = default;
@@ -33,19 +32,6 @@ std::unique_ptr<DeclarationType> VariableDeclaration::set_declarationType(std::u
 std::unique_ptr<Expression> VariableDeclaration::set_initialValue(std::unique_ptr<Expression>&& init_val) {
     std::swap(initialValue, init_val);
     return std::move(init_val);
-}
-
-/* */
-
-std::unique_ptr<VariableDeclaration> VariableDeclaration::deep_copy() const {
-    std::unique_ptr<VariableDeclaration> copy(new VariableDeclaration(this->id));
-    copy->copy_comment(*this);
-    copy->set_name(name);
-    copy->set_index(index);
-    if (declarationType) { copy->set_declarationType(declarationType->deep_copy_decl_type()); }
-    copy->set_transient(transient);
-    if (initialValue) { copy->set_initialValue(initialValue->deepCopy_Exp()); }
-    return copy;
 }
 
 /* Override. */

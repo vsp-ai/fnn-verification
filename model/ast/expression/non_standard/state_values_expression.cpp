@@ -33,18 +33,6 @@ void StateValuesExpression::add_var_value(std::unique_ptr<VariableValueExpressio
     varValues.emplace_back(std::move(value));
 }
 
-// setter:
-
-void StateValuesExpression::set_loc_value(std::unique_ptr<LocationValueExpression>&& value, std::size_t index) {
-    PLAJA_ASSERT(index < locValues.size())
-    locValues[index] = std::move(value);
-}
-
-void StateValuesExpression::set_var_value(std::unique_ptr<VariableValueExpression>&& value, std::size_t index) {
-    PLAJA_ASSERT(index < varValues.size())
-    varValues[index] = std::move(value);
-}
-
 //
 
 std::unordered_set<VariableIndex_type> StateValuesExpression::retrieve_state_indexes() const {
@@ -62,7 +50,7 @@ StateValues StateValuesExpression::construct_state_values(const StateValues& con
     StateValues state_values(constructor);
 
     // location values
-    for (const auto& value: locValues) { state_values.assign_int<true>(value->get_location_index(), value->get_location_value()); }
+    for (const auto& value: locValues) { state_values.assign_int(value->get_location_index(), value->get_location_value()); }
 
     // variable values
     for (const auto& value: varValues) { value->assign(state_values, nullptr); }

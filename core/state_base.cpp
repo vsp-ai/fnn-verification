@@ -5,7 +5,7 @@
 //
 
 #include "core/state_base.h"
-#include "core/exception/runtime_exception.h"
+#include "core/exception/plaja_exception.h"
 #include "model/ast/expression/expression_utils.h"
 #include "model/ast/expression/lvalue_expression.h"
 #include "model/ast/automaton.h"
@@ -16,31 +16,19 @@
 #include "globals.h"
 #include "model/model_information.h"
 
-FIELD_IF_RUNTIME_CHECKS(bool StateBase::suppressWrittenTo(false);)
-
 FIELD_IF_DEBUG(bool StateBase::suppressIsValid(false);)
 
-StateBase::StateBase(std::size_t PARAM_IF_RUNTIME_CHECKS(state_size)) { STMT_IF_RUNTIME_CHECKS(writtenTo = std::vector<bool>(state_size)) }
+StateBase::StateBase(std::size_t /*state_size*/) {}
 
 StateBase::~StateBase() = default;
 
-StateBase::StateBase(const StateBase& PARAM_IF_RUNTIME_CHECKS(state)) { STMT_IF_RUNTIME_CHECKS(writtenTo = std::vector<bool>(state.size())) }
+StateBase::StateBase(const StateBase& /*state*/) {}
 
-StateBase& StateBase::operator=(const StateBase& PARAM_IF_RUNTIME_CHECKS(other)) { // NOLINT(modernize-use-equals-default)
-    STMT_IF_RUNTIME_CHECKS(writtenTo = std::vector<bool>(other.writtenTo.size(), false))
+StateBase& StateBase::operator=(const StateBase& /*other*/) { // NOLINT(modernize-use-equals-default)
     return *this;
 }
 
 /**********************************************************************************************************************/
-
-#ifdef RUNTIME_CHECKS
-
-void StateBase::update_written_to(VariableIndex_type index) {
-    RUNTIME_ASSERT(suppressWrittenTo or not writtenTo[index], "double assignment within one sequence.")
-    STMT_IF_RUNTIME_CHECKS(writtenTo[index] = true)
-}
-
-#endif
 
 #ifndef NDEBUG
 
@@ -88,33 +76,13 @@ bool StateBase::operator==(const StateBase& other) const {
     // values:
     const auto int_state_size = get_int_state_size();
     for (VariableIndex_type state_index = 0; state_index < int_state_size; ++state_index) { if (this->get_int(state_index) != other.get_int(state_index)) { return false; } }
-    const auto floating_state_size = get_floating_state_size();
-    for (VariableIndex_type state_index = int_state_size; state_index < floating_state_size; ++state_index) { if (PLAJA_FLOATS::non_equal(this->get_float(state_index), other.get_float(state_index), PLAJA::floatingPrecision)) { return false; } }
+    for (VariableIndex_type state_index = int_state_size; state_index < state_size; ++state_index) { if (PLAJA_FLOATS::non_equal(this->get_float(state_index), other.get_float(state_index), PLAJA::floatingPrecision)) { return false; } }
     //
     return true;
 }
 
 bool StateBase::equal(const StateBase& other, VariableIndex_type state_index) const {
     return state_index < get_int_state_size() ? this->get_int(state_index) == other.get_int(state_index) : PLAJA_FLOATS::equal(this->get_float(state_index), other.get_float(state_index), PLAJA::floatingPrecision);
-}
-
-std::size_t StateBase::hash() const {
-    constexpr unsigned prime = 31;
-    std::size_t result = 1;
-
-    /* Int. */
-    VariableIndex_type state_index = 0;
-    const auto int_size = get_int_state_size();
-    for (; state_index < int_size; ++state_index) { result = prime * result + get_int(state_index); }
-
-    /* Float. */
-    for (const auto state_size = int_size + get_floating_state_size(); state_index < state_size; ++state_index) { result = prime * result + PLAJA_UTILS::hashFloating(get_float(state_index)); }
-
-    return result;
-}
-
-bool StateBase::lte(const StateBase& other, VariableIndex_type state_index) const {
-    return state_index < get_int_state_size() ? this->get_int(state_index) <= other.get_int(state_index) : PLAJA_FLOATS::lte(this->get_float(state_index), other.get_float(state_index), PLAJA::floatingPrecision);
 }
 
 bool StateBase::lt(const StateBase& other, VariableIndex_type state_index) const {
@@ -302,11 +270,6 @@ void StateBase::dump(const std::vector<unsigned int>& tab_pattern) const {
 
 PLAJA::integer StateBase::loc_value_by_name(const std::string& var_name) const {
     return this->get_int(PLAJA_GLOBAL::currentModel->get_automaton_by_name(var_name)->get_index());
-}
-
-const std::string& StateBase::loc_by_name(const std::string& var_name) const {
-    const auto* instance = PLAJA_GLOBAL::currentModel->get_automaton_by_name(var_name);
-    return instance->get_location_name(this->get_int(instance->get_index()));
 }
 
 PLAJA::floating StateBase::operator[](const std::string& var_name) const {

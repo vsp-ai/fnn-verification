@@ -127,8 +127,6 @@ public:
 
     void add_init(Z3_IN_PLAJA::SMTSolver& solver, StepIndex_type step = 0) const;
 
-    void exclude_start(Z3_IN_PLAJA::SMTSolver& solver, bool include_init, StepIndex_type step = 0) const;
-
     void add_reach(Z3_IN_PLAJA::SMTSolver& solver, StepIndex_type step = 0) const;
 
     void exclude_reach(Z3_IN_PLAJA::SMTSolver& solver, StepIndex_type step = 0) const;
@@ -172,25 +170,15 @@ public:
 
     [[nodiscard]] std::unique_ptr<Z3_IN_PLAJA::Constraint> guards_to_smt(ActionLabel_type action_label, StepIndex_type step) const;
 
-    void add_guard_disjunction(Z3_IN_PLAJA::SMTSolver& solver, ActionLabel_type action_label, StepIndex_type step) const;
-
-    void add_loop_exclusion(Z3_IN_PLAJA::SMTSolver& solver, StepIndex_type step_index) const;
-
     /** Single step interface. ****************************************************************************************/
 
     [[nodiscard]] inline const Z3_IN_PLAJA::StateVarsInZ3& get_src_vars() const { return get_state_vars(0); }
 
     [[nodiscard]] inline const Z3_IN_PLAJA::StateVarsInZ3& get_target_vars() const { return get_state_vars(1); }
 
-    [[nodiscard]] inline const z3::expr& get_src_var(VariableID_type var) const { return get_var(var, 0); }
-
-    [[nodiscard]] inline const z3::expr& get_target_var(VariableID_type var) const { return get_var(var, 1); }
-
     inline void register_src_bound(Z3_IN_PLAJA::SMTSolver& solver, VariableID_type var) const { register_bound(solver, var, 0); }
 
     inline void register_target_bound(Z3_IN_PLAJA::SMTSolver& solver, VariableID_type var) const { register_bound(solver, var, 1); }
-
-    inline void register_src_bounds(Z3_IN_PLAJA::SMTSolver& solver, bool ignore_locs) const { register_bounds(solver, 0, ignore_locs); }
 
     inline void add_src_bounds(Z3_IN_PLAJA::SMTSolver& solver, bool ignore_locs) const { add_bounds(solver, 0, ignore_locs); }
 
@@ -200,7 +188,6 @@ public:
 
     /** Solver interface. *********************************************************************************************/
 
-    [[nodiscard]] std::unique_ptr<PLAJA::SmtSolver> init_solver(const PLAJA::Configuration& config, StepIndex_type step) const final;
 
     [[nodiscard]] std::unique_ptr<PLAJA::SmtConstraint> to_smt(const Expression& expr, StepIndex_type step) const final;
 

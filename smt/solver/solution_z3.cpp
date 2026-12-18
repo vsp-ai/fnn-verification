@@ -18,17 +18,3 @@ Z3_IN_PLAJA::Solution::~Solution() = default;
 
 /* */
 
-std::unique_ptr<::Expression> Z3_IN_PLAJA::Solution::to_value(const z3::expr& e) {
-    if (e.is_real()) { return PLAJA_EXPRESSION::make_real(e.as_double()); }
-    else if (e.is_int()) { return PLAJA_EXPRESSION::make_int(e.get_numeral_int()); }
-    else {
-        PLAJA_ASSERT(e.is_bool())
-        return PLAJA_EXPRESSION::make_bool(e.is_true());
-    }
-}
-
-z3::expr Z3_IN_PLAJA::Solution::eval(Z3_IN_PLAJA::VarId_type var, bool model_completion) const { return eval(solver->_context().get_var(var), model_completion); }
-
-std::unique_ptr<::Expression> Z3_IN_PLAJA::Solution::eval_to_value(const z3::expr& e, bool model_completion) const { return to_value(eval(e, model_completion)); }
-
-std::unique_ptr<::Expression> Z3_IN_PLAJA::Solution::eval_to_value(Z3_IN_PLAJA::VarId_type var, bool model_completion) const { return to_value(eval(var, model_completion)); }

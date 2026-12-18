@@ -35,7 +35,6 @@ public:
     std::unique_ptr<InputFeatureToJANI> deep_copy() const override;
     [[nodiscard]] const LValueExpression* get_expression() const override;
 
-    [[nodiscard]] bool is_value_variable() const override;
     [[nodiscard]] VariableID_type get_variable_id() const override;
 
 };
@@ -54,7 +53,6 @@ public:
     std::unique_ptr<InputFeatureToJANI> deep_copy() const override;
     [[nodiscard]] const LValueExpression* get_expression() const override;
 
-    [[nodiscard]] bool is_array_variable() const override;
     [[nodiscard]] VariableID_type get_variable_id() const override;
     [[nodiscard]] VariableIndex_type get_array_index() const override;
 

@@ -100,10 +100,6 @@ const std::list<const ActionOpToZ3*>& SuccessorGeneratorToZ3::get_action_structu
 
 /* */
 
-std::unique_ptr<Z3_IN_PLAJA::Constraint> SuccessorGeneratorToZ3::generate_action_op(ActionOpID_type action_op_id, const Z3_IN_PLAJA::StateVarsInZ3& src_vars, const Z3_IN_PLAJA::StateVarsInZ3& target_vars) const {
-    return get_action_op_structure(action_op_id).to_z3(src_vars, target_vars, not get_model_smt().ignore_locs(), true);
-}
-
 std::unique_ptr<Z3_IN_PLAJA::Constraint> SuccessorGeneratorToZ3::generate_guards(ActionLabel_type label, StepIndex_type step) const {
     std::vector<z3::expr> guards_in_smt;
 

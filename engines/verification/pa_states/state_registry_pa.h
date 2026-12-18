@@ -15,19 +15,14 @@ class StateRegistryPa {
     friend class AbstractState;
 
     const PredicatesExpression* predicates;
-    std::shared_ptr<PAMatchTree> matchTree;
     std::vector<Range_type> automataLocations;
 
     std::unordered_map<PredicatesNumber_type, std::unique_ptr<StateRegistry>> stateRegistries;
 
     std::unique_ptr<StateRegistry> witnessRegistry;
 
-    // Boxes map
-
-    [[nodiscard]] StateID_type is_contained_in_rec(unsigned int index, StateID_type id, const StateRegistry& target_reg, IntPacker::Bin* target, const IntPacker& src_packer, const IntPacker::Bin* source) const;
-
 public:
-    explicit StateRegistryPa(const PLAJA::Configuration& config, const PredicatesExpression& predicates, const ModelInformation& model_info_concrete);
+    explicit StateRegistryPa(const PredicatesExpression& predicates, const ModelInformation& model_info_concrete);
     ~StateRegistryPa();
     DELETE_CONSTRUCTOR(StateRegistryPa)
 
@@ -38,11 +33,7 @@ public:
 
     [[nodiscard]] PredicatesNumber_type get_predicates_size() const;
 
-    [[nodiscard]] const Expression& get_predicate(PredicateIndex_type pred_index) const;
-
     [[nodiscard]] PredicateTraverser init_predicate_traverser() const;
-
-    FCT_IF_LAZY_PA(FCT_IF_DEBUG([[nodiscard]] bool is_closed(const PaStateBase& pa_state, bool minimal);))
 
     std::size_t num_locations() { return automataLocations.size(); }
 

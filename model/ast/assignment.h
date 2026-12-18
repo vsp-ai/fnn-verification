@@ -12,9 +12,8 @@
 #include "core/forward_states.h"
 #include "model/ast/expression/forward_expression.h"
 #include "model/ast/ast_element.h"
-#include "model/ast/commentable.h"
 
-class Assignment final: public AstElement, public Commentable {
+class Assignment final: public AstElement {
 private:
     std::unique_ptr<LValueExpression> ref;
 
@@ -71,9 +70,6 @@ public:
     [[nodiscard]] VariableID_type get_updated_var_id() const;
     [[nodiscard]] const Expression* get_array_index() const;
     [[nodiscard]] VariableIndex_type get_variable_index(const StateBase* source) const;
-
-    /** Deep copy of an assignment. */
-    [[nodiscard]] std::unique_ptr<Assignment> deep_copy() const;
 
     void evaluate(const StateBase* current, StateBase* target) const;
 

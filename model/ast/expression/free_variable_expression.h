@@ -20,10 +20,6 @@ public:
     explicit FreeVariableExpression(std::string name_, FreeVariableID_type var_id, const DeclarationType* type);
     ~FreeVariableExpression() override;
 
-    // setter:
-    inline void set_name(const std::string& name_) { name = name_; }
-    inline void set_id(FreeVariableID_type var_id) { id = var_id; }
-
     // getter:
     [[nodiscard]] inline const std::string& get_name() const { return name; }
     [[nodiscard]] inline FreeVariableID_type get_id() const { return id; }

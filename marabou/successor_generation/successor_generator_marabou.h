@@ -47,10 +47,7 @@ namespace MARABOU_IN_PLAJA {
 
         [[nodiscard]] ActionLabel_type get_action_label(ActionOpID_type action_op_id) const;
 
-        void add_guard(MARABOU_IN_PLAJA::QueryConstructable& query, ActionOpID_type op_id, bool do_locs, StepIndex_type step = 0) const;
-        void add_update(MARABOU_IN_PLAJA::QueryConstructable& query, ActionOpID_type op_id, UpdateIndex_type update, bool do_locs, bool do_copy, StepIndex_type step = 0) const;
         void add_action_op(MARABOU_IN_PLAJA::QueryConstructable& query, ActionOpID_type op_id, UpdateIndex_type update, bool do_locs, bool do_copy, StepIndex_type step = 0) const;
-        void add_guard_disjunction(MARABOU_IN_PLAJA::QueryConstructable& query, ActionLabel_type label, StepIndex_type step) const;
 
         [[nodiscard]] std::unique_ptr<MarabouConstraint> guards_to_marabou(ActionLabel_type label, StepIndex_type step) const;
 

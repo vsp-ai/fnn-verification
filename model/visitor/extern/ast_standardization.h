@@ -13,7 +13,6 @@ namespace AST_STANDARDIZATION {
 
     extern void standardize_ast(std::unique_ptr<AstElement>& ast_elem);
     extern std::unique_ptr<AstElement> standardize_ast(const AstElement& ast_elem);
-    extern void standardize_ast(class Model& model);
 
     template<typename AstElement_t>
     inline void standardize_ast(std::unique_ptr<AstElement_t>& ast_elem) { PLAJA_VISITOR::visit_cast<AstElement_t, AST_STANDARDIZATION::standardize_ast>(ast_elem); }

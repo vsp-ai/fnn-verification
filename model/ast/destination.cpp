@@ -15,19 +15,12 @@ Destination::Destination(const Automaton* automaton):
     automaton(automaton)
     , location(nullptr)
     , probabilityExpression()
-    CONSTRUCT_IF_COMMENT_PARSING(probabilityComment(PLAJA_UTILS::emptyString))
     , assignments() {
 }
 
 Destination::~Destination() = default;
 
 /* Construction. */
-
-[[maybe_unused]] void Destination::add_sequences(std::size_t num_seq) {
-    if (assignmentsPerSeq.size() < num_seq) { assignmentsPerSeq.resize(num_seq); } // only resize if more than existing sequences required
-}
-
-void Destination::reserve(std::size_t assignments_cap) { assignments.reserve(assignments_cap); }
 
 void Destination::add_assignment(std::unique_ptr<Assignment>&& assignment) {
     // cache per sequence:
@@ -70,23 +63,6 @@ VariableIndex_type Destination::get_location_index() const {
 }
 
 /* */
-
-std::unique_ptr<Destination> Destination::deepCopy() const {
-    std::unique_ptr<Destination> copy(new Destination(automaton));
-    copy->copy_comment(*this);
-
-    copy->set_location(location);
-
-    if (probabilityExpression) { copy->probabilityExpression = probabilityExpression->deepCopy_Exp(); }
-    COPY_IF_COMMENT_PARSING(copy, probabilityComment)
-
-    // assignments
-    copy->reserve(get_number_assignments());
-    copy->add_sequences(get_number_sequences());
-    for (const auto& assignment: assignments) { copy->add_assignment(assignment->deep_copy()); }
-
-    return copy;
-}
 
 void Destination::evaluate(const StateBase* current, StateBase* target, SequenceIndex_type seq_index) const {
     PLAJA_ASSERT(seq_index < get_number_sequences())

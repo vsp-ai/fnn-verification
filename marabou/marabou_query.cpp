@@ -23,7 +23,6 @@ MARABOU_IN_PLAJA::MarabouQuery::MarabouQuery(std::shared_ptr<MARABOU_IN_PLAJA::C
         // bounds
         inputQuery.setLowerBound(var_it.var(), var_it.lower_bound());
         inputQuery.setUpperBound(var_it.var(), var_it.upper_bound());
-        // inputQuery.setSolutionValue()
         // input / output ?
         if (var_it.is_input()) { mark_input(var_it.var()); }
         if (var_it.is_output()) { mark_output(var_it.var()); }
@@ -39,7 +38,6 @@ MARABOU_IN_PLAJA::MarabouQuery::MarabouQuery(const MARABOU_IN_PLAJA::ContextView
         // bounds
         inputQuery.setLowerBound(var_it.var(), var_it.lower_bound());
         inputQuery.setUpperBound(var_it.var(), var_it.upper_bound());
-        // inputQuery.setSolutionValue()
         // input / output ?
         if (var_it.is_input()) { mark_input(var_it.var()); }
         if (var_it.is_output()) { mark_output(var_it.var()); }
@@ -66,8 +64,8 @@ MARABOU_IN_PLAJA::MarabouQuery::MarabouQuery(const MarabouQuery& parent):
 #endif
 }
 
-MARABOU_IN_PLAJA::MarabouQuery::MarabouQuery(const InputQuery& input_query/*, std::unordered_set<MarabouVarIndex_type>* integer_vars*/):
-    QueryConstructable(std::make_shared<MARABOU_IN_PLAJA::Context>(input_query/*, integer_vars*/))
+MARABOU_IN_PLAJA::MarabouQuery::MarabouQuery(const InputQuery& input_query):
+    QueryConstructable(std::make_shared<MARABOU_IN_PLAJA::Context>(input_query))
     , inputQuery(input_query) {
     PLAJA_ASSERT(inputQuery.getNumberOfVariables() == context->get_number_of_variables())
 #ifndef NDEBUG

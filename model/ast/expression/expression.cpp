@@ -39,8 +39,6 @@ std::unique_ptr<ConstantValueExpression> Expression::evaluate(const StateBase* s
 
 }
 
-std::unique_ptr<ConstantValueExpression> Expression::evaluate(const StateBase& state) const { return evaluate(&state); }
-
 std::unique_ptr<ConstantValueExpression> Expression::evaluate_const() const {
     PLAJA_ASSERT(is_constant())
     return evaluate(nullptr);

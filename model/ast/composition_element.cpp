@@ -16,23 +16,6 @@ CompositionElement::CompositionElement(std::string element_automaton):
 
 CompositionElement::~CompositionElement() = default;
 
-// construction:
-
-void CompositionElement::reserve(std::size_t input_enables_cap) {
-    inputEnables.reserve(input_enables_cap);
-}
-
-void CompositionElement::add_inputEnable(const std::string& input_enable, ActionID_type input_enabled_id) {
-    inputEnables.emplace_back(input_enable, input_enabled_id);
-}
-
-std::unique_ptr<CompositionElement> CompositionElement::deepCopy() const {
-    std::unique_ptr<CompositionElement> copy(new CompositionElement(elementAutomaton));
-    copy->copy_comment(*this);
-    copy->inputEnables = inputEnables;
-    return copy;
-}
-
 // override:
 
 void CompositionElement::accept(AstVisitor* ast_visitor) { ast_visitor->visit(this); }

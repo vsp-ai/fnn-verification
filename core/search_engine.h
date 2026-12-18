@@ -40,8 +40,6 @@ private:
 
     void reset_time_offset();
 
-    void reset_print_time();
-
     void set_initialization_time();
 
     void set_search_time();
@@ -93,8 +91,6 @@ public:
     /* Time management. */
 
     void share_timers(SearchEngine* engine);
-
-    [[nodiscard]] bool is_almost_expired() const; // is engine close to timeout? (for special cases in derived engines)
 
     static double time_left(); // of the current engine, for solver calls
 

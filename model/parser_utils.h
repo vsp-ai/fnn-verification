@@ -38,12 +38,6 @@ namespace PARSER {
 
     [[noreturn]] extern void throw_parser_exception(const std::string& input, const nlohmann::json& context, const std::string& remark);
 
-    inline void throw_parser_exception_if(bool condition, const std::string& input, const nlohmann::json& context, const std::string& remark) { if (condition) { throw_parser_exception(input, context, remark); } }
-
-    [[noreturn]] inline void throw_parser_exception(const std::string& input, const std::string& remark) { throw_parser_exception(input, PARSER::emptyJson, remark); }
-
-    inline void throw_parser_exception_if(bool condition, const std::string& input, const std::string& remark) { throw_parser_exception_if(condition, input, PARSER::emptyJson, remark); }
-
     [[noreturn]] extern void throw_parser_exception(const nlohmann::json& input, const nlohmann::json& context, const std::string& remark);
 
     inline void throw_parser_exception_if(bool condition, const nlohmann::json& input, const nlohmann::json& context, const std::string& remark) { if (condition) { throw_parser_exception(input, context, remark); } }
@@ -59,8 +53,6 @@ namespace PARSER {
     inline void throw_not_supported_if(bool condition, const nlohmann::json& input, const nlohmann::json& context, const std::string& remark) { if (condition) { throw_not_supported(input, context, remark); } }
 
     [[noreturn]] inline void throw_not_supported(const nlohmann::json& input, const std::string& remark) { throw_not_supported(input, PARSER::emptyJson, remark); }
-
-    inline void throw_not_supported_if(bool condition, const nlohmann::json& input, const std::string& remark) { throw_not_supported_if(condition, input, PARSER::emptyJson, remark); }
 
     /******************************************************************************************************************/
 
@@ -103,7 +95,7 @@ namespace PARSER {
     /** Non-empty array of strings. */
     extern std::vector<std::string> parse_strings(const nlohmann::json& input, const std::string& key);
 
-    extern void parse_comment_if(const nlohmann::json& input, Commentable& commentable, unsigned int& object_size);
+    extern void parse_comment_if(const nlohmann::json& input, unsigned int& object_size);
 
     /******************************************************************************************************************/
 

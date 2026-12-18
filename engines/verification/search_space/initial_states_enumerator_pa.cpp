@@ -50,7 +50,7 @@ InitialStatesEnumeratorPa::InitialStatesEnumeratorPa(const PLAJA::Configuration&
     /* Prepare constructor. */
     PLAJA_ASSERT(numLocations == stateCondition->get_size_loc_values()) // Complete location value assignment.
     locationState = std::make_unique<StateValues>(numLocations);
-    for (auto it = stateCondition->init_loc_value_iterator(); !it.end(); ++it) { locationState->assign_int<true>(it->get_location_index(), it->get_location_value()); }
+    for (auto it = stateCondition->init_loc_value_iterator(); !it.end(); ++it) { locationState->assign_int(it->get_location_index(), it->get_location_value()); }
 
     /* Prepare solver. */
     solver = std::make_unique<Z3_IN_PLAJA::SMTSolver>(modelZ3->share_context(), config.get_sharable_ptr<PLAJA::StatsBase>(PLAJA::SharableKey::STATS));
@@ -73,7 +73,7 @@ void InitialStatesEnumeratorPa::increment() {
     if (do_enumerate_explicitly()) { return; } // Nothing to be done.
 
     PLAJA_ASSERT(locationState->size() == numLocations)
-    PLAJA_ASSERT((PLAJA_GLOBAL::lazyPA and numPredicates == modelZ3->get_number_predicates()) or numPredicates < modelZ3->get_number_predicates()) // Incremental usage.
+    PLAJA_ASSERT(numPredicates < modelZ3->get_number_predicates()) // Incremental usage.
     numPredicates = modelZ3->get_number_predicates();
 
     if (predicateRelations) { predicateRelations->increment(); }
@@ -200,7 +200,7 @@ std::list<std::unique_ptr<PaStateValues>> InitialStatesEnumeratorPa::enumerate(c
     PLAJA_ASSERT(base.get_size_locs() == numLocations) // incremental usage
 
     STMT_IF_DEBUG(const auto old_num_predicates = base.size() - numLocations;)
-    PLAJA_ASSERT((PLAJA_GLOBAL::lazyPA and old_num_predicates == numPredicates) or old_num_predicates < numPredicates) // Incremental usage.
+    PLAJA_ASSERT(old_num_predicates < numPredicates) // Incremental usage.
     STMT_IF_DEBUG(for (auto it_loc = base.init_loc_state_iterator(); !it_loc.end(); ++it_loc) { PLAJA_ASSERT(it_loc.location_value() == locationState->get_int(it_loc.location_index())) }) // check for model's initial state
 
     PredicateState predicate_state(numPredicates, numLocations);
@@ -261,8 +261,6 @@ std::list<std::unique_ptr<PaStateValues>> InitialStatesEnumeratorPa::enumerate_e
     PLAJA_ASSERT(do_enumerate_explicitly())
 
     if (not conditionPtr) { return {}; } // nothing to do
-
-    PLAJA_ASSERT(not PLAJA_GLOBAL::lazyPA) // Generate states do not reflect closure.
 
     PLAJA_LOG(PLAJA_UTILS::to_red_string("Performing explicit-to-abstract start state enumeration, which is only recommended for states-values-expressions!"))
 

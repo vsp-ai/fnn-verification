@@ -66,31 +66,3 @@ void StateValues::set_float(VariableIndex_type var, PLAJA::floating val) {
     PLAJA_ASSERT(var_offset < valuesFloating.size())
     valuesFloating[var_offset] = val;
 }
-
-/* Debug. */
-
-// #ifndef NDEBUG
-
-#include "model/ast/model.h"
-#include "model/model_information.h"
-
-/* Extern. */
-namespace PLAJA_GLOBAL { extern const Model* currentModel; }
-
-namespace STATE_VALUES {
-    std::unique_ptr<StateRegistry> stateRegistry(nullptr);
-    const Model* refModel = nullptr;
-}
-
-std::unique_ptr<const State> StateValues::to_state() const {
-    if (!STATE_VALUES::stateRegistry || STATE_VALUES::refModel != PLAJA_GLOBAL::currentModel) {
-        const ModelInformation& model_info = PLAJA_GLOBAL::currentModel->get_model_information();
-        STATE_VALUES::stateRegistry = std::make_unique<StateRegistry>(model_info.get_ranges_int(), model_info.get_lower_bounds_int(), model_info.get_upper_bounds_int(), valuesFloating.size());
-        STATE_VALUES::refModel = PLAJA_GLOBAL::currentModel;
-    }
-
-    return STATE_VALUES::stateRegistry->set_state(*this);
-}
-
-// #endif
-

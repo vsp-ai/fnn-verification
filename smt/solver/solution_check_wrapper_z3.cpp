@@ -32,11 +32,6 @@ void Z3_IN_PLAJA::SolutionCheckWrapper::to_value(StepIndex_type step, StateValue
     z3_interface.extract_solution(*solutionPtr, target, state_index);
 }
 
-bool Z3_IN_PLAJA::SolutionCheckWrapper::check(const Z3_IN_PLAJA::Solution& solution) {
-    set_solution_ptr(solution);
-    return get_instance().check(*this);
-}
-
 void Z3_IN_PLAJA::SolutionCheckWrapper::set(const Z3_IN_PLAJA::Solution& solution) {
     set_solution_ptr(solution);
     get_instance().set(*this);

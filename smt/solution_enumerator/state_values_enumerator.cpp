@@ -38,7 +38,3 @@ std::list<StateValues> StateValuesEnumerator::enumerate_solutions() {
 
 /* */
 
-std::list<StateValues> StateValuesEnumerator::compute_solutions(const ModelInformation& model_info, const StatesValuesExpression& states_values) {
-    StateValuesEnumerator enumerator(model_info, states_values);
-    return enumerator.enumerate_solutions();
-}

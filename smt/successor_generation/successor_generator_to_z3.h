@@ -41,7 +41,6 @@ public:
     [[nodiscard]] const ActionOpToZ3& get_action_op_structure(ActionOpID_type action_op_id) const;
     [[nodiscard]] const std::list<const ActionOpToZ3*>& get_action_structure(ActionLabel_type action_label) const;
 
-    [[nodiscard]] std::unique_ptr<Z3_IN_PLAJA::Constraint> generate_action_op(ActionOpID_type action_op_id, const Z3_IN_PLAJA::StateVarsInZ3& src_vars, const Z3_IN_PLAJA::StateVarsInZ3& target_vars) const;
     [[nodiscard]] std::unique_ptr<Z3_IN_PLAJA::Constraint> generate_guards(ActionLabel_type label, StepIndex_type step) const;
 
 };

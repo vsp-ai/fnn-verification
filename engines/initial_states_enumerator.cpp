@@ -86,7 +86,7 @@ void InitialStatesEnumerator::prepare_smt_based_enumeration(const PLAJA::Configu
     /* Prepare constructor. */
     StateValues constructor(modelSmt->get_model_info().get_initial_values());
     for (auto loc_it = initial_state_condition.init_loc_value_iterator(); !loc_it.end(); ++loc_it) {
-        constructor.assign_int<true>(loc_it->get_location_index(), loc_it->get_location_value());
+        constructor.assign_int(loc_it->get_location_index(), loc_it->get_location_value());
     }
 
 
@@ -148,12 +148,6 @@ std::list<StateValues> InitialStatesEnumerator::enumerate_states() {
 
     }
 
-}
-
-std::list<StateValues> InitialStatesEnumerator::enumerate_states(const PLAJA::Configuration& config, const Expression& condition) {
-    InitialStatesEnumerator initial_states_enumerator(config, condition);
-    initial_states_enumerator.initialize();
-    return initial_states_enumerator.enumerate_states();
 }
 
 /* */

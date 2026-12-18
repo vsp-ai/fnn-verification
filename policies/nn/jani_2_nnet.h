@@ -60,8 +60,6 @@ public:
 
     /* Layers: */
 
-    [[nodiscard]] inline std::size_t get_num_layers() const { return layerSizes.size(); }
-
     [[nodiscard]] inline std::size_t get_num_hidden_layers() const { return layerSizes.size() - 2; }
 
 /**********************************************************************************************************************/

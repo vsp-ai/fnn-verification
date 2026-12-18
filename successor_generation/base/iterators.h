@@ -110,8 +110,6 @@ public:
 
     [[nodiscard]] inline ActionLabel_type action_label() const { return it->first; }
 
-    [[nodiscard]] inline std::size_t num_applicable_ops() const { return it->second->size(); }
-
     [[nodiscard]] inline auto iterator() const { return ActionOpIteratorBase<ActionOpView_t, ActionOpEntry_t, Container_t>(*it->second); }
 
 };

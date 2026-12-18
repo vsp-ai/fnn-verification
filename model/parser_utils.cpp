@@ -11,25 +11,10 @@
 #include "core/exception/parser_exception.h"
 #include "core/option_parser/option_parser.h"
 #include "core/utils/utils.h"
-#include "model/ast/commentable.h"
 
 namespace PLAJA_OPTION { extern const std::string ignore_unexpected_json; }
 
 namespace PARSER {
-
-    /******************************************************************************************************************/
-
-    /* Unused for now. */
-
-    struct StringJson: public nlohmann::json {
-        explicit StringJson(const char* str) noexcept;
-    };
-
-    StringJson::StringJson(const char* str) noexcept try : // NOLINT(*-exception-escape)
-        nlohmann::json(str) {} catch (...) {
-        std::cout << "nlohmann::json constructor threw an exception" << std::endl;
-        std::terminate();
-    }
 
     /******************************************************************************************************************/
 
@@ -112,7 +97,7 @@ namespace PARSER {
 
     std::string parse_string(const nlohmann::json& input, const std::string& key) {
         PARSER::check_contains(input, key);
-        const auto& value = input.at(JANI::NAME);
+        const auto& value = input.at(key);
         PARSER::check_string(value, input);
         return value;
     }
@@ -131,12 +116,11 @@ namespace PARSER {
         return strings;
     }
 
-    void parse_comment_if(const nlohmann::json& input, Commentable& commentable, unsigned int& object_size) {
+    void parse_comment_if(const nlohmann::json& input, unsigned int& object_size) {
         if (input.contains(JANI::COMMENT)) {
             const auto& comment_j = input.at(JANI::COMMENT);
             PARSER::check_string(comment_j, input);
             ++object_size;
-            commentable.set_comment(comment_j);
         }
     }
 

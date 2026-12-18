@@ -15,8 +15,6 @@ AstElement::~AstElement() = default;
 
 std::unique_ptr<AstElement> AstElement::deep_copy_ast() const { throw NotImplementedException(__PRETTY_FUNCTION__); }
 
-std::unique_ptr<AstElement> AstElement::move_ast() { throw NotImplementedException(__PRETTY_FUNCTION__); }
-
 std::string AstElement::to_string(bool readable) const {
 
     if (readable) {

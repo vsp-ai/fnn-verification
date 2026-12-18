@@ -57,7 +57,6 @@ public:
     void add_update() override;
     void add_target_state(const AbstractState& target) override;
     bool add_output_interface() override;
-    bool check_relaxed() override;
 };
 
 #endif

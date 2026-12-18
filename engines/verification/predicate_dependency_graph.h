@@ -22,9 +22,6 @@ private:
     std::unordered_map<VariableID_type, std::vector<PredicateIndex_type>> predsPerVar;
     std::vector<std::vector<VariableID_type>> varsPerPred;
 
-    void compute_dependent_preds_rec_var(VariableID_type var, std::unordered_set<PredicateIndex_type>& dependent_preds) const;
-    void compute_dependent_preds_rec_pred(PredicateIndex_type pred, std::unordered_set<PredicateIndex_type>& dependent_preds) const;
-
     void compute_var_closure_rec_var(VariableID_type var, std::unordered_set<VariableID_type>& closure) const;
     void compute_var_closure_rec_pred(PredicateIndex_type pred, std::unordered_set<VariableID_type>& closure) const;
 
@@ -40,16 +37,7 @@ public:
     /**
      * @param rlt may be non-empty if closed under its member
      */
-    inline void compute_dependent_predicates(std::unordered_set<PredicateIndex_type>& rlt, PredicateIndex_type pred) const { compute_dependent_preds_rec_pred(pred, rlt); }
-
-    [[nodiscard]] std::unordered_set<PredicateIndex_type> compute_dependent_predicates(PredicateIndex_type pred) const;
-
-    /**
-     * @param rlt may be non-empty if closed under its member
-     */
     inline void compute_variable_closure(std::unordered_set<VariableID_type>& rlt, PredicateIndex_type pred) const { compute_var_closure_rec_pred(pred, rlt); }
-
-    [[nodiscard]] std::unordered_set<VariableID_type> compute_variable_closure(PredicateIndex_type pred) const;
 
 };
 

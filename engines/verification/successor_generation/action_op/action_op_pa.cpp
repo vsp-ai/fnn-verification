@@ -39,23 +39,20 @@ void ActionOpPA::increment(const OpIncDataPa& inc_data) {
     for (auto& update: updates) { PLAJA_UTILS::cast_ref<UpdatePA>(*update).increment(solver); }
 
     /* Check for incremental dynamic entailment computation. */
-    if constexpr (not PLAJA_GLOBAL::lazyPA) {
 
-        const auto pred_index_max = get_model_z3_pa().get_number_predicates() - 1;
+    const auto pred_index_max = get_model_z3_pa().get_number_predicates() - 1;
 
-        PLAJA_ASSERT(not inc_data.get_vars_in_newly_added_preds().empty())
+    PLAJA_ASSERT(not inc_data.get_vars_in_newly_added_preds().empty())
 
-        if (std::any_of(_guards_vars().cbegin(), _guards_vars().cend(), [&inc_data](VariableID_type var) { return inc_data.get_vars_in_newly_added_preds().count(var); })) {
-            for (const auto& update: updates) { PLAJA_UTILS::cast_ref<UpdatePA>(*update).lastAffectingPred = pred_index_max; }
-        } else {
+    if (std::any_of(_guards_vars().cbegin(), _guards_vars().cend(), [&inc_data](VariableID_type var) { return inc_data.get_vars_in_newly_added_preds().count(var); })) {
+        for (const auto& update: updates) { PLAJA_UTILS::cast_ref<UpdatePA>(*update).lastAffectingPred = pred_index_max; }
+    } else {
 
-            for (const auto& update: updates) {
-                auto& update_pa = PLAJA_UTILS::cast_ref<UpdatePA>(*update);
-                if (std::any_of(update_pa._updating_vars().cbegin(), update_pa._updating_vars().cend(), [&inc_data](VariableID_type var) { return inc_data.get_vars_in_newly_added_preds().count(var); })) {
-                    update_pa.lastAffectingPred = pred_index_max;
-                }
+        for (const auto& update: updates) {
+            auto& update_pa = PLAJA_UTILS::cast_ref<UpdatePA>(*update);
+            if (std::any_of(update_pa._updating_vars().cbegin(), update_pa._updating_vars().cend(), [&inc_data](VariableID_type var) { return inc_data.get_vars_in_newly_added_preds().count(var); })) {
+                update_pa.lastAffectingPred = pred_index_max;
             }
-
         }
 
     }

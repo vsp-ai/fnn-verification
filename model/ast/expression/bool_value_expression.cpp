@@ -12,8 +12,6 @@
 
 std::unique_ptr<Expression> PLAJA_EXPRESSION::make_bool(bool value) { return std::make_unique<BoolValueExpression>(value); }
 
-std::unique_ptr<ConstantValueExpression> PLAJA_EXPRESSION::make_bool_value(bool value) { return std::make_unique<BoolValueExpression>(value); }
-
 BoolValueExpression::BoolValueExpression(bool value):
     value(value) { resultType = std::make_unique<BoolType>(); }
 

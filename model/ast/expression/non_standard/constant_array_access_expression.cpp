@@ -20,11 +20,7 @@ ConstantArrayAccessExpression::~ConstantArrayAccessExpression() = default;
 
 /* Short-cut. */
 
-const std::string& ConstantArrayAccessExpression::get_name() const { return accessedArray->get_name(); }
-
 ConstantIdType ConstantArrayAccessExpression::get_id() const { return accessedArray->get_id(); }
-
-const Expression* ConstantArrayAccessExpression::get_array_value() const { return accessedArray->get_value(); }
 
 std::size_t ConstantArrayAccessExpression::get_array_size() const {
     return PLAJA_UTILS::cast_ptr<ArrayValueExpression>(accessedArray->get_value())->get_number_elements();

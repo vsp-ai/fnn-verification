@@ -59,8 +59,6 @@ public:
     [[nodiscard]] bool is_assignable_from(const DeclarationType& assigned_type) const override;
     [[nodiscard]] std::unique_ptr<DeclarationType> infer_common(const DeclarationType& ref_type) const override;
 
-    // bool operator==(const DeclarationType& ref_type) const override; // deprecated
-
     [[nodiscard]] std::unique_ptr<DeclarationType> deep_copy_decl_type() const override;
 
     void accept(AstVisitor* ast_visitor) override;

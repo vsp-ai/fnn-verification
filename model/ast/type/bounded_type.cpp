@@ -84,35 +84,6 @@ std::unique_ptr<DeclarationType> BoundedType::infer_common(const DeclarationType
     }
 }
 
-/*
-bool BoundedType::operator==(const DeclarationType& ref_type) const {
-    const auto* bounded_type = PLAJA_UTILS::cast_ref_if<BoundedType>(ref_type);
-
-    if (!bounded_type) { return false; }
-    if (base->get_kind() != bounded_type->get_base()->get_kind()) { return false; }
-
-    if (lowerBound) {
-        if (bounded_type->lowerBound) {
-            if (TypeKind::INT == base->get_kind()) {
-                if (lowerBound->evaluateInteger(nullptr) != bounded_type->lowerBound->evaluateInteger(nullptr)) { return false; }
-            }
-            else if (lowerBound->evaluateFloating(nullptr) != bounded_type->lowerBound->evaluateFloating(nullptr)) { return false; }
-        } else { return false; }
-    } else if (bounded_type->lowerBound) { return false; }
-
-    if (upperBound) {
-        if (bounded_type->upperBound) {
-            if (TypeKind::INT == base->get_kind()) {
-                if (upperBound->evaluateInteger(nullptr) != bounded_type->upperBound->evaluateInteger(nullptr)) { return false; }
-            }
-            else if (upperBound->evaluateFloating(nullptr) != bounded_type->upperBound->evaluateFloating(nullptr)) { return false; }
-        } else { return false; }
-    } else if (bounded_type->upperBound) { return false; }
-
-    return true;
-}
-*/
-
 std::unique_ptr<DeclarationType> BoundedType::deep_copy_decl_type() const {
     std::unique_ptr<BoundedType> copy(new BoundedType());
     if (base) { copy->set_base(base->deep_copy_basic_type()); }

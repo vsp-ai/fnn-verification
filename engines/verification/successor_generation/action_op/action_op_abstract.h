@@ -34,8 +34,6 @@ public:
     virtual ~ActionOpAbstract();
     DELETE_CONSTRUCTOR(ActionOpAbstract)
 
-    [[nodiscard]] inline const UpdateAbstract& get_update_abstract(UpdateIndex_type index) const { return static_cast<const UpdateAbstract&>(get_update(index)); } // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
-
     [[nodiscard]] inline const z3::expr& _guards() const { return guards; }
 
     void add_src_bounds(Z3_IN_PLAJA::SMTSolver& solver) const;
@@ -48,13 +46,9 @@ public:
 
     bool guard_enabled(Z3_IN_PLAJA::SMTSolver& solver) const;
 
-    bool guard_enabled_inc(Z3_IN_PLAJA::SMTSolver& solver) const; // does not pop afterwards
-
     bool guard_entailed(Z3_IN_PLAJA::SMTSolver& solver) const;
 
     using UpdateIterator = UpdateIteratorBase<UpdateToZ3, UpdateAbstract>;
-
-    [[nodiscard]] inline UpdateIterator updateIterator() const { return UpdateIterator(updates); }
 
 };
 

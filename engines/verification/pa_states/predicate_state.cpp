@@ -18,16 +18,7 @@ PredicateState::~PredicateState() = default;
 
 PredicateState::PredicateState(PaStateValuesBase&& other):
     PaStateValuesBase(std::move(other))
-    , predicateStates(get_size_predicates(), PLAJA_GLOBAL::lazyPA ? PredicateValueState::UNDEFINED : PredicateValueState::SET) {
-
-    if constexpr (PLAJA_GLOBAL::lazyPA) {
-        for (PredicateIndex_type pred_index = 0; pred_index < get_size_predicates(); ++pred_index) {
-            if (PaStateValuesBase::is_set(pred_index)) {
-                predicateStates[pred_index] = PredicateValueState::SET;
-            }
-        }
-    }
-
+    , predicateStates(get_size_predicates(), PredicateValueState::SET) {
 }
 
 #endif
@@ -37,12 +28,8 @@ PredicateState::PredicateState(PaStateValuesBase&& other):
 bool PredicateState::has_entailment_information() const { return true; }
 
 PA::EntailmentValueType PredicateState::entailment_value(PredicateIndex_type pred_index) const {
-    if constexpr (PLAJA_GLOBAL::lazyPA) {
-        return is_entailed(pred_index) ? PaStateValuesBase::predicate_value(pred_index) : PA::unknown_value();
-    } else {
-        PLAJA_ASSERT(is_entailed(pred_index))
-        return PaStateValuesBase::predicate_value(pred_index);
-    }
+    PLAJA_ASSERT(is_entailed(pred_index))
+    return PaStateValuesBase::predicate_value(pred_index);
 }
 
 /**********************************************************************************************************************/
@@ -101,17 +88,6 @@ void PredicateState::set_entailed(PredicateIndex_type pred_index, bool value) {
 #ifndef NDEBUG
 
 bool PredicateState::agrees_on_predicate_states(const PredicateState& other) const { return predicateStates == other.predicateStates; }
-
-bool PredicateState::agrees_on_defined(const PredicateState& other) const {
-    if (get_size_predicates() != other.get_size_predicates()) { return false; }
-
-    for (auto it = init_pred_state_iterator(); !it.end(); ++it) {
-        if (it.is_defined() != other.is_defined(it.predicate_index())) { return false; }
-        if (it.is_defined() and it.predicate_value() != other.predicate_value(it.predicate_index())) { return false; }
-    }
-
-    return true;
-}
 
 bool PredicateState::matches(const StateBase& state) const {
 

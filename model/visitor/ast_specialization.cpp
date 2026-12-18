@@ -95,12 +95,6 @@ namespace AST_SPECIALIZATION {
 
     void specialize_ast(std::unique_ptr<AstElement>& ast_elem) { AstSpecialization::specialize_ast(ast_elem); }
 
-    std::unique_ptr<AstElement> specialize_ast(const AstElement& ast_elem) {
-        auto copy = ast_elem.deep_copy_ast();
-        specialize_ast(copy);
-        return copy;
-    }
-
     void specialize_ast(Model& model) {
         AstSpecialization::specialize_ast(model);
     }

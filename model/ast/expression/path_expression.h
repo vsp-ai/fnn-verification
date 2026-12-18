@@ -39,13 +39,10 @@ public:
     void add_rewardBound(std::unique_ptr<RewardBound>&& reward_bound);
 
     // setter:
-    [[maybe_unused]] inline void set_op(PathOp path_op) { op = path_op; }
     inline void set_left(std::unique_ptr<PropertyExpression>&& left_) { left = std::move(left_); }
     inline void set_right(std::unique_ptr<PropertyExpression>&& right_) { right = std::move(right_); }
     void set_step_bounds(std::unique_ptr<PropertyInterval>&& step_bounds);
     void set_time_bounds(std::unique_ptr<PropertyInterval>&& time_bounds);
-
-    [[maybe_unused]] void set_reward_bound(std::unique_ptr<RewardBound>&& reward_bound, std::size_t index);
 
     // getter:
     [[nodiscard]] inline PathOp get_op() const { return op; }
@@ -58,8 +55,6 @@ public:
     [[nodiscard]] inline PropertyInterval* get_time_bounds() { return timeBounds.get(); }
     [[nodiscard]] inline const PropertyInterval* get_time_bounds() const { return timeBounds.get(); }
     [[nodiscard]] inline std::size_t get_number_reward_bounds() const { return rewardBounds.size(); }
-    [[nodiscard]] inline RewardBound* get_reward_bound(std::size_t index) { PLAJA_ASSERT(index < rewardBounds.size()) return rewardBounds[index].get(); }
-    [[nodiscard]] inline const RewardBound* get_reward_bound(std::size_t index) const { PLAJA_ASSERT(index < rewardBounds.size()) return rewardBounds[index].get(); }
     [[nodiscard]] inline AstConstIterator<RewardBound> rewardBoundIterator() const { return AstConstIterator(rewardBounds); }
     [[nodiscard]] inline AstIterator<RewardBound> rewardBoundIterator() { return AstIterator(rewardBounds); }
 

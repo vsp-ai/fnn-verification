@@ -24,7 +24,6 @@ namespace Z3_IN_PLAJA {
 
     extern z3::expr to_conjunction(const z3::expr_vector& vec);
     extern z3::expr to_conjunction(const std::vector<z3::expr>& vec);
-    extern z3::expr to_disjunction(const z3::expr_vector& vec);
     extern z3::expr to_disjunction(const std::vector<z3::expr>& vec);
 
 }

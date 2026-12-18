@@ -36,24 +36,6 @@ void SuccessorGeneratorC::compute_enabled_synchronisations() {
     SUCCESSOR_GENERATION::compute_enabled_synchronisations(get_sync_information(), enabledEdges, enabledSynchronisations);
 }
 
-void SuccessorGeneratorC::compute_sync_ops(ActionOpStructure& action_op_structure, SyncIndex_type sync_index, std::size_t condition_index) { // NOLINT(misc-no-recursion)
-    const auto& condition = get_sync_information().synchronisations[sync_index];
-    if (condition_index == condition.size()) {
-        const ActionOpIndex_type action_op_index = get_model_information().compute_action_op_index(action_op_structure);
-        auto& sync_ops = syncOps[sync_index];
-        SUCCESSOR_GENERATION::resize_action_op_vector(sync_ops, action_op_index + 1);
-        sync_ops[action_op_index] = ActionOp::construct_operator(action_op_structure, get_model());
-    } else {
-        const auto& condition_loc = condition[condition_index];
-        const auto& edges_loc = enabledEdges[condition_loc.automatonIndex][condition_loc.actionID];
-        for (const EdgeID_type edge_id: edges_loc) {
-            action_op_structure.participatingEdges.emplace_back(condition_loc.automatonIndex, edge_id);
-            compute_sync_ops(action_op_structure, sync_index, condition_index + 1);
-            action_op_structure.participatingEdges.pop_back();
-        }
-    }
-}
-
 void SuccessorGeneratorC::reset_exploration_structures() {
     reset_base();
     /* Operators. */
@@ -198,85 +180,12 @@ inline const ActionOp& SuccessorGeneratorC::get_action_op(SyncID_type sync_id, A
     }
 }
 
-const ActionOp& SuccessorGeneratorC::get_action_op(const ActionOpStructure& action_op_structure) const {
-    return get_action_op(action_op_structure.syncID, get_model_information().compute_action_op_index(action_op_structure));
-}
-
 const ActionOp& SuccessorGeneratorC::get_action_op(ActionOpID_type action_op_id) const {
     const ActionOpIDStructure action_op_id_structure = get_model_information().compute_action_op_id_structure(action_op_id);
     return get_action_op(action_op_id_structure.syncID, action_op_id_structure.actionOpIndex);
 }
 
-std::list<const ActionOp*> SuccessorGeneratorC::extract_ops_per_label(ActionLabel_type action_label) const {
-    PLAJA_ASSERT(action_label <= PLAJA_UTILS::cast_numeric<ActionLabel_type>(get_sync_information().num_actions))
-
-    std::list<const ActionOp*> ops_per_label;
-
-    if (action_label == ACTION::silentAction) { // SILENT
-        // non sync
-        for (auto& non_sync_op: nonSyncOps) {
-            ops_per_label.push_back(non_sync_op.get());
-        }
-        // silent synchs
-        for (const SyncIndex_type sync_index: get_sync_information().synchronisationsPerSilentAction) {
-            for (auto& sync_op: syncOps[sync_index]) {
-                ops_per_label.push_back(sync_op.get());
-            }
-        }
-    } else { // NON-SILENT
-        for (const SyncIndex_type sync_index: get_sync_information().synchronisationsPerAction[action_label]) {
-            for (auto& sync_op: syncOps[sync_index]) {
-                ops_per_label.push_back(sync_op.get());
-            }
-        }
-    }
-
-    return ops_per_label;
-}
-
-ActionLabel_type SuccessorGeneratorC::get_action_label(const ActionOpStructure& action_op_structure) const { return get_action_op(action_op_structure)._action_label(); }
-
 ActionLabel_type SuccessorGeneratorC::get_action_label(ActionOpID_type action_op_id) const { return get_action_op(action_op_id)._action_label(); }
-
-//
-
-inline const ActionOp& SuccessorGeneratorC::explore_action_op(const StateBase& state, SyncID_type sync_id, ActionOpIndex_type action_op_index) const {
-    if (sync_id == SYNCHRONISATION::nonSyncID) {
-        ActionOp& non_sync_op = *nonSyncOps[action_op_index];
-        non_sync_op.initialise(&state);
-        return non_sync_op;
-    } else {
-        const SyncIndex_type sync_index = ModelInformation::sync_id_to_index(sync_id);
-        ActionOp& sync_op = *syncOps[sync_index][action_op_index];
-        sync_op.initialise(&state);
-        return sync_op;
-    }
-}
-
-const ActionOp& SuccessorGeneratorC::explore_action_op(const StateBase& state, const ActionOpStructure& action_op_structure) {
-    return explore_action_op(state, action_op_structure.syncID, get_model_information().compute_action_op_index(action_op_structure));
-}
-
-const ActionOp& SuccessorGeneratorC::explore_action_op(const StateBase& state, ActionOpID_type action_op_id) {
-    const ActionOpIDStructure action_op_id_structure = get_model_information().compute_action_op_id_structure(action_op_id);
-    return explore_action_op(state, action_op_id_structure.syncID, action_op_id_structure.actionOpIndex);
-}
-
-/* */
-
-bool SuccessorGeneratorC::is_applicable(const StateBase& state, const ActionOp& action_op) const {
-    PLAJA_ASSERT_EXPECT(not is_terminal(state))
-    return action_op.is_enabled(state);
-}
-
-std::unique_ptr<State> SuccessorGeneratorC::compute_successor(const State& source, const ActionOp& action_op, UpdateIndex_type update_index) const { return compute_successor(action_op.get_update(update_index), source); }
-
-std::unique_ptr<State> SuccessorGeneratorC::compute_successor(const State& source, ActionOpID_type action_op_id, UpdateIndex_type update_index) const { return compute_successor(source, get_action_op(action_op_id), update_index); }
-
-std::unique_ptr<State> SuccessorGeneratorC::compute_successor(const State& source, UpdateOpID_type update_op_id) const {
-    const UpdateOpStructure update_op_structure = get_model_information().compute_update_op_structure(update_op_id);
-    return compute_successor(source, update_op_structure.actionOpID, update_op_structure.updateIndex);
-}
 
 /* */
 
@@ -339,46 +248,6 @@ std::list<const ActionOp*> SuccessorGeneratorC::get_action(const StateBase& stat
     return applicable_ops;
 }
 
-std::list<const ActionOp*> SuccessorGeneratorC::explore_action(const StateBase& state, ActionLabel_type action_label) {
-
-    std::list<const ActionOp*> applicable_ops;
-
-    if constexpr (PLAJA_GLOBAL::enableTerminalStateSupport) { if (is_terminal(state)) { return applicable_ops; } }
-
-    if (action_label == ACTION::silentAction) { // SILENT
-        // non sync
-        for (auto& non_sync_op: nonSyncOps) {
-            if (non_sync_op->is_enabled(state)) {
-                non_sync_op->initialise(&state);
-                applicable_ops.push_back(non_sync_op.get());
-            }
-        }
-        // silent synchs
-        for (const SyncIndex_type sync_index: get_sync_information().synchronisationsPerSilentAction) {
-            for (auto& silent_sync_op: syncOps[sync_index]) {
-                if (silent_sync_op->is_enabled(state)) {
-                    silent_sync_op->initialise(&state);
-                    applicable_ops.push_back(silent_sync_op.get());
-                }
-            }
-        }
-    } else { // NON-SILENT
-        PLAJA_ASSERT(0 <= action_label && action_label <= labeledOps.size())
-        for (const SyncIndex_type sync_index: get_sync_information().synchronisationsPerAction[action_label]) {
-            for (const auto& sync_op: syncOps[sync_index]) {
-                if (sync_op->is_enabled(state)) {
-                    sync_op->initialise(&state);
-                    applicable_ops.push_back(sync_op.get());
-                }
-            }
-        }
-    }
-
-    return applicable_ops;
-}
-
 /**********************************************************************************************************************/
 
-namespace SUCCESSOR_GENERATOR_C {
-    [[nodiscard]] std::list<const ActionOp*> extract_ops_per_label(const SuccessorGeneratorC& successor_generator, ActionLabel_type action_label) { return successor_generator.extract_ops_per_label(action_label); }
-}
+

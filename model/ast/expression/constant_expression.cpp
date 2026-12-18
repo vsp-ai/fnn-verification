@@ -17,13 +17,6 @@ ConstantExpression::ConstantExpression(const ConstantDeclaration& const_decl):
 
 ConstantExpression::~ConstantExpression() = default;
 
-/* Setter. */
-
-void ConstantExpression::set_constant(const ConstantDeclaration& const_decl) {
-    decl = &const_decl;
-    resultType = decl->get_type()->deep_copy_decl_type();
-}
-
 /* Override. */
 
 PLAJA::integer ConstantExpression::evaluateInteger(const StateBase* state) const {
@@ -42,25 +35,15 @@ bool ConstantExpression::equals(const Expression* exp) const {
     auto* other = PLAJA_UTILS::cast_ptr_if<ConstantExpression>(exp);
     if (not other) { return false; }
 
-    /* Set value of the constant is not part of its identity.
-    if (this->value) {
-        if (other->value) {
-            if (not this->value->equals(other->value.get())) { return false; }
-        }
-        else { return false; }
-    } else {
-        if (other->value) { return false; }
-    }
-    */
+    /* Set value of the constant is not part of its identity. */
 
-    return this->get_id() == other->get_id(); // return this->get_name() == other->get_name();
-
+    return this->get_id() == other->get_id();
 }
 
 std::size_t ConstantExpression::hash() const {
     constexpr unsigned prime = 31;
     std::size_t result = 1;
-    result = prime * result + get_id(); // PLAJA_UTILS::hashString(get_name());
+    result = prime * result + get_id();
     return result;
 }
 

@@ -19,10 +19,6 @@ Update::Update(const Model& model_ref, std::vector<const Destination*> destinati
     , destinations(std::move(destinations_r)) {
     PLAJA_ASSERT(not destinations.empty())
     for (const auto* dest: destinations) { numSequences = std::max(numSequences, dest->get_number_sequences()); }
-    STMT_IF_RUNTIME_CHECKS(for (SequenceIndex_type seq_index = 0; seq_index <= get_num_sequences(); ++seq_index) {
-        collect_updated_vars(seq_index);
-        collect_updated_array_indexes(seq_index);
-    })
 }
 
 Update::Update(const Model& model_ref, const Destination* destination):
@@ -53,25 +49,14 @@ void Update::add_destination(const Destination* destination) {
     destinations.push_back(destination);
 }
 
-/*
-void Update::merge(const Update& update) {
-    size_t l = update.destinations.size();
-    destinations.reserve(destinations.size() + update.destinations.size());
-    for (const auto* dest: update.destinations) {
-        numSequences = std::max(numSequences, dest->get_number_sequences());
-        destinations.push_back(dest);
-    }
-}
-*/
-
 void Update::evaluate_locations(StateValues* target) const {
     PLAJA_ASSERT(target)
-    for (const auto* dest: destinations) { target->assign_int<true>(dest->get_location_index(), dest->get_location_value()); }
+    for (const auto* dest: destinations) { target->assign_int(dest->get_location_index(), dest->get_location_value()); }
 }
 
 void Update::evaluate_locations(State* target) const {
     PLAJA_ASSERT(target)
-    for (const auto* dest: destinations) { target->assign_int<true>(dest->get_location_index(), dest->get_location_value()); }
+    for (const auto* dest: destinations) { target->assign_int(dest->get_location_index(), dest->get_location_value()); }
 }
 
 struct UpdateEvaluator {
@@ -96,7 +81,6 @@ struct UpdateEvaluator {
         for (SequenceIndex_type seq_index = 0; seq_index < this_->numSequences; ++seq_index) {
             const StateValues state_tmp(target->to_state_values());
             UpdateEvaluator::evaluate_seq(this_, &state_tmp, target, seq_index);
-            target->refresh_written_to(); // refresh state internals for double assignment checking after each sequence
         }
     }
 
@@ -164,7 +148,6 @@ std::unordered_set<VariableIndex_type> Update::collect_updated_locs() const {
 std::unordered_set<VariableID_type> Update::collect_updated_vars(SequenceIndex_type sequence_index) const {
     std::unordered_set<VariableID_type> updated_variables;
     for (auto it = assignmentIterator(sequence_index); !it.end(); ++it) {
-        STMT_IF_RUNTIME_CHECKS(RUNTIME_ASSERT(it->get_array_index() or !updated_variables.count(it->get_updated_var_id()), "Duplicate non-array variable assignment in update:\n" + it->to_string()))
         updated_variables.insert(it->get_updated_var_id());
     }
     return updated_variables;
@@ -175,7 +158,6 @@ std::unordered_set<VariableIndex_type> Update::collect_updated_state_indexes(Seq
     for (auto it = assignmentIterator(sequence_index); !it.end(); ++it) {
         PLAJA_ASSERT(not it->get_array_index() or it->get_array_index()->is_constant() or source)
         const VariableIndex_type state_index = it->get_variable_index(source);
-        STMT_IF_RUNTIME_CHECKS(RUNTIME_ASSERT(not updated_state_indexes.count(state_index), "Duplicate state index assignment in update:\n" + it->to_string()))
         updated_state_indexes.insert(state_index);
     }
     if (include_locs) { updated_state_indexes.merge(collect_updated_locs()); }
@@ -198,28 +180,6 @@ std::unordered_set<VariableID_type> Update::collect_updating_vars(SequenceIndex_
 
     }
     return updating_variables;
-}
-
-std::unordered_map<VariableID_type, std::vector<const Expression*>> Update::collect_updated_array_indexes(SequenceIndex_type sequence_index) const {
-    std::unordered_map<VariableID_type, std::vector<const Expression*>> updated_array_indexes;
-    for (auto it = assignmentIterator(sequence_index); !it.end(); ++it) {
-
-        const VariableID_type updated_var = it->get_updated_var_id();
-        const auto* index = it->get_array_index();
-
-        if (index) {
-            auto updated_indexes = updated_array_indexes.find(updated_var);
-
-            if (updated_indexes == updated_array_indexes.end()) { updated_array_indexes.emplace(updated_var, std::vector<const Expression*> { index }); }
-            else {
-                STMT_IF_RUNTIME_CHECKS(for (const auto* other_index: updated_indexes->second) { RUNTIME_ASSERT(!index->equals(other_index), "Duplicate array index assignment in update:\n" + it->to_string()) })
-                updated_indexes->second.push_back(index);
-            }
-        }
-
-    }
-
-    return updated_array_indexes;
 }
 
 std::unordered_set<VariableIndex_type> Update::infer_non_updated_locs(const std::unordered_set<VariableIndex_type>* updated_locs) const { // NOLINT(misc-no-recursion)
@@ -287,18 +247,6 @@ bool Update::is_non_deterministic(SequenceIndex_type sequence_index) const {
     return false;
 }
 
-bool Update::is_non_deterministic() const {
-    PLAJA_ASSERT_EXPECT(get_num_sequences() <= 1)
-
-    for (const auto& destination: destinations) {
-        for (auto it = destination->assignmentIterator(); !it.end(); ++it) {
-            if (it->is_non_deterministic()) { return true; }
-        }
-    }
-
-    return false;
-}
-
 /**Iterator************************************************************************************************************/
 
 Update::LocationIterator::LocationIterator(const std::vector<const Destination*>& destinations):
@@ -362,8 +310,6 @@ const Assignment* Update::AssignmentIterator::operator->() const { return operat
 const Assignment& Update::AssignmentIterator::operator*() const { return *operator()(); }
 
 // short-cuts:
-
-const LValueExpression* Update::AssignmentIterator::ref() const { return operator*().get_ref(); }
 
 VariableID_type Update::AssignmentIterator::var() const { return operator*().get_updated_var_id(); }
 

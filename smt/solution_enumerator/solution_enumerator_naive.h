@@ -34,8 +34,6 @@ public:
 
     void initialize() override;
 
-    static std::list<StateValues> compute_solutions(const Expression& condition, const ModelInformation& model_info);
-
 };
 
 

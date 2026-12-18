@@ -115,7 +115,7 @@ void SolutionEnumeratorNaive::compute_solutions_rec(VariableIndex_type state_ind
         auto next_state_index = state_index + 1;
 
         for (auto value = lower_bound; value <= upper_bound; ++value) {
-            state_values.assign_int<false>(state_index, value);
+            state_values.assign_int(state_index, value);
             compute_solutions_rec(next_state_index, state_values);
         }
 
@@ -135,7 +135,3 @@ void SolutionEnumeratorNaive::initialize() {
 
 /* */
 
-std::list<StateValues> SolutionEnumeratorNaive::compute_solutions(const Expression& condition, const ModelInformation& model_info) {
-    SolutionEnumeratorNaive enumerator(model_info, condition);
-    return enumerator.enumerate_solutions();
-}

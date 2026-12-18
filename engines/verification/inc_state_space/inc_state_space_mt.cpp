@@ -67,35 +67,13 @@ void SEARCH_SPACE_PA::IncStateSpaceMt::set_excluded_internal(const AbstractState
 
 void SEARCH_SPACE_PA::IncStateSpaceMt::refine_for(const AbstractState& source) {
 
-#ifdef LAZY_PA
-
-    // first we construct the path and cache the predicates sequence
-    std::list<PredicateIndex_type> predicates_path;
-    auto source_it = PA_MATCH_TREE::TraverserConstructor::init(*matchTree);
-    while (not source_it.traversed(source)) {
-        predicates_path.push_back(source_it.predicate_index());
-        source_it.next(source);
-    }
-
-    auto& main_node = source_it.node();
-
-#else
-
     auto& main_node = matchTree->add_path(source);
-
-#endif
 
     if (not main_node.get_information()) { main_node.set_information(std::make_unique<SEARCH_SPACE_PA::MtNodeInformation>()); }
     auto& main_source_node = main_node.get_information<SEARCH_SPACE_PA::MtNodeInformation>()->get_source_node();
 
     for (auto path_traverser = PA_MATCH_TREE::TraverserModifier::init(*matchTree); !path_traverser.traversed(source);
-         path_traverser.next(source)
-#ifdef LAZY_PA
-        , predicates_path.pop_front()
-#endif
-        ) {
-
-        STMT_IF_LAZY_PA(PLAJA_ASSERT(predicates_path.front() == path_traverser.predicate_index()))
+         path_traverser.next(source)) {
 
         auto* info = path_traverser.get_information<SEARCH_SPACE_PA::MtNodeInformation>();
         if (not info) { continue; }
@@ -109,11 +87,7 @@ void SEARCH_SPACE_PA::IncStateSpaceMt::refine_for(const AbstractState& source) {
 
                 PLAJA_ASSERT(path_traverser.get_prefix_state().matches(concrete_source))
 
-#ifdef LAZY_PA
-                if (std::all_of(predicates_path.cbegin(), predicates_path.cend(), [&source, &concrete_source](PredicateIndex_type pred_index) { return source.agree(concrete_source, pred_index); })) {
-#else
                 if (source.is_same_predicate_state_sub(concrete_source, path_traverser.predicate_index())) {
-#endif
 
                     PLAJA_ASSERT(source.is_abstraction(concrete_source))
                     main_source_node.add_transition_witness(update_op_id, it->get_source(), it->get_successor());
@@ -126,8 +100,6 @@ void SEARCH_SPACE_PA::IncStateSpaceMt::refine_for(const AbstractState& source) {
         }
 
     }
-
-    STMT_IF_LAZY_PA(PLAJA_ASSERT(predicates_path.empty()))
 
     STMT_IF_DEBUG(if (has_ref()) { access_ref().refine_for(source); })
 }
@@ -180,7 +152,6 @@ PredicatesNumber_type SEARCH_SPACE_PA::IncStateSpaceMt::load_entailments_interna
 
         if (not update_op_node or not update_op_node->has_entailment()) { continue; }
 
-        PLAJA_ASSERT(not PLAJA_GLOBAL::lazyPA)
         PLAJA_ASSERT(last_preds_size < update_op_node->retrieve_last_predicates_size())
         last_preds_size = update_op_node->retrieve_last_predicates_size();
         PLAJA_ASSERT(last_preds_size <= path_traverser.predicate_index())
@@ -200,7 +171,6 @@ PredicatesNumber_type SEARCH_SPACE_PA::IncStateSpaceMt::load_entailments_interna
         const auto* update_op_node = source_node.get_update_op(update_op);
         if (update_op_node and update_op_node->has_entailment()) {
 
-            PLAJA_ASSERT(not PLAJA_GLOBAL::lazyPA)
             PLAJA_ASSERT(last_preds_size < update_op_node->retrieve_last_predicates_size())
             last_preds_size = update_op_node->retrieve_last_predicates_size();
             PLAJA_ASSERT(last_preds_size <= source.get_size_predicates())

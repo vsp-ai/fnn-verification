@@ -66,8 +66,6 @@ SplitOnBinaryOpBase::~SplitOnBinaryOpBase() = default;
 
 bool SplitOnBinaryOpBase::is_split(const Expression& expr) const { return IsSplitOnBinaryOp::is_split(expr, op); }
 
-bool SplitOnBinaryOpBase::is_split(const Expression& expr, BinaryOpExpression::BinaryOp op) { return IsSplitOnBinaryOp::is_split(expr, op); }
-
 /**********************************************************************************************************************/
 
 SplitOnBinaryOp::SplitOnBinaryOp(BinaryOpExpression::BinaryOp op):
@@ -133,8 +131,6 @@ std::list<std::unique_ptr<Expression>> SplitOnBinaryOp::split(std::unique_ptr<Ex
     return std::move(split_on_binary_op.splitExpressions);
 }
 
-std::list<std::unique_ptr<Expression>> SplitOnBinaryOp::split(const Expression& expr, BinaryOpExpression::BinaryOp op) { return split(expr.deepCopy_Exp(), op); }
-
 std::unique_ptr<Expression> SplitOnBinaryOp::to_expr(std::list<std::unique_ptr<Expression>>&& splits, BinaryOpExpression::BinaryOp op) { // NOLINT(*-no-recursion)
     /* Special case. */
     if (splits.size() <= 2) { return ConstructBinaryOp::construct(op, std::move(splits)); }
@@ -156,8 +152,6 @@ std::unique_ptr<Expression> SplitOnBinaryOp::to_expr(std::list<std::unique_ptr<E
 
     return nary;
 }
-
-std::unique_ptr<Expression> SplitOnBinaryOp::to_expr(std::unique_ptr<Expression>&& expr, BinaryOpExpression::BinaryOp op) { return to_expr(split(std::move(expr), op), op); }
 
 /**********************************************************************************************************************/
 
@@ -220,8 +214,6 @@ ConstructBinaryOp::~ConstructBinaryOp() = default;
 
 std::unique_ptr<Expression> ConstructBinaryOp::merge(std::unique_ptr<Expression>&& left, std::unique_ptr<Expression>&& right) {
 
-    // else { // default:
-
     std::unique_ptr<BinaryOpExpression> rlt_expr(new BinaryOpExpression(op));
 
     rlt_expr->set_left(std::move(left));
@@ -230,8 +222,6 @@ std::unique_ptr<Expression> ConstructBinaryOp::merge(std::unique_ptr<Expression>
     rlt_expr->determine_type();
 
     return rlt_expr;
-
-    // }
 
 }
 

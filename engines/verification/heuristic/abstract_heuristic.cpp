@@ -79,14 +79,6 @@ HeuristicValue_type AbstractHeuristic::evaluate(const AbstractState& state) {
     return rlt;
 }
 
-HeuristicValue_type AbstractHeuristic::evaluate(const AbstractState& state) const {
-    if (statsHeuristic) { statsHeuristic->inc_attr_unsigned(PLAJA::StatsUnsigned::HEURISTIC_CALLS); }
-    PUSH_LAP_IF(statsHeuristic, PLAJA::StatsDouble::HEURISTIC_COMPUTATION_TIME)
-    auto rlt = _evaluate(state);
-    POP_LAP_IF(statsHeuristic, PLAJA::StatsDouble::HEURISTIC_COMPUTATION_TIME)
-    return rlt;
-}
-
 std::unique_ptr<StateQueue> AbstractHeuristic::make_state_queue(const PLAJA::Configuration& config) {
     std::unique_ptr<AbstractHeuristic> heuristic;
     auto heuristic_type = config.get_option(PLAJA_OPTION::ABSTRACT_HEURISTIC::stringToHeuristic, PLAJA_OPTION::heuristic_search);

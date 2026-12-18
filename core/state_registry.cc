@@ -23,8 +23,6 @@ StateRegistry::StateRegistry(const std::vector<Range_type>& ranges, const std::v
     , floatDataPool(sizeFloatingState > 0 ? new segmented_vector::SegmentedArrayVector<PLAJA::floating>(sizeFloatingState) : nullptr)
     , registeredStates(0, StateIdSemanticHash(*this),
                        StateIdSemanticEqual(*this)) {
-
-    // model_info_concrete.get_ranges(), model_info_concrete.get_lowerBounds(), model_info_concrete.get_upperBounds()
 }
 
 StateRegistry::~StateRegistry() { delete[] floatConstructor; }
@@ -56,27 +54,6 @@ std::unique_ptr<State> StateRegistry::get_state(StateID_type id) {
 State StateRegistry::lookup_state(StateID_type id) {
     PLAJA_ASSERT(id != STATE::none)
     return { PackedStateBin(intDataPool[id], floatDataPool ? (*floatDataPool)[id] : nullptr), this, id };
-}
-
-StateID_type StateRegistry::contains(const PackedStateBin& buffer) const {
-    PLAJA_ASSERT(not floatDataPool or intDataPool.size() == floatDataPool->size())
-    // int
-    intDataPool.push_back(intPacker.get_bin_constructor()); // to properly maintain state set
-    const StateID_type id = intDataPool.size() - 1; // NOLINT(cppcoreguidelines-narrowing-conversions)
-    auto* buffer_int = intDataPool[id];
-    for (auto i = 0; i < get_int_state_size(); ++i) { intPacker.set(buffer_int, i, intPacker.get(buffer.g_int(), i)); }
-    // floating
-    if (floatDataPool) {
-        floatDataPool->push_back(floatConstructor); // to properly maintain state set
-        auto* buffer_float = (*floatDataPool)[id];
-        for (auto i = 0; i < get_floating_state_size(); ++i) { buffer_float[i] = buffer.g_float()[i]; }
-    }
-    //
-    auto result = registeredStates.find(id);
-    intDataPool.pop_back();
-    if (floatDataPool) { floatDataPool->pop_back(); }
-    if (result == registeredStates.end()) { return STATE::none; }
-    else { return *result; }
 }
 
 /**********************************************************************************************************************/

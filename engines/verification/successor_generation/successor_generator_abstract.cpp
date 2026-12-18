@@ -60,8 +60,6 @@ namespace SUCCESSOR_GENERATOR_ABSTRACT {
 
         [[nodiscard]] inline ActionID_type get_action_id_labeled() const { return edge->get_action_id_labeled(); }
 
-        [[nodiscard]] inline const z3::expr* get_guard() const { return guard.get(); }
-
         [[nodiscard]] inline bool guard_enabled(Z3_IN_PLAJA::SMTSolver& solver) const {
             PLAJA_ASSERT(modelZ3)
             if (not guard) { return true; }
@@ -151,15 +149,6 @@ SuccessorGeneratorAbstract::SuccessorGeneratorAbstract(const ModelZ3& model_z3, 
 
 SuccessorGeneratorAbstract::~SuccessorGeneratorAbstract() = default;
 
-std::unique_ptr<SuccessorGeneratorAbstract> SuccessorGeneratorAbstract::construct(const ModelZ3& model_z3, const PLAJA::Configuration& config) {
-    std::unique_ptr<SuccessorGeneratorAbstract> successor_generator(new SuccessorGeneratorAbstract(model_z3, config));
-
-    successor_generator->initialize_edges();
-    successor_generator->initialize_action_ops();
-
-    return successor_generator;
-}
-
 /**helper**************************************************************************************************************/
 
 void SuccessorGeneratorAbstract::compute_enabled_synchronisations() {
@@ -217,23 +206,6 @@ void SuccessorGeneratorAbstract::initialize_edges() {
                 edgesPerAutoPerLoc[automaton_index][edge->get_location_value()].add_to_labeled(*edge, *modelZ3);
             }
         }
-    }
-}
-
-void SuccessorGeneratorAbstract::initialize_action_ops() {
-    // non sync ops
-    nonSyncOps.clear();
-    nonSyncOps.reserve(parent->nonSyncOps.size());
-    for (const auto& non_sync_op: parent->nonSyncOps) { nonSyncOps.push_back(std::make_unique<ActionOpAbstract>(*non_sync_op, *modelZ3)); }
-
-    // sync operators
-    syncOps.clear();
-    syncOps.reserve(parent->syncOps.size());
-    for (const auto& sync_ops_per_label: parent->syncOps) {
-        syncOps.emplace_back();
-        auto& sync_ops_per_label_abstract = syncOps.back();
-        sync_ops_per_label_abstract.reserve(sync_ops_per_label.size());
-        for (const auto& sync_op: sync_ops_per_label) { sync_ops_per_label_abstract.push_back(std::make_unique<ActionOpAbstract>(*sync_op, *modelZ3)); }
     }
 }
 
@@ -403,36 +375,7 @@ void SuccessorGeneratorAbstract::explore_for_incremental(const AbstractState& ab
     cachedSolver = nullptr; // de-cache
 }
 
-void SuccessorGeneratorAbstract::explore(Z3_IN_PLAJA::SMTSolver& solver) {
-    cachedSolver = &solver;
-    //
-    SuccessorGeneratorAbstractExplorer::explore<true>(this);
-    //
-    cachedSolver = nullptr; // de-cache
-}
-
-void SuccessorGeneratorAbstract::explore() {
-    SuccessorGeneratorAbstractExplorer::explore<false>(this);
-}
-
 /**********************************************************************************************************************/
-
-const ActionOpAbstract& SuccessorGeneratorAbstract::get_action_op(ActionOpID_type action_op_id) const {
-    const ActionOpIDStructure action_op_id_structure = modelInformation->compute_action_op_id_structure(action_op_id);
-    if (action_op_id_structure.syncID == SYNCHRONISATION::nonSyncID) {
-        return *nonSyncOps[action_op_id_structure.actionOpIndex];
-    } else {
-        return *syncOps[ModelInformation::sync_id_to_index(action_op_id_structure.syncID)][action_op_id_structure.actionOpIndex];
-    }
-}
-
-const ActionOp& SuccessorGeneratorAbstract::get_action_op_concrete(ActionOpID_type action_op_id) const {
-    return get_action_op(action_op_id)._concrete();
-}
-
-ActionLabel_type SuccessorGeneratorAbstract::get_action_label(ActionOpID_type action_op_id) const {
-    return get_action_op(action_op_id)._action_label();
-}
 
 std::list<const ActionOpAbstract*> SuccessorGeneratorAbstract::extract_ops_per_label(ActionLabel_type action_label) const {
     PLAJA_ASSERT(action_label <= syncInformation->num_actions)
@@ -460,8 +403,6 @@ std::list<const ActionOpAbstract*> SuccessorGeneratorAbstract::extract_ops_per_l
 
     return ops_per_label;
 }
-
-std::list<const ActionOp*> SuccessorGeneratorAbstract::get_action_concrete(const class StateBase& state, ActionLabel_type action_label) const { return parent->get_action(state, action_label); }
 
 //
 

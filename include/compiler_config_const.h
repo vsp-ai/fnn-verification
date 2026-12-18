@@ -19,12 +19,6 @@ namespace PLAJA_GLOBAL {
     constexpr bool debug = false;
 #endif
 
-#ifndef RUNTIME_CHECKS
-    constexpr bool runtimeChecks = true;
-#else
-    constexpr bool runtimeChecks = false;
-#endif
-
 #ifdef IS_GCC
     constexpr bool isGCC = true;
 #else

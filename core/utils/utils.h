@@ -33,8 +33,6 @@ namespace PLAJA_UTILS {
 
     template<typename DynamicType_t, typename StaticType_t> [[nodiscard]] inline bool is_dynamic_ptr_type(const StaticType_t* object) { return object and is_dynamic_type<DynamicType_t, StaticType_t>(*object); }
 
-    template<typename DynamicType_t, typename StaticType_t> [[nodiscard]] inline bool is_dynamic_type_or_null(const StaticType_t* object) { return not object or is_dynamic_type<DynamicType_t, StaticType_t>(*object); }
-
     template<typename DynamicType_t, typename StaticType_t> [[nodiscard]] inline bool is_derived_type(const StaticType_t& object) { 
         if constexpr(std::is_base_of_v<DynamicType_t, StaticType_t>) {
             return true;
@@ -46,8 +44,6 @@ namespace PLAJA_UTILS {
     template<typename DynamicType_t, typename StaticType_t> [[nodiscard]] inline bool is_derived_ptr_type(const StaticType_t* object) { return dynamic_cast<const DynamicType_t*>(object); }
 
     template<typename DynamicType_t, typename StaticType_t> [[nodiscard]] inline bool is_derived_type_or_null(const StaticType_t* object) { return not object or is_derived_type<DynamicType_t, StaticType_t>(*object); }
-
-    template<typename Type1_t, typename Type2_t> [[nodiscard]] inline bool is_null_iff(const Type1_t* ptr1, const Type2_t* ptr2) { return static_cast<bool>(ptr1) == static_cast<bool>(ptr2); }
 
     /* https://stackoverflow.com/questions/37972394/static-assert-for-unique-ptr-of-any-type [January 31, 2024]: */
 
@@ -108,7 +104,6 @@ namespace PLAJA_UTILS {
     extern std::string extract_filename(const std::string& path_to_file, bool keep_extension);
 
     extern bool file_exists(const std::string& file_name);
-    extern void copy_file(const std::string& path_to_file, const std::string& path_to_copy);
     extern void write_to_file(const std::string& file_name, const std::string& content, bool trunc);
 
     extern std::stringstream file_to_ss(const std::string& file_name);
@@ -119,11 +114,7 @@ namespace PLAJA_UTILS {
     extern double precision_to_tolerance(unsigned int precision);
     extern unsigned int tolerance_to_precision(double tolerance);
 
-    extern std::string to_string_with_precision(float value, unsigned int precision, bool trailing_zeros = true);
-    extern std::string to_string_with_precision(float value, double precision, bool trailing_zeros = true);
-
     extern std::string to_string_with_precision(double value, unsigned int precision, bool trailing_zeros = true);
-    extern std::string to_string_with_precision(double value, double precision, bool trailing_zeros = true);
 
     extern std::string to_red_string(const std::string& str);
 
@@ -131,9 +122,6 @@ namespace PLAJA_UTILS {
 
     extern std::string erase(std::string str, const std::string& sub_str, int max_number_of_erase);
     extern std::string erase_all(std::string str, const std::string& sub_str);
-
-    extern std::string replace(std::string str, const std::string& sub_str_old, const std::string& sub_str_new, int max_number_of_subs);
-    extern std::string replace_all(std::string str, const std::string& sub_str_old, const std::string& sub_str_new);
 
     extern std::vector<std::string> split_into(const std::string& str, const std::string& delimiter, int max_number_of_splits);
     extern std::vector<std::string> split(const std::string& str, const std::string& delimiter);
@@ -150,18 +138,12 @@ namespace PLAJA_UTILS {
     extern const std::string tabString;
     extern const std::string commaString;
     extern const std::string dotString;
-    extern const std::string semicolonString;
     extern const std::string colonString;
-    extern const std::string slashString;
-    extern const std::string dashString;
     extern const std::string underscoreString;
     extern const std::string quoteString;
     extern const std::string equalString;
-    extern const std::string lParenthesisString;
-    extern const std::string rParenthesisString;
 
     extern const std::string resetColorStr;
-    extern const std::string greenColorStr;
     extern const std::string redColorStr;
 
     /******************************************************************************************************************/
@@ -173,7 +155,6 @@ namespace PLAJA_UTILS {
 
 #define PLAJA_LOG(STR) (PLAJA_UTILS::log(STR));
 #define PLAJA_LOG_IF(FLAG, STR) if (FLAG) { PLAJA_LOG(STR) }
-#define PLAJA_LOG_IF_CONST(FLAG, STR) if constexpr (FLAG) { PLAJA_LOG(STR) }
 
 #ifndef NDEBUG
 #define PLAJA_LOG_DEBUG(STR) PLAJA_LOG(STR)
@@ -181,14 +162,6 @@ namespace PLAJA_UTILS {
 #else
 #define PLAJA_LOG_DEBUG(STR)
 #define PLAJA_LOG_DEBUG_IF(FLAG, STR)
-#endif
-
-#ifdef RUNTIME_CHECKS
-#define PLAJA_LOG_RUNTIME(STR) PLAJA_LOG(STR)
-#define PLAJA_LOG_RUNTIME_IF(FLAG, STR) PLAJA_LOG_IF(FLAG, STR)
-#else
-#define PLAJA_LOG_RUNTIME(STR)
-#define PLAJA_LOG_RUNTIME_IF(FLAG, STR)
 #endif
 
 }

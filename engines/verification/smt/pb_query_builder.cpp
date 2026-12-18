@@ -111,9 +111,6 @@ private:
     const ModelInformation& modelInfo;
     const PLAJA::FormularizedNetwork& fnn;
     FNN_PB::IntEncoding encoding;
-    std::size_t freshIndex = 0;
-
-    std::string fresh_name(const std::string& prefix) { return prefix + "__" + std::to_string(freshIndex++); }
 
     struct LinearSum final {
         std::vector<PB::Term> terms;
