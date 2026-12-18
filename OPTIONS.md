@@ -5,7 +5,7 @@ iteration has these steps, and each step has one option:
 
 | Step | Option |
 |---|---|
-| 1. Search the abstract state space for a path to an unsafe state | `--search` |
+| 1. Search the abstract state space for a path to an unsafe state | `--heuristic` |
 | 2. Compute the successors of an abstract state | `--expansion` |
 | 3. Answer the queries with the policy (used in steps 2 and 4) | `--policy-solver` |
 | 4. Check whether the abstract path exists in the concrete model | `--concretization` |
@@ -37,14 +37,14 @@ initial predicates) are single options and are listed there too.
 
 | Step | `socs26` | `icaps27` |
 |---|---|---|
-| `--search` | `hamming()` | `hamming()` |
+| `--heuristic` | `hamming()` | `hamming()` |
 | `--expansion` | `per_state(app_cache=false)` | `per_state(app_cache=true)` |
 | `--policy-solver` | smt() for FNNs, marabou() for NNs | smt() for FNNs, marabou() for NNs |
 | `--concretization` | `witness(state_aware=true)` | `witness(state_aware=true)` |
 | `--weakest-precondition` | `standard()` | `standard()` |
 | `--policy-refinement` | `split(vars=all, at=bs, entailed=first)` | `split(vars=all, at=bs, entailed=first)` |
 
-## 1. Search (`--search`)
+## 1. Heuristic (`--heuristic`)
 
 | Class | What it does |
 |---|---|
@@ -139,7 +139,7 @@ These were options. All versions use the same value, so they are fixed (`PLAJA_F
 
 | Former option | Now |
 |---|---|
-| `--heuristic-search X` | `--search "X()"` |
+| `--heuristic-search X` | `--heuristic "X()"` |
 | `--pa-app-cache X` | `--expansion "per_state(app_cache=X)"` |
 | `--fnn-sat smt` | `--policy-solver "smt()"` |
 | `--fnn-sat milp` | `--policy-solver "milp()"` |

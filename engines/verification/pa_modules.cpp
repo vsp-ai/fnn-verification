@@ -39,7 +39,7 @@ namespace PA_MODULES {
     /** Each module is a step of PPA; its classes are the implementations of that step, with their parameters. */
     const std::vector<Module>& modules() {
         static const std::vector<Module> modules { // NOLINT(cert-err58-cpp)
-            Module { "search", "Abstract search, greedy by a heuristic", {
+            Module { "heuristic", "Heuristic of the abstract search", {
                 Class { "hamming", { { "heuristic-search", "hamming" } }, { } },
                 Class { "none", { { "heuristic-search", "none" } }, { } },
                 Class { "constant", { { "heuristic-search", "constant" } }, { } },
@@ -78,13 +78,13 @@ namespace PA_MODULES {
     const std::map<std::string, std::map<std::string, std::string>>& presets() {
         static const std::map<std::string, std::map<std::string, std::string>> presets { // NOLINT(cert-err58-cpp)
             { "socs26", {
-                { "search", "hamming()" },
+                { "heuristic", "hamming()" },
                 { "expansion", "per_state(app_cache=false)" },
                 { "concretization", "witness(state_aware=true)" },
                 { "weakest-precondition", "standard()" },
                 { "policy-refinement", "split(vars=all, at=bs, entailed=first)" } } },
             { "icaps27", {
-                { "search", "hamming()" },
+                { "heuristic", "hamming()" },
                 { "expansion", "per_state(app_cache=true)" },
                 { "concretization", "witness(state_aware=true)" },
                 { "weakest-precondition", "standard()" },
