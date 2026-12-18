@@ -70,10 +70,6 @@ public:
 
     std::unique_ptr<Model> parse(const std::string* filename = nullptr); // Filename argument to allow for parsing of additional models.
     /* For testing. */
-#ifndef NDEBUG
-    [[maybe_unused]] AutomatonIndex_type set_automaton_index(AutomatonIndex_type automaton_index); // AUTOMATON::invalid to make parsed variable global, returns overridden value.
-    std::unique_ptr<VariableDeclaration> parse_VarDeclStr(const std::string& var_decl_str);
-#endif
 
     std::unique_ptr<Action> parse_Action(const nlohmann::json& input);
     std::unique_ptr<Assignment> parse_Assignment(const nlohmann::json& input);
@@ -115,9 +111,6 @@ public:
     [[nodiscard]] std::unique_ptr<RealValueExpression> parse_RealValueExpression(const nlohmann::json& input) const;
     std::unique_ptr<UnaryOpExpression> parse_UnaryOpExpression(const nlohmann::json& input);
     std::unique_ptr<VariableExpression> parse_VariableExpression(const nlohmann::json& input);
-    static std::unique_ptr<BoolValueExpression> parse_BooleanValueExpression(const nlohmann::json& input);
-    static std::unique_ptr<IntegerValueExpression> parse_IntegerValueExpression(const nlohmann::json& input);
-    [[maybe_unused]] static std::unique_ptr<StatePredicateExpression> parse_StatePredicateExpression(const nlohmann::json& input);
     /* Non-standard. */
     [[nodiscard]] std::unique_ptr<ActionOpTuple> parse_action_op_tuple(const nlohmann::json& input) const;
     [[nodiscard]] std::unique_ptr<ConstantArrayAccessExpression> parse_constant_array_access_expression_if(const nlohmann::json& input);
@@ -137,12 +130,6 @@ public:
     static std::unique_ptr<BasicType> parse_BasicType(const nlohmann::json& input);
     std::unique_ptr<ArrayType> parse_ArrayType(const nlohmann::json& input);
     std::unique_ptr<BoundedType> parse_BoundedType(const nlohmann::json& input);
-    [[maybe_unused]] static std::unique_ptr<BoolType> parse_BoolType(const nlohmann::json& input);
-    [[maybe_unused]] std::unique_ptr<ClockType> parse_ClockType(const nlohmann::json& input);
-    [[maybe_unused]] std::unique_ptr<ContinuousType> parse_ContinuousType(const nlohmann::json& input);
-    [[maybe_unused]] static std::unique_ptr<IntType> parse_IntType(const nlohmann::json& input);
-    [[maybe_unused]] static std::unique_ptr<RealType> parse_RealType(const nlohmann::json& input);
-
 };
 
 /* To enable parsing without including all the parser stuff. */

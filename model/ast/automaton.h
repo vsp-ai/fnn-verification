@@ -10,20 +10,18 @@
 #include <memory>
 #include <vector>
 #include "model/ast/ast_element.h"
-#include "model/ast/commentable.h"
 #include "model/using_parser.h"
 #include "model/ast/expression/forward_expression.h"
 #include "model/ast/iterators/ast_iterator.h"
 #include "model/ast/forward_ast.h"
 
-class Automaton final: public AstElement, public Commentable {
+class Automaton final: public AstElement {
 private:
     std::string name;
     AutomatonIndex_type automatonIndex;
     std::vector<std::unique_ptr<VariableDeclaration>> variables;
 
     std::unique_ptr<Expression> restrictInitialExpression;
-    FIELD_IF_COMMENT_PARSING(std::string restrictInitialComment;)
 
     std::vector<std::unique_ptr<Location>> locations;
     std::vector<PLAJA::integer> initialLocations; // initial locations by the value in the corresponding automaton's location's range
@@ -52,17 +50,7 @@ public:
 
     inline void set_index(AutomatonIndex_type automaton_index) { automatonIndex = automaton_index; }
 
-    void set_variable(std::unique_ptr<VariableDeclaration> var, std::size_t index);
-
     void set_restrictInitialExpression(std::unique_ptr<Expression>&& restrict_init_exp);
-
-    inline void set_restrictInitialComment(const std::string& restrict_init_comment) { SET_IF_COMMENT_PARSING(restrictInitialComment, restrict_init_comment); }
-
-    [[maybe_unused]] void set_location(std::unique_ptr<Location> loc, std::size_t index);
-
-    void set_initialLocation(PLAJA::integer init_loc, std::size_t index);
-
-    void set_edge(std::unique_ptr<Edge>&& dest, std::size_t index);
 
     void set_edges(std::vector<std::unique_ptr<Edge>>&& edges_);
 
@@ -88,14 +76,7 @@ public:
 
     [[nodiscard]] inline const Expression* get_restrictInitialExpression() const { return restrictInitialExpression.get(); }
 
-    [[nodiscard]] inline const std::string& get_restrictInitialComment() const { return GET_IF_COMMENT_PARSING(restrictInitialComment); }
-
     [[nodiscard]] inline std::size_t get_number_locations() const { return locations.size(); }
-
-    [[nodiscard]] inline Location* get_location(std::size_t index) {
-        PLAJA_ASSERT(index < locations.size())
-        return locations[index].get();
-    }
 
     [[nodiscard]] inline const Location* get_location(std::size_t index) const {
         PLAJA_ASSERT(index < locations.size())
@@ -139,24 +120,13 @@ public:
 
     /* auxiliaries */
 
-    [[nodiscard]] const std::string& get_location_name(std::size_t index) const;
     [[nodiscard]] const Location* get_location_by_name(const std::string& location_name) const;
-
-    /** Currently linear in the number of edges. */
-    [[nodiscard]] std::size_t get_edge_index_by_id(EdgeID_type edge_id) const;
-    [[nodiscard]] const Edge* get_edge_by_id(EdgeID_type edge_id) const;
 
     /**
      * Remove local variable.
      * Linear in the number of variables.
      */
     std::unique_ptr<VariableDeclaration> remove_variable(std::size_t index);
-
-    /**
-     * Deep copy of an automaton.
-     * References to globals (variables, actions ...) remain unchanged.
-     */
-    [[nodiscard]] std::unique_ptr<Automaton> deepCopy() const;
 
     /* override */
     void accept(AstVisitor* ast_visitor) override;

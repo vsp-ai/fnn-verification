@@ -23,8 +23,6 @@ public:
     [[nodiscard]] virtual const LValueExpression* get_expression() const;
 
     [[nodiscard]] virtual bool is_location() const;
-    [[nodiscard]] virtual bool is_value_variable() const;
-    [[nodiscard]] virtual bool is_array_variable() const;
 
     [[nodiscard]] virtual VariableID_type get_variable_id() const;
     [[nodiscard]] virtual VariableIndex_type get_array_index() const;

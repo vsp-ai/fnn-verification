@@ -134,9 +134,6 @@ public:
      * @return
      */
     bool check();
-    virtual bool check_relaxed() = 0;
-    bool check_selection();
-    bool check_applicability();
 
     void print_statistics();
 

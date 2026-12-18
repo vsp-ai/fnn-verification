@@ -10,12 +10,11 @@
 
 #include <memory>
 #include "model/ast/ast_element.h"
-#include "model/ast/commentable.h"
 
 // forward declaration:
 class PropertyExpression;
 
-class Property: public AstElement, public Commentable {
+class Property: public AstElement {
 private:
     std::string name;
     std::unique_ptr<PropertyExpression> propertyExpression;

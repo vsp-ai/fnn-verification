@@ -27,8 +27,6 @@ public:
     ~CheckForStatesValues() override;
     DELETE_CONSTRUCTOR(CheckForStatesValues)
 
-    [[nodiscard]] static bool is_state_values(const Expression& expr);
-    [[nodiscard]] static bool is_states_values(const Expression& expr);
     [[nodiscard]] static bool is_state_or_states_values(const Expression& expr);
 
 };

@@ -32,20 +32,11 @@ public:
 
     // setter:
     void set_property(std::unique_ptr<Property>&& property, std::size_t index);
-    void set_property(Property& property, std::size_t index);
 
     // getter:
     [[nodiscard]] inline std::size_t get_number_properties() const { return properties.size(); }
-    [[nodiscard]] inline const Property* get_property(std::size_t index) const { return properties[index].get(); }
-    [[nodiscard]] inline Property* get_property(std::size_t index) { return properties[index].get(); }
     [[nodiscard]] inline AstConstIterator<Property> propertyIterator() const { return AstConstIterator(properties); }
     [[nodiscard]] inline AstIterator<Property> propertyIterator() { return AstIterator(properties); }
-
-    /**
-    * Deep copy of an action.
-    * @return
-    */
-    [[nodiscard]] std::unique_ptr<Properties> deepCopy() const;
 
     // override:
     void accept(AstVisitor* ast_visitor) override;

@@ -40,13 +40,6 @@ void StateConditionExpression::add_loc_value(std::unique_ptr<LocationValueExpres
     locValues.push_back(std::move(value));
 }
 
-/* Setter. */
-
-void StateConditionExpression::set_loc_value(std::unique_ptr<LocationValueExpression>&& value, std::size_t index) {
-    PLAJA_ASSERT(index < locValues.size())
-    locValues[index] = std::move(value);
-}
-
 /**/
 
 bool StateConditionExpression::check_location_constraint(const StateBase* state) const {
@@ -132,22 +125,4 @@ std::unique_ptr<StateConditionExpression> StateConditionExpression::move() {
 void StateConditionExpression::move_locs_from(StateConditionExpression& other) {
     reserve(get_size_loc_values() + other.get_size_loc_values());
     for (auto it = other.init_loc_value_iterator(); !it.end(); ++it) { add_loc_value(it.set()); } // Cannot move vector ...
-}
-
-void StateConditionExpression::move_constraint_from(StateConditionExpression& other) {
-    if (other.get_constraint()) {
-
-        if (get_constraint()) {
-
-            auto merge_expr = std::make_unique<BinaryOpExpression>(BinaryOpExpression::AND);
-            merge_expr->set_left(set_constraint());
-            merge_expr->set_right(other.set_constraint());
-            merge_expr->determine_type();
-            set_constraint(std::move(merge_expr));
-
-        } else {
-            set_constraint(other.set_constraint());
-        }
-
-    }
 }

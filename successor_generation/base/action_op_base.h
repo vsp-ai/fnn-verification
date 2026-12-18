@@ -50,8 +50,6 @@ public:
 
     [[nodiscard]] std::unordered_set<ConstantIdType> collect_op_constants() const;
 
-    [[nodiscard]] std::unordered_set<VariableIndex_type> collect_guard_locs() const;
-
     [[nodiscard]] std::unordered_set<VariableID_type> collect_guard_vars() const;
 
     [[nodiscard]] std::list<std::unique_ptr<Expression>> guard_to_splits() const;
@@ -137,8 +135,6 @@ public:
         [[nodiscard]] inline bool end() const { return refIndex >= updates->size(); }
 
         [[nodiscard]] inline const Update& update() const { return (*updates)[refIndex]; }
-
-        [[nodiscard]] inline UpdateIndex_type update_index() const { return refIndex; }
     };
 
 };

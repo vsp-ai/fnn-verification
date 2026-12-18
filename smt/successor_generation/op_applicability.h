@@ -53,10 +53,6 @@ public:
 
     [[nodiscard]] Applicability get_applicability(ActionOpID_type op) const;
 
-    [[nodiscard]] inline bool is_unknown(ActionOpID_type op) const { return get_applicability(op) == Applicability::Unknown; }
-
-    [[nodiscard]] bool is_entailed(ActionOpID_type op) const { return get_applicability(op) == Applicability::Entailed; }
-
     /******************************************************************************************************************/
 
     inline void set_self_applicability(bool value) const { selfApplicability = std::make_unique<bool>(value); }

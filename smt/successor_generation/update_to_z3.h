@@ -35,10 +35,8 @@ public:
     [[nodiscard]] inline const Update& _concrete() const { return update; }
     [[nodiscard]] inline const ModelZ3& _model_z3() const { return modelZ3; }
 
-    [[nodiscard]] std::unordered_set<VariableID_type> collect_updated_state_indexes(bool include_locs = false) const;
     [[nodiscard]] std::unordered_set<VariableID_type> collect_updating_variables() const;
 
-    [[nodiscard]] z3::expr compute_unused_indexes(VariableID_type var_id, const std::vector<const Expression*>& used_indexes, const Z3_IN_PLAJA::StateVarsInZ3& src_vars, const Z3_IN_PLAJA::StateVarsInZ3& target_vars) const;
     [[nodiscard]] z3::expr compute_unused_indexes(VariableID_type var_id, const std::vector<z3::expr>& used_indexes, const Z3_IN_PLAJA::StateVarsInZ3& src_vars, const Z3_IN_PLAJA::StateVarsInZ3& target_vars) const;
 
     [[nodiscard]] z3::expr_vector to_z3_loc(const Z3_IN_PLAJA::StateVarsInZ3& target_vars) const;

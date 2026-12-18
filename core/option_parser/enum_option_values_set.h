@@ -34,10 +34,6 @@ namespace PLAJA_OPTION {
 
         [[nodiscard]] inline bool operator!=(const EnumOptionValuesSet& other) const { return not operator==(other); }
 
-        [[nodiscard]] std::unique_ptr<EnumOptionValuesSet> copy_value() const;
-
-        [[nodiscard]] inline static std::unique_ptr<EnumOptionValuesSet> construct_singleton(EnumOptionValue value) { return std::unique_ptr<EnumOptionValuesSet>(new EnumOptionValuesSet(value)); };
-
         void set_value(EnumOptionValue value);
 
         void set_value(const std::string& str);

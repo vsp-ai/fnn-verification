@@ -7,14 +7,13 @@
 #ifndef PLAJA_PA_OPTIONS_H
 #define PLAJA_PA_OPTIONS_H
 
+#include <string>
 #include "include/ct_config_const.h"
-#include "smt/smt_options.h"
 
 namespace PLAJA_OPTION {
 
     // (Policy) Predicate Abstraction
     extern const std::string explicit_initial_state_enum;
-    extern const std::string pa_state_reachability;
     extern const std::string inc_op_app_test;
     extern const std::string query_per_branch;
     extern const std::string pa_app_cache;
@@ -36,10 +35,6 @@ namespace PLAJA_OPTION {
     extern const std::string policy_interpolation;
     extern const std::string fnn_wp;
     extern const std::string contextual_wp;
-    FIELD_IF_LAZY_PA(extern const std::string lazy_pa_state;)
-    FIELD_IF_LAZY_PA(extern const std::string lazy_pa_app;)
-    FIELD_IF_LAZY_PA(extern const std::string lazy_pa_sel;)
-    FIELD_IF_LAZY_PA(extern const std::string lazy_pa_target;)
     extern const std::string add_guards;
     extern const std::string add_predicates;
     extern const std::string exclude_entailments;
@@ -53,8 +48,8 @@ namespace PLAJA_OPTION {
 
 namespace PLAJA_OPTION_DEFAULT {
 
-    constexpr bool inc_op_app_test(not PLAJA_GLOBAL::marabouDisBaselineSupport);
-    constexpr bool query_per_branch(false);
+    constexpr bool inc_op_app_test(true);
+    constexpr bool query_per_branch(true);
     constexpr bool pa_app_cache(true);
     constexpr bool predicate_relations(true);
     constexpr bool predicate_entailments(true);
@@ -73,10 +68,6 @@ namespace PLAJA_OPTION_DEFAULT {
     constexpr bool policy_interpolation(false);
     constexpr bool fnn_wp(false);
     constexpr bool contextual_wp(false);
-    FIELD_IF_LAZY_PA(constexpr bool lazy_pa_state(PLAJA_GLOBAL::lazyPA);)
-    FIELD_IF_LAZY_PA(constexpr bool lazy_pa_app(false);)
-    FIELD_IF_LAZY_PA(constexpr bool lazy_pa_sel(PLAJA_GLOBAL::lazyPA);)
-    FIELD_IF_LAZY_PA(constexpr bool lazy_pa_target(false);)
     constexpr bool exclude_entailments(true);
 }
 

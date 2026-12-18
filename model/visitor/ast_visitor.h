@@ -49,8 +49,6 @@ protected:
          }
 protected:
 
-    static AstElement* cast_model(Model* model);
-
     AstVisitor();
 public:
     virtual ~AstVisitor() = 0;
@@ -65,7 +63,6 @@ public:
     virtual void visit(Destination* destination);
     virtual void visit(Edge* edge);
     virtual void visit(Location* loc);
-    virtual void visit(Metadata* metadata);
     virtual void visit(Model* model);
     virtual void visit(Property* property);
     virtual void visit(PropertyInterval* property_interval);

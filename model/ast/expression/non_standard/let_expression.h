@@ -34,8 +34,6 @@ public:
 
     /* Setter. */
 
-    void set_free_variable(std::unique_ptr<FreeVariableDeclaration>&& free_variable, std::size_t index);
-
     inline void set_expression(std::unique_ptr<Expression>&& expression_m) { expression = std::move(expression_m); }
 
     // Getter. */
@@ -43,11 +41,6 @@ public:
     [[nodiscard]] inline std::size_t get_number_of_free_variables() const { return freeVariables.size(); }
 
     [[nodiscard]] inline const FreeVariableDeclaration* get_free_variable(std::size_t index) const {
-        PLAJA_ASSERT(index < freeVariables.size())
-        return freeVariables[index].get();
-    }
-
-    [[nodiscard]] inline FreeVariableDeclaration* get_free_variable(std::size_t index) {
         PLAJA_ASSERT(index < freeVariables.size())
         return freeVariables[index].get();
     }

@@ -21,14 +21,6 @@ public:
     ~RestrictionsSMTChecker() override;
     DELETE_CONSTRUCTOR(RestrictionsSMTChecker)
 
-    /**
-     *
-     * @param ast_element
-     * @param catch_exception, whether not-supported-exceptions shall be caught.
-     * @return true if no restrictions are violated, false otherwise.
-     */
-    static bool check_restrictions(const AstElement* ast_element, bool catch_exception = true);
-
     void visit(const Assignment* assignment) override;
     void visit(const VariableDeclaration* var_decl) override; // If we forbid transient variables, there can be no transient values, i.e., we must not check locations.
 

@@ -21,7 +21,6 @@
 #include "model/ast/destination.h"
 #include "model/ast/edge.h"
 #include "model/ast/location.h"
-#include "model/ast/metadata.h"
 #include "model/ast/property.h"
 #include "model/ast/property_interval.h"
 #include "model/ast/reward_bound.h"
@@ -104,18 +103,12 @@ inline void ToJSON_Visitor::accept_if(const AstElement* element, const std::stri
     if (element) { accept(element, key, j); }
 }
 
-void ToJSON_Visitor::accept_exp_comment_if(const AstElement* exp, const std::string& comment, const std::string& key, nlohmann::json& j) {
+void ToJSON_Visitor::accept_exp_if(const AstElement* exp, const std::string& key, nlohmann::json& j) {
     if (exp) {
         nlohmann::json j_sub;
         accept(exp, JANI::EXP, j_sub);
-        if (!comment.empty()) { j_sub.emplace(JANI::COMMENT, comment); }
         j.emplace(key, std::move(j_sub));
     }
-}
-
-inline void ToJSON_Visitor::accept_comment(const Commentable* element, nlohmann::json& j) {
-    const std::string& comment = element->get_comment();
-    if (!comment.empty()) { j.emplace(JANI::COMMENT, comment); } // this will ignore "empty comments"
 }
 
 namespace TO_JSON_VISITOR {
@@ -140,8 +133,7 @@ namespace TO_JSON_VISITOR {
 #define JSON_CONSTRUCT std::unique_ptr<nlohmann::json> j(new nlohmann::json());
 #define JSON_EMPLACE(KEY, VALUE) j->emplace(KEY, VALUE);
 #define JSON_ACCEPT_IF(ELEMENT, KEY) accept_if(ELEMENT, KEY, *j);
-#define JSON_ACCEPT_EXP_COMMENT_IF(EXP, COMMENT, KEY) accept_exp_comment_if(EXP, COMMENT, KEY, *j);
-#define JSON_ACCEPT_COMMENT(ELEMENT) accept_comment(ELEMENT, *j);
+#define JSON_ACCEPT_EXP_IF(EXP, KEY) accept_exp_if(EXP, KEY, *j);
 #define JSON_ITERATOR(ITERATOR, KEY) TO_JSON_VISITOR::ToJsonIterator::accept_iterator(*this, ITERATOR, KEY, *j);
 #define JSON_ITERATOR_IF(ITERATOR, KEY, CONDITION) if (CONDITION) { JSON_ITERATOR(ITERATOR, KEY) }
 #define JSON_RETURN j_rlt = std::move(j);
@@ -159,7 +151,6 @@ ToJSON_Visitor::~ToJSON_Visitor() = default;
 void ToJSON_Visitor::visit(const Action* action) {
     JSON_CONSTRUCT
     JSON_EMPLACE(JANI::NAME, action->get_name())
-    JSON_ACCEPT_COMMENT(action)
     JSON_RETURN
 }
 
@@ -170,7 +161,6 @@ void ToJSON_Visitor::visit(const Assignment* assignment) {
     JSON_ACCEPT_IF(assignment->get_lower_bound(), JANI::LOWER_BOUND)
     JSON_ACCEPT_IF(assignment->get_upper_bound(), JANI::UPPER_BOUND)
     JSON_EMPLACE(JANI::INDEX, assignment->get_index()) // default 0 if not explicitly stated in the input
-    JSON_ACCEPT_COMMENT(assignment)
     JSON_RETURN
 }
 
@@ -180,7 +170,7 @@ void ToJSON_Visitor::visit(const Automaton* automaton) {
     // variables
     JSON_ITERATOR_IF(automaton->variableIterator(), JANI::VARIABLES, automaton->get_number_variables())
     // restrict-initial
-    JSON_ACCEPT_EXP_COMMENT_IF(automaton->get_restrictInitialExpression(), automaton->get_restrictInitialComment(), JANI::RESTRICT_INITIAL)
+    JSON_ACCEPT_EXP_IF(automaton->get_restrictInitialExpression(), JANI::RESTRICT_INITIAL)
     // LOCATIONS
     JSON_ITERATOR_IF(automaton->locationIterator(), JANI::LOCATIONS, automaton->get_number_locations())
     // initial locations
@@ -191,8 +181,6 @@ void ToJSON_Visitor::visit(const Automaton* automaton) {
     }
     // edges
     JSON_ITERATOR_IF(automaton->edgeIterator(), JANI::EDGES, automaton->get_number_edges())
-    //
-    JSON_ACCEPT_COMMENT(automaton)
     JSON_RETURN
 }
 
@@ -200,7 +188,6 @@ void ToJSON_Visitor::visit(const Composition* sys) {
     JSON_CONSTRUCT
     JSON_ITERATOR_IF(sys->elementIterator(), JANI::ELEMENTS, sys->get_number_elements())
     JSON_ITERATOR_IF(sys->syncIterator(), JANI::SYNCS, sys->get_number_syncs())
-    JSON_ACCEPT_COMMENT(sys)
     JSON_RETURN
 }
 
@@ -213,8 +200,6 @@ void ToJSON_Visitor::visit(const CompositionElement* sysEl) {
         for (const auto& input_enable: sysEl->_input_enables()) { j_sub.push_back(input_enable.first); }
         j->emplace(JANI::INPUT_ENABLE, std::move(j_sub));
     }
-    // comment
-    JSON_ACCEPT_COMMENT(sysEl)
     JSON_RETURN
 }
 
@@ -223,16 +208,14 @@ void ToJSON_Visitor::visit(const ConstantDeclaration* const_decl) {
     JSON_EMPLACE(JANI::NAME, const_decl->get_name())
     JSON_ACCEPT_IF(const_decl->get_type(), JANI::TYPE)
     JSON_ACCEPT_IF(const_decl->get_value(), JANI::VALUE)
-    JSON_ACCEPT_COMMENT(const_decl)
     JSON_RETURN
 }
 
 void ToJSON_Visitor::visit(const Destination* destination) {
     JSON_CONSTRUCT
     JSON_EMPLACE(JANI::LOCATION, destination->get_location_name())
-    JSON_ACCEPT_EXP_COMMENT_IF(destination->get_probabilityExpression(), destination->get_comment(), JANI::PROBABILITY)
+    JSON_ACCEPT_EXP_IF(destination->get_probabilityExpression(), JANI::PROBABILITY)
     JSON_ITERATOR_IF(destination->assignmentIterator(), JANI::ASSIGNMENTS, destination->get_number_assignments())
-    JSON_ACCEPT_COMMENT(destination)
     JSON_RETURN
 }
 
@@ -242,29 +225,17 @@ void ToJSON_Visitor::visit(const Edge* edge) {
     // action
     if (edge->get_action()) { JSON_EMPLACE(JANI::ACTION, edge->get_action_name()) }
     //
-    JSON_ACCEPT_EXP_COMMENT_IF(edge->get_rateExpression(), edge->get_rateComment(), JANI::RATE)
-    JSON_ACCEPT_EXP_COMMENT_IF(edge->get_guardExpression(), edge->get_guardComment(), JANI::GUARD)
+    JSON_ACCEPT_EXP_IF(edge->get_rateExpression(), JANI::RATE)
+    JSON_ACCEPT_EXP_IF(edge->get_guardExpression(), JANI::GUARD)
     JSON_ITERATOR_IF(edge->destinationIterator(), JANI::DESTINATIONS, edge->get_number_destinations())
-    JSON_ACCEPT_COMMENT(edge)
     JSON_RETURN
 }
 
 void ToJSON_Visitor::visit(const Location* loc) {
     JSON_CONSTRUCT
     JSON_EMPLACE(JANI::NAME, loc->get_name())
-    JSON_ACCEPT_EXP_COMMENT_IF(loc->get_timeProgressCondition(), loc->get_timeProgressComment(), JANI::TIME_PROGRESS)
+    JSON_ACCEPT_EXP_IF(loc->get_timeProgressCondition(), JANI::TIME_PROGRESS)
     JSON_ITERATOR_IF(loc->transientValueIterator(), JANI::TRANSIENT_VALUES, loc->get_number_transientValues())
-    JSON_ACCEPT_COMMENT(loc)
-    JSON_RETURN
-}
-
-void ToJSON_Visitor::visit(const Metadata* metadata) {
-    JSON_CONSTRUCT
-    JSON_EMPLACE(JANI::VERSION, metadata->getVersion())
-    JSON_EMPLACE(JANI::AUTHOR, metadata->getAuthor())
-    JSON_EMPLACE(JANI::DESCRIPTION, metadata->getDescription())
-    JSON_EMPLACE(JANI::DOI, metadata->getDoi())
-    JSON_EMPLACE(JANI::URL, metadata->getUrl())
     JSON_RETURN
 }
 
@@ -272,7 +243,6 @@ void ToJSON_Visitor::visit(const Model* model) {
     JSON_CONSTRUCT
     JSON_EMPLACE(JANI::JANI_VERSION, model->get_jani_version())
     JSON_EMPLACE(JANI::NAME, model->get_name())
-    JSON_ACCEPT_IF(model->get_metadata(), JANI::METADATA)
     JSON_EMPLACE(JANI::TYPE, Model::model_type_to_str(model->get_model_type()))
     // features
     if (model->get_number_model_features()) {
@@ -287,7 +257,7 @@ void ToJSON_Visitor::visit(const Model* model) {
     // variables
     JSON_ITERATOR_IF(ModelIterator::globalVariableIterator(*model), JANI::VARIABLES, model->get_number_variables())
     // restrict initial
-    JSON_ACCEPT_EXP_COMMENT_IF(model->get_restrict_initial_expression(), model->get_restrict_initial_comment(), JANI::RESTRICT_INITIAL)
+    JSON_ACCEPT_EXP_IF(model->get_restrict_initial_expression(), JANI::RESTRICT_INITIAL)
     // properties
     JSON_ITERATOR_IF(ModelIterator::propertyIterator(*model), JANI::PROPERTIES, model->get_number_properties())
     // policy
@@ -318,7 +288,6 @@ void ToJSON_Visitor::visit(const Property* prop) {
     JSON_CONSTRUCT
     JSON_EMPLACE(JANI::NAME, prop->get_name())
     JSON_ACCEPT_IF(prop->get_propertyExpression(), JANI::EXPRESSION)
-    JSON_ACCEPT_COMMENT(prop)
     JSON_RETURN
 }
 
@@ -352,7 +321,6 @@ void ToJSON_Visitor::visit(const RewardInstant* rewardInstant) {
     JSON_ACCEPT_IF(rewardInstant->get_accumulation_expression(), JANI::EXP)
     JSON_ACCEPT_IF(rewardInstant->get_reward_accumulation(), JANI::ACCUMULATE)
     JSON_ACCEPT_IF(rewardInstant->get_instant(), JANI::INSTANT)
-    //
     JSON_RETURN
 }
 
@@ -369,8 +337,6 @@ void ToJSON_Visitor::visit(const Synchronisation* sync) {
     }
     // result
     if (sync->get_resultID() != ACTION::silentAction) { JSON_EMPLACE(JANI::RESULT, sync->get_result()) }
-    //
-    JSON_ACCEPT_COMMENT(sync)
     JSON_RETURN
 }
 
@@ -378,7 +344,6 @@ void ToJSON_Visitor::visit(const TransientValue* transVal) {
     JSON_CONSTRUCT
     JSON_ACCEPT_IF(transVal->get_ref(), JANI::REF)
     JSON_ACCEPT_IF(transVal->get_value(), JANI::VALUE)
-    JSON_ACCEPT_COMMENT(transVal)
     JSON_RETURN
 }
 
@@ -388,7 +353,6 @@ void ToJSON_Visitor::visit(const VariableDeclaration* varDecl) {
     JSON_ACCEPT_IF(varDecl->get_type(), JANI::TYPE)
     JSON_EMPLACE(JANI::TRANSIENT, varDecl->is_transient())
     JSON_ACCEPT_IF(varDecl->get_initialValue(), JANI::INITIAL_VALUE)
-    JSON_ACCEPT_COMMENT(varDecl)
     JSON_RETURN
 }
 
@@ -398,7 +362,6 @@ void ToJSON_Visitor::visit(const FreeVariableDeclaration* var_decl) {
     JSON_CONSTRUCT
     JSON_EMPLACE(JANI::NAME, var_decl->get_name())
     JSON_ACCEPT_IF(var_decl->get_type(), JANI::TYPE)
-    JSON_ACCEPT_COMMENT(var_decl)
     JSON_RETURN
 }
 

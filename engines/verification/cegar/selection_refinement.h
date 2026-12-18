@@ -124,12 +124,7 @@ public:
     void init_fnn_refinements(const PLAJA::Configuration& config, const PathExistenceChecker& checker);
 
     [[nodiscard]] bool needs_witness() const;
-    [[nodiscard]] bool needs_concretization() const;
     void add_refinement_preds(SpuriousnessResult& result, ActionLabel_type action, const StateBase* witness, const StateBase* concretization) const;
-
-    [[nodiscard]] inline Mode get_mode() const { return mode; }
-
-    [[nodiscard]] inline const Jani2Interface& get_interface() const { return *policyInterface; }
 
 };
 

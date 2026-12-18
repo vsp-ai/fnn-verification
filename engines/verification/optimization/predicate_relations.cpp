@@ -36,19 +36,6 @@ namespace PREDICATE_RELATIONS {
         return nullptr;
     }
 
-    inline bool check_entailment(Z3_IN_PLAJA::SMTSolver& solver, const z3::expr& p_b, const z3::expr& p_e) {
-        // Check whether base p_b entails a truth value for p_e:
-
-        // Check whether p_e is entailed
-        if (not PREDICATE_RELATIONS::check_push_pop_pair(solver, p_b, !p_e)) { return true; }
-
-        // Check whether not p_e is entailed
-        if (not PREDICATE_RELATIONS::check_push_pop_pair(solver, p_b, p_e)) { return true; }
-
-        return false;
-
-    }
-
     inline std::pair<std::unique_ptr<PA::EntailmentValueType>, std::unique_ptr<PA::EntailmentValueType>> check_binary_relation(Z3_IN_PLAJA::SMTSolver& solver, const z3::expr& pred1, const z3::expr& pred2) {
 
         std::unique_ptr<PA::EntailmentValueType> pos_entails; // i.e., P1 entails P2 iff true; and P1 entails !P2 iff false
@@ -128,7 +115,7 @@ void PredicateRelations::increment() {
     auto new_num_predicates = modelZ3->get_number_predicates(); // incremental usage: new number of predicates
     PLAJA_ASSERT(old_num_predicates <= new_num_predicates)
 
-    if (old_num_predicates == new_num_predicates) { return; } // most likely already incremented by another "share holder" or we do lazy PA.
+    if (old_num_predicates == new_num_predicates) { return; } // most likely already incremented by another "share holder".
 
     PLAJA_ASSERT(entailmentsPerPred.size() == entailmentsPerNegPred.size())
     entailmentsPerPred.resize(new_num_predicates);
@@ -256,17 +243,6 @@ void PredicateRelations::compute_entailments_per_asc_index() {
 
 /** use information ***************************************************************************************************/
 
-bool PredicateRelations::is_entailed(PredicateIndex_type predicate_index, PA::TruthValueType truth_value, const PaStateBase& pa_state) const {
-    PLAJA_ASSERT(not PA::is_unknown(truth_value))
-
-    PLAJA_ASSERT(predicate_index < entailmentsForPred.size())
-    PLAJA_ASSERT(predicate_index < entailmentsForNegPred.size())
-
-    const auto& entailments_for_pred = truth_value ? entailmentsForPred[predicate_index] : entailmentsForNegPred[predicate_index];
-    return std::any_of(entailments_for_pred.cbegin(), entailments_for_pred.cend(), [&pa_state](const std::pair<PredicateIndex_type, bool>& p_index_value) { return pa_state.is_set(p_index_value.first) and pa_state.predicate_value(p_index_value.first) == p_index_value.second; });
-
-}
-
 bool PredicateRelations::is_equivalent_to(PredicateIndex_type pred_index1, PredicateIndex_type pred_index2) const {
     /* Retrieve positive entailment. */
     std::unique_ptr<PA::EntailmentValueType> pos_entailment;
@@ -290,15 +266,6 @@ bool PredicateRelations::is_equivalent_to(PredicateIndex_type pred_index1, Predi
 
     // iff P1 entails P2 && !P1 entails !P2 or P1 entails !P2 and !P1 entails P2
     return (*pos_entailment and not(*neg_entailment)) or (not(*pos_entailment) and *neg_entailment);
-}
-
-bool PredicateRelations::is_equivalent_to_other(PredicateIndex_type pred_index) const {
-    auto num_predicates = entailmentsPerPred.size();
-    for (PredicateIndex_type pred_index_other = 0; pred_index_other < num_predicates; ++pred_index_other) {
-        if (pred_index_other == pred_index) { continue; }
-        if (is_equivalent_to(pred_index, pred_index_other)) { return true; }
-    }
-    return false;
 }
 
 bool PredicateRelations::is_equivalent_to_other_asc(PredicateIndex_type pred_index) const {
@@ -334,16 +301,6 @@ void PredicateRelations::fix_predicate_state(PredicateState& predicate_state, Pr
     }
 
     STMT_IF_DEBUG(check_recursive(predicate_state, predicate_index, successfully_set, false);) // check recursive fixing is redundant
-}
-
-void PredicateRelations::fix_predicate_state_all(PredicateState& predicate_state) const {
-
-    const PredicatesNumber_type num_preds = predicate_state.get_size_predicates();
-
-    for (PredicateIndex_type pred_index = 0; pred_index < num_preds; ++pred_index) {
-        if (predicate_state.is_defined(pred_index)) { fix_predicate_state(predicate_state, pred_index); }
-    }
-
 }
 
 void PredicateRelations::fix_predicate_state_asc_index(PredicateState& predicate_state, PredicateIndex_type predicate_index) const {
@@ -408,10 +365,7 @@ void PredicateRelations::check_all_entailments(const PredicateState& predicate_s
 
 /**********************************************************************************************************************/
 
-bool PredicateRelations::check_if_useful(const Expression& predicate, const PaStateBase* pa_state) const {
-    PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or not pa_state) // NOLINT(cert-dcl03-c,misc-static-assert)
-    if (pa_state) { return check_if_useful(predicate, *pa_state); }
-
+bool PredicateRelations::check_if_useful(const Expression& predicate) const {
     const auto predicate_z3 = modelZ3->to_z3_condition(predicate, false);
 
     // check if constant under ground truth
@@ -426,46 +380,6 @@ bool PredicateRelations::check_if_useful(const Expression& predicate, const PaSt
     }
 
     return true;
-}
-
-bool PredicateRelations::check_if_useful(const Expression& predicate, const PaStateBase& pa_state) const {
-    PLAJA_ASSERT_EXPECT(PLAJA_GLOBAL::lazyPA) // NOLINT(cert-dcl03-c,misc-static-assert)
-
-    const auto predicate_z3 = modelZ3->to_z3_condition(predicate, false);
-
-    // check if constant under ground truth
-    auto ground_truth_entailment = PREDICATE_RELATIONS::check_ground_truth_entailment(*solver, predicate_z3);
-    if (ground_truth_entailment) { return false; }
-
-    // check equivalence
-    auto num_predicates = modelZ3->get_number_predicates();
-    for (PredicateIndex_type index = 0; index < num_predicates; ++index) {
-        const auto& predicate_old = modelZ3->get_src_predicate(index);
-
-        if (index >= pa_state.get_size_predicates() or not pa_state.is_set(index)) { continue; }
-
-        /* We have a specific truth value for index, so the new predicate is useless if it is entailed by that truth value already. */
-        if (PREDICATE_RELATIONS::check_entailment(*solver, pa_state.predicate_value(index) ? predicate_old : !predicate_old, predicate_z3)) { return false; }
-
-    }
-
-    return true;
-}
-
-bool PredicateRelations::check_if_useful(const Expression& predicate, const std::list<PredicateIndex_type>& preds_already_used) const {
-    PLAJA_ASSERT_EXPECT(PLAJA_GLOBAL::lazyPA) // NOLINT(cert-dcl03-c,misc-static-assert)
-
-    const auto predicate_z3 = modelZ3->to_z3_condition(predicate, false);
-
-    // check if constant under ground truth
-    auto ground_truth_entailment = PREDICATE_RELATIONS::check_ground_truth_entailment(*solver, predicate_z3);
-    if (ground_truth_entailment) { return false; }
-
-    // check equivalence
-    return std::all_of(preds_already_used.cbegin(), preds_already_used.cend(), [this, &predicate_z3](const PredicateIndex_type index) {
-        const auto& predicate_old = modelZ3->get_src_predicate(index);
-        return not PREDICATE_RELATIONS::check_equivalence(*solver, predicate_old, predicate_z3) and not PREDICATE_RELATIONS::check_equivalence(*solver, predicate_old, !predicate_z3);
-    });
 }
 
 bool PredicateRelations::check_equivalence(const Expression& pred1, const Expression& pred2) const {

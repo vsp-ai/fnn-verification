@@ -5,7 +5,6 @@
 //
 
 #include "successor_generation/action_op.h"
-#include "core/exception/runtime_exception.h"
 #include "model/ast/expression/integer_value_expression.h"
 #include "model/ast/automaton.h"
 #include "model/ast/destination.h"
@@ -38,7 +37,6 @@ ActionOp::ProbabilityStructure::~ProbabilityStructure() = default;
     PLAJA::Prob_type probability_product = 1;
     for (const auto* factor: multiplication) {
         const auto prob_fac = factor->evaluateFloating(state);
-        RUNTIME_ASSERT(PLAJA_FLOATS::lte(0.0, prob_fac) and PLAJA_FLOATS::lte(prob_fac, 1.0), PLAJA_UTILS::to_string_with_precision(prob_fac, PLAJA::floatingPrecision) + PLAJA_EXCEPTION::probabilityOutOfBounds)
         probability_product *= prob_fac;
     }
     return probability_product;
@@ -127,28 +125,6 @@ void ActionOp::product_with(const Edge* edge, ActionOpID_type additive_id) {
 
 /**********************************************************************************************************************/
 
-std::unique_ptr<ActionOp> ActionOp::construct_operator(const ActionOpStructure& action_op_structure, const Model& model) {
-    const ActionOpID_type op_id = model.get_model_information().compute_action_op_id(action_op_structure);
-
-    std::vector<const Edge*> edges_;
-    for (const auto& [automaton_index, edge_id]: action_op_structure.participatingEdges) {
-        edges_.push_back(model.get_automatonInstance(automaton_index)->get_edge_by_id(edge_id));
-    }
-
-    return std::unique_ptr<ActionOp>(new ActionOp(edges_, action_op_structure.syncID, op_id, model));
-}
-
-std::unique_ptr<ActionOp> ActionOp::construct_operator(std::vector<const Edge*> edges_, SyncID_type sync_id, const Model& model) {
-    ActionOpStructure action_op_structure;
-    action_op_structure.syncID = sync_id;
-    for (const auto* edge: edges_) {
-        action_op_structure.participatingEdges.emplace_back(edge->get_location_index(), edge->get_id());
-    }
-    const ActionOpID_type op_id = model.get_model_information().compute_action_op_id(action_op_structure);
-
-    return std::unique_ptr<ActionOp>(new ActionOp(std::move(edges_), sync_id, op_id, model));
-}
-
 void ActionOp::compute_updates(std::vector<const Destination*>& destinations, std::size_t index, const Model& model) { // NOLINT(misc-no-recursion)
     if (index == edges.size()) {
         probabilityStructures.emplace_back(destinations);
@@ -165,14 +141,7 @@ void ActionOp::compute_updates(std::vector<const Destination*>& destinations, st
 void ActionOp::initialise(const StateBase* source_state) {
     PLAJA_ASSERT(source_state)
     for (auto& prob_struct: probabilityStructures) { prob_struct.initialise(source_state); }
-#ifdef RUNTIME_CHECKS
-    PLAJA::Prob_type probability_sum = 0;
-    for (auto& prob_struct: probabilityStructures) { probability_sum += prob_struct.probability; }
-    RUNTIME_ASSERT(PLAJA_FLOATS::equal(probability_sum, 1.0, PLAJA::probabilityPrecision), PLAJA_EXCEPTION::probabilitySumIs + PLAJA_UTILS::to_string_with_precision(probability_sum, PLAJA::floatingPrecision))
-#endif
 }
-
-PLAJA::Prob_type ActionOp::has_zero_probability(UpdateIndex_type index) const { return PLAJA_FLOATS::is_zero(get_cached_probability(index), PLAJA::probabilityPrecision); }
 
 bool ActionOp::is_enabled(const StateBase& state) const {
     for (const Edge* edge: edges) {

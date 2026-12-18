@@ -163,23 +163,6 @@ std::vector<MarabouVarIndex_type> ModelMarabou::extract_nn_inputs(const StateInd
     return nn_inputs;
 }
 
-void ModelMarabou::match_state_vars_to_nn(const NNInMarabou& nn_in_marabou, StateIndexesInMarabou& state_indexes) const {
-    PLAJA_ASSERT(nn_in_marabou._context() == state_indexes.get_context())
-    // set tightest possible bounds:
-    bool bounds_differ = false;
-    for (InputIndex_type input_index = 0; input_index < interface->get_num_input_features(); ++input_index) {
-        auto state_index = interface->get_input_feature_index(input_index);
-        PLAJA_ASSERT(not state_indexes.exists(state_index)) // not expected
-        auto marabou_var = nn_in_marabou.get_var(0, input_index);
-        PLAJA_ASSERT(nn_in_marabou._context().is_marked_input(marabou_var));
-        state_indexes.set(state_index, marabou_var);
-        if (modelInfo->is_integer(state_index)) { context->mark_integer(marabou_var); }
-        bounds_differ = context->tighten_bounds(marabou_var, modelInfo->get_lower_bound(state_index), modelInfo->get_upper_bound(state_index)) or bounds_differ; // use the tightest possible domain
-    }
-
-    PLAJA_LOG_IF(bounds_differ, "Warning: bounds of network and model differ! Using tightest combination in Marabou context...")
-}
-
 void ModelMarabou::generate_steps(StepIndex_type max_step) {
 
     PLAJA_ASSERT(stateIndexesInMarabou.empty() or stateIndexesInMarabou.size() == get_max_num_step())
@@ -242,16 +225,8 @@ void ModelMarabou::generate_steps(StepIndex_type max_step) {
 
         if (start) {
 
-            // PLAJA_ASSERT(not startMarabouWithInit)
             startMarabou = MARABOU_IN_PLAJA::to_marabou_constraint(*start, get_state_indexes(0));
-            /* startMarabouWithInit = std::make_unique<DisjunctionInMarabou>(*context);
-            auto& disjunction = PLAJA_UTILS::cast<MarabouConstraint, DisjunctionInMarabou>(*startMarabouWithInit);
-            startMarabou->add_to_disjunction(disjunction);
-            get_state_indexes(0).encode_state(modelInfo->get_initial_values())->add_to_disjunction(disjunction); */
-
-        } /* else if (not startMarabouWithInit) {
-            startMarabouWithInit = get_state_indexes(0).encode_state(modelInfo->get_initial_values());
-        } */
+        }
 
     }
 
@@ -292,15 +267,8 @@ void ModelMarabou::generate_state_indexes(StateIndexesInMarabou& state_indexes, 
 
 /**********************************************************************************************************************/
 
-void ModelMarabou::add_start(MARABOU_IN_PLAJA::QueryConstructable& query) const { startMarabou->add_to_query(query); }
-
 void ModelMarabou::add_init(MARABOU_IN_PLAJA::QueryConstructable& query, StepIndex_type step) const {
     get_state_indexes(step).encode_state(modelInfo->get_initial_values())->move_to_query(query);
-}
-
-void ModelMarabou::exclude_start(MARABOU_IN_PLAJA::QueryConstructable& query, bool include_init, StepIndex_type step) const {
-    MARABOU_IN_PLAJA::to_marabou_constraint(*start, get_state_indexes(step))->move_to_negation()->move_to_query(query);
-    if (include_init) { get_state_indexes(step).encode_state(modelInfo->get_initial_values())->move_to_negation()->move_to_query(query); }
 }
 
 void ModelMarabou::add_reach(MARABOU_IN_PLAJA::QueryConstructable& query, StepIndex_type step) const {
@@ -364,44 +332,9 @@ void ModelMarabou::add_output_interface_for_op(MARABOU_IN_PLAJA::QueryConstructa
 
 const std::vector<const ActionOpMarabou*>& ModelMarabou::get_action_structure(ActionLabel_type label) const { return successorGenerator->get_action_structure(label); }
 
-const ActionOpMarabou& ModelMarabou::get_action_op(ActionOpID_type op_id) const { return successorGenerator->get_action_op(op_id); }
-
-void ModelMarabou::add_guard(MARABOU_IN_PLAJA::QueryConstructable& query, ActionOpID_type op_id, bool do_locs, StepIndex_type step) const { successorGenerator->add_guard(query, op_id, do_locs, step); }
-
-void ModelMarabou::add_update(MARABOU_IN_PLAJA::QueryConstructable& query, ActionOpID_type op_id, UpdateIndex_type update, bool do_locs, bool do_copy, StepIndex_type step) const { successorGenerator->add_update(query, op_id, update, do_locs, do_copy, step); }
-
 void ModelMarabou::add_action_op(MARABOU_IN_PLAJA::QueryConstructable& query, ActionOpID_type op_id, UpdateIndex_type update, bool do_locs, bool do_copy, StepIndex_type step) const { successorGenerator->add_action_op(query, op_id, update, do_locs, do_copy, step); }
 
 std::unique_ptr<MarabouConstraint> ModelMarabou::guards_to_marabou(ActionLabel_type action_label, StepIndex_type step) const { return successorGenerator->guards_to_marabou(action_label, step); }
-
-void ModelMarabou::add_guard_disjunction(MARABOU_IN_PLAJA::QueryConstructable& query, ActionLabel_type action_label, StepIndex_type step) const { successorGenerator->add_guard_disjunction(query, action_label, step); } // NOLINT(bugprone-easily-swappable-parameters)
-
-void ModelMarabou::add_loop_exclusion(MARABOU_IN_PLAJA::QueryConstructable& query, StepIndex_type step_index) const {
-    if (step_index < 1) { return; }
-
-    for (StepIndex_type step_index_1 = 0; step_index_1 <= step_index; ++step_index_1) {
-
-        const auto& variables_per_step_1 = get_state_indexes(step_index_1);
-
-        for (StepIndex_type step_index_2 = 0; step_index_2 < step_index_1; ++step_index_2) {
-
-            const auto& variables_per_step_2 = get_state_indexes(step_index_2);
-
-            DisjunctionInMarabou state_disjunction(get_context());
-
-            for (auto it = variables_per_step_1.iterator(); !it.end(); ++it) {
-                Equation eq(Equation::EQ);
-                eq.setScalar(0);
-                eq.addAddend(-1, it.marabou_var());
-                eq.addAddend(1, variables_per_step_2.to_marabou(it.state_index()));
-                EquationConstraint(get_context(), std::move(eq)).move_to_negation()->move_to_disjunction(state_disjunction);
-            }
-
-            state_disjunction.move_to_query(query);
-        }
-
-    }
-}
 
 /**********************************************************************************************************************/
 
@@ -414,11 +347,6 @@ void ModelMarabou::add_to_query(MARABOU_IN_PLAJA::QueryConstructable& query, con
 }
 
 /**********************************************************************************************************************/
-
-std::unique_ptr<PLAJA::SmtSolver> ModelMarabou::init_solver(const PLAJA::Configuration& config, StepIndex_type step) const {
-    if (step == SEARCH::noneStep) { return MARABOU_IN_PLAJA::SMT_SOLVER::construct(config, share_context()); }
-    else { return MARABOU_IN_PLAJA::SMT_SOLVER::construct(config, make_query(false, false, step)); }
-}
 
 std::unique_ptr<PLAJA::SmtConstraint> ModelMarabou::to_smt(const Expression& expr, StepIndex_type step) const { return to_marabou(expr, step); }
 

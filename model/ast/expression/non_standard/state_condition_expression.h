@@ -35,8 +35,6 @@ public:
 
     /* Setter. */
 
-    void set_loc_value(std::unique_ptr<LocationValueExpression>&& value, std::size_t index);
-
     inline std::unique_ptr<Expression> set_constraint(std::unique_ptr<Expression>&& exp = nullptr) {
         std::swap(constraint, exp);
         return std::move(exp);
@@ -47,11 +45,6 @@ public:
     [[nodiscard]] inline std::size_t get_size_loc_values() const { return locValues.size(); }
 
     [[nodiscard]] inline const LocationValueExpression* get_loc_value(std::size_t index) const {
-        PLAJA_ASSERT(index < locValues.size())
-        return locValues[index].get();
-    }
-
-    [[nodiscard]] inline LocationValueExpression* get_loc_value(std::size_t index) {
         PLAJA_ASSERT(index < locValues.size())
         return locValues[index].get();
     }
@@ -92,8 +85,6 @@ public:
     [[nodiscard]] std::unique_ptr<StateConditionExpression> move();
 
     void move_locs_from(StateConditionExpression& other);
-
-    void move_constraint_from(StateConditionExpression& other);
 
 };
 

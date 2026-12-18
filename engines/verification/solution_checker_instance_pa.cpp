@@ -253,20 +253,6 @@ StateValues SolutionCheckerInstancePaPath::get_solution_constructor() const {
 
 /**********************************************************************************************************************/
 
-const StateValues& SolutionCheckerInstancePaPath::get_target() const {
-    PLAJA_ASSERT(get_solution(targetStep))
-    return *get_solution(targetStep);
-}
-
-std::unique_ptr<StateValues> SolutionCheckerInstancePaPath::retrieve_target() { return retrieve_solution(targetStep); }
-
-const StateValues& SolutionCheckerInstancePaPath::get_policy_target() const {
-    PLAJA_ASSERT(get_solution(policyTargetStep))
-    return *get_solution(policyTargetStep);
-}
-
-std::unique_ptr<StateValues> SolutionCheckerInstancePaPath::retrieve_policy_target() { return retrieve_solution(policyTargetStep); }
-
 void SolutionCheckerInstancePaPath::dump(const std::string& filename) const {
     std::unique_ptr<ProblemInstanceExpression> problem_instance(new ProblemInstanceExpression());
 

@@ -34,9 +34,6 @@ public:
 
     void initialize() override;
 
-    /** Compute solutions given the ground truth of the solver (variable bounds must have been added). */
-    static std::list<StateValues> compute_solutions(Z3_IN_PLAJA::SMTSolver& solver, const ModelZ3& model_z3, StateValues&& constructor);
-
 };
 
 #endif //PLAJA_SOLUTION_ENUMERATOR_BS_H

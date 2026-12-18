@@ -114,8 +114,6 @@ void AstVisitorConst::visit(const Location* loc) {
     AST_CONST_ITERATOR(loc->transientValueIterator(), TransientValue)
 }
 
-void AstVisitorConst::visit(const Metadata* /*metadata*/) { /*Nothing*/ }
-
 void AstVisitorConst::visit(const Model* model) {
     // actions:
     AST_CONST_ITERATOR(ModelIterator::actionIterator(*model), Action)

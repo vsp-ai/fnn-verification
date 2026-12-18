@@ -1,6 +1,5 @@
 set(AST_SOURCES
         ${CMAKE_CURRENT_LIST_DIR}/ast_element.cpp ${CMAKE_CURRENT_LIST_DIR}/ast_element.h # AST ELEMENT (BASE)
-        ${CMAKE_CURRENT_LIST_DIR}/commentable.cpp ${CMAKE_CURRENT_LIST_DIR}/commentable.h
         )
 
 # TYPES
@@ -23,7 +22,6 @@ list(APPEND AST_SOURCES
         ${CMAKE_CURRENT_LIST_DIR}/destination.cpp ${CMAKE_CURRENT_LIST_DIR}/destination.h
         ${CMAKE_CURRENT_LIST_DIR}/edge.cpp ${CMAKE_CURRENT_LIST_DIR}/edge.h
         ${CMAKE_CURRENT_LIST_DIR}/location.cpp ${CMAKE_CURRENT_LIST_DIR}/location.h
-        ${CMAKE_CURRENT_LIST_DIR}/metadata.cpp ${CMAKE_CURRENT_LIST_DIR}/metadata.h
         ${CMAKE_CURRENT_LIST_DIR}/transient_value.cpp ${CMAKE_CURRENT_LIST_DIR}/transient_value.h
         ${CMAKE_CURRENT_LIST_DIR}/variable_declaration.cpp ${CMAKE_CURRENT_LIST_DIR}/variable_declaration.h
         ${CMAKE_CURRENT_LIST_DIR}/automaton.cpp ${CMAKE_CURRENT_LIST_DIR}/automaton.h

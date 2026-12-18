@@ -142,7 +142,6 @@ PACegar::PACegar(const SearchEngineConfigPA& config):
     if (propertyInfo->has_nn_interface()) { sub_config.load_sharable(PLAJA::SharableKey::MODEL_MARABOU, config_main); }
     sub_config.load_sharable(PLAJA::SharableKey::SUCC_GEN, config_main);
     sub_config.load_sharable(PLAJA::SharableKey::PREDICATE_RELATIONS, config_main);
-    if constexpr (PLAJA_GLOBAL::lazyPA) { sub_config.load_sharable(PLAJA::SharableKey::PA_MT, config_main); }
     cegarSearch = std::make_unique<SearchPAPath>(sub_config);
     cegarSearch->set_engine_for_stats(this);
     cegarSearch->set_construction_time((*PLAJA_GLOBAL::timer)() - time_offset);
@@ -244,10 +243,6 @@ SearchEngine::SearchStatus PACegar::step() {
         if (not cegar_finished) {
             // intermediate stats
             trigger_intermediate_stats();
-
-            /* PUSH_LAP(searchStatistics.get(), PLAJA::StatsDouble::INCREMENTATION_TIME)
-            cegarSearch->increment();
-            POP_LAP(searchStatistics.get(), PLAJA::StatsDouble::INCREMENTATION_TIME) */
         }
     }
 

@@ -104,7 +104,7 @@ void SolutionSampler::enumerate_bool(SolutionSampler::IterationIndexType it_inde
     for (const auto& call_stack: call_stacks) {
         solver->push();
         solver->add(call_stack.first);
-        state_values.assign_int<false>(state_index, call_stack.second);
+        state_values.assign_int(state_index, call_stack.second);
         if (solver->check()) { enumerate_next(it_index, state_values); }
         solver->pop();
         if (sampled) { break; }
@@ -124,7 +124,7 @@ void SolutionSampler::enumerate_integer(IterationIndexType it_index, PLAJA::inte
 
         solver->push();
         solver->add(state_indexes[state_index] == context.int_val(lower_bound));
-        state_values.assign_int<false>(state_index, lower_bound);
+        state_values.assign_int(state_index, lower_bound);
         enumerate_next(it_index, state_values);
         solver->pop();
 
@@ -173,7 +173,7 @@ void SolutionSampler::enumerate_floating(SolutionSampler::IterationIndexType it_
         PLAJA_ASSERT(solver->check())
         auto rlt = solver->get_solution()->eval(state_indexes[state_index], true);
         solver->add(state_indexes[state_index] == rlt);
-        state_values.assign_float<false>(state_index, rlt.as_double());
+        state_values.assign_float(state_index, rlt.as_double());
         enumerate_next(it_index, state_values);
         solver->pop();
 
@@ -194,7 +194,7 @@ void SolutionSampler::enumerate_floating(SolutionSampler::IterationIndexType it_
             const auto sample_value = get_rng().sample_float(lower_bound, upper_bound);
             solver->add(state_indexes[state_index] == context.real_val(sample_value, Z3_IN_PLAJA::floatingPrecision));
             if (solver->check()) {
-                state_values.assign_float<false>(state_index, sample_value);
+                state_values.assign_float(state_index, sample_value);
                 enumerate_next(it_index, state_values);
             }
             solver->pop();
@@ -206,7 +206,7 @@ void SolutionSampler::enumerate_floating(SolutionSampler::IterationIndexType it_
             solver->push();
             solver->add(state_indexes[state_index] == backup_sample);
             PLAJA_ASSERT(solver->check())
-            state_values.assign_float<false>(state_index, backup_sample.as_double());
+            state_values.assign_float(state_index, backup_sample.as_double());
             enumerate_next(it_index, state_values);
             solver->pop();
         }

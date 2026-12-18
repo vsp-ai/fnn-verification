@@ -26,16 +26,11 @@ namespace Z3_IN_PLAJA {
         ~Solution();
         DELETE_CONSTRUCTOR(Solution)
 
-        [[nodiscard]] static std::unique_ptr<::Expression> to_value(const z3::expr& e);
-
         inline static z3::expr eval(const z3::expr& e, const z3::model& m, bool model_completion = true) { return m.eval(e, model_completion); }
 
         [[nodiscard]] inline z3::expr eval(const z3::expr& e, bool model_completion = true) const { return eval(e, modelZ3, model_completion); }
 
-        [[nodiscard]] z3::expr eval(VarId_type var, bool model_completion = true) const;
 
-        [[nodiscard]] std::unique_ptr<::Expression> eval_to_value(const z3::expr& e, bool model_completion = true) const;
-        [[nodiscard]] std::unique_ptr<::Expression> eval_to_value(VarId_type var, bool model_completion = true) const;
 
     };
 

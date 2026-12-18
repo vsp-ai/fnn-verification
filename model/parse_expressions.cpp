@@ -457,29 +457,6 @@ std::unique_ptr<VariableExpression> Parser::parse_VariableExpression(const nlohm
 #pragma ide diagnostic ignored "UnreachableCode"
 #pragma ide diagnostic ignored "UnusedParameter"
 
-std::unique_ptr<BoolValueExpression> Parser::parse_BooleanValueExpression(const nlohmann::json& input) {
-    PLAJA_ABORT_IF_CONST(not PARSER::decoupledParsing)
-    PARSER::throw_parser_exception_if(not input.is_boolean(), input, PARSER::unmatched_jani_structure);
-    return std::make_unique<BoolValueExpression>(input);
-}
-
-std::unique_ptr<IntegerValueExpression> Parser::parse_IntegerValueExpression(const nlohmann::json& input) {
-    PLAJA_ABORT_IF_CONST(not PARSER::decoupledParsing)
-    PARSER::throw_parser_exception_if(not input.is_number_integer(), input, PARSER::unmatched_jani_structure);
-    return std::make_unique<IntegerValueExpression>(input);
-}
-
-[[maybe_unused]] std::unique_ptr<StatePredicateExpression> Parser::parse_StatePredicateExpression(const nlohmann::json& input) {
-    PLAJA_ABORT_IF_CONST(not PARSER::decoupledParsing)
-    PARSER::check_object(input);
-    PARSER::check_contains(input, JANI::OP);
-    const auto& op_j = input.at(JANI::OP);
-    PARSER::check_string(op_j, input);
-    const auto op = StatePredicateExpression::str_to_op(op_j);
-    PARSER::throw_parser_exception_if((input.size() > 1 or not op), op_j, input, PARSER::unmatched_jani_structure);
-    return std::make_unique<StatePredicateExpression>(*op);
-}
-
 #pragma GCC diagnostic pop
 
 // non-standard:

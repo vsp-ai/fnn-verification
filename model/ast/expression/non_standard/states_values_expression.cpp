@@ -28,13 +28,6 @@ void StatesValuesExpression::reserve(std::size_t states_values_cap) { statesValu
 
 void StatesValuesExpression::add_state_values(std::unique_ptr<StateValuesExpression>&& state_values) { statesValues.emplace_back(std::move(state_values)); }
 
-/* Setter. */
-
-void StatesValuesExpression::set_state_values(std::unique_ptr<StateValuesExpression>&& state_values, std::size_t index) {
-    PLAJA_ASSERT(index < statesValues.size())
-    statesValues[index] = std::move(state_values);
-}
-
 /* Auxiliary. */
 
 std::unordered_set<VariableIndex_type> StatesValuesExpression::retrieve_state_indexes() const {

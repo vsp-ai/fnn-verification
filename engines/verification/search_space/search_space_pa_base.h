@@ -60,29 +60,13 @@ public:
     void compute_initial_states();
     StateID_type add_initial_state(const PaStateValues& pa_initial_state);
 
-    [[nodiscard]] inline std::size_t get_number_initial_states() const { return initialStates.size(); }
-
-    [[nodiscard]] inline StateID_type _initialState() const {
-        PLAJA_ASSERT(initialState != STATE::none)
-        return initialState;
-    }
-
     [[nodiscard]] inline const std::unordered_set<StateID_type>& _initialStates() const { return initialStates; }
 
     /** GET STATES ***************************************************************************************************/
 
-    [[nodiscard]] std::unique_ptr<AbstractState> get_abstract_state(PredicatesNumber_type num_preds, StateID_type state_id) const;
-
     [[nodiscard]] std::unique_ptr<AbstractState> get_abstract_state(StateID_type state_id) const;
 
-    [[nodiscard]] inline std::unique_ptr<AbstractState> get_abstract_initial_state() const {
-        PLAJA_ASSERT(initialState != STATE::none)
-        return get_abstract_state(initialState);
-    }
-
     [[nodiscard]] std::unique_ptr<AbstractState> set_abstract_state(const PredicateState& pa_state_values) const;
-
-    FCT_IF_DEBUG([[nodiscard]] std::unique_ptr<AbstractState> set_abstract_state(const PaStateValues& pa_state_values) const;)
 
     [[nodiscard]] std::unique_ptr<AbstractState> set_abstract_state(const AbstractState& different_reg_state) const;
 
@@ -91,16 +75,11 @@ public:
 
     void unregister_state_if_possible(StateID_type id);
 
-    FCT_IF_DEBUG([[nodiscard]] std::unique_ptr<PaStateValues> get_pa_state_values(StateID_type state_id) const;)
-
-    FCT_IF_DEBUG([[nodiscard]] std::unique_ptr<PaStateValues> get_pa_initial_state_values() const;)
-
     /** Witness interface. ********************************************************************************************/
 
     inline StateID_type add_witness(const StateValues& witness) { return stateRegPa->add_witness(witness); }
     void add_transition(const PATransitionStructure& transition, const StateValues& witness_src, const StateValues& witness_suc);
 
-    [[nodiscard]] inline State lookup_witness(StateID_type witness) const { return stateRegPa->lookup_witness(witness); }
     [[nodiscard]] inline std::unique_ptr<State> get_witness(StateID_type witness) const { return stateRegPa->get_witness(witness); }
 
     [[nodiscard]] StateID_type retrieve_witness(StateID_type source, UpdateOpID_type update_op_id, StateID_type successor) const;
@@ -173,7 +152,6 @@ private:
 public:
 
     std::size_t compute_goal_path_states(); // returns the number of goal path states
-    void compute_dead_ends_backwards(StateID_type state_id);
     [[nodiscard]] AbstractPath extract_goal_path(StateID_type state_id) const;
 
     [[nodiscard]] std::size_t number_of_initial_goal_path_states() const;

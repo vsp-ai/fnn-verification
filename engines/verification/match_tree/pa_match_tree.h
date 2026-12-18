@@ -44,21 +44,10 @@ public:
         std::unique_ptr<Node> posNode;
         std::unique_ptr<Node> negNode;
 
-        FIELD_IF_LAZY_PA(PredicateIndex_type predicateIndex;)
-
-        FCT_IF_LAZY_PA(
-            void set_predicate_index(PredicateIndex_type predicate_index) {
-                PLAJA_ASSERT(predicateIndex == PREDICATE::none)
-                predicateIndex = predicate_index;
-            };
-        )
-
     public:
         Node();
         ~Node();
         DELETE_CONSTRUCTOR(Node)
-
-        FCT_IF_LAZY_PA([[nodiscard]] PredicateIndex_type get_predicate_index() const { return predicateIndex; };)
 
         inline void set_information(std::unique_ptr<PaMtNodeInformation>&& info) { information = std::move(info); }
 
@@ -70,19 +59,7 @@ public:
         template<typename PaMtNodeInformation_t = PaMtNodeInformation>
         [[nodiscard]] inline PaMtNodeInformation_t* get_information() { return PLAJA_UTILS::cast_ptr<PaMtNodeInformation_t>(information.get()); }
 
-        [[nodiscard]] inline const Node* access_successor(bool value) const { return value ? posNode.get() : negNode.get(); }
-
         [[nodiscard]] inline Node* access_successor(bool value) { return value ? posNode.get() : negNode.get(); }
-
-        [[nodiscard]] inline const Node& get_successor(bool value) const {
-            PLAJA_ASSERT(access_successor(value))
-            return *access_successor(value);
-        }
-
-        [[nodiscard]] inline Node& get_successor(bool value) {
-            PLAJA_ASSERT(access_successor(value))
-            return *access_successor(value);
-        }
 
         /** Some stats. */
         void compute_size(PA_MATCH_TREE::MtSize& mt_size, unsigned depth) const;
@@ -91,12 +68,8 @@ public:
 
 private:
     const PredicatesExpression* predicates;
-    FCT_IF_LAZY_PA(std::list<PredicateIndex_type> globalPredicates;)
     std::shared_ptr<PredicateRelations> predicateRelations;
     std::unique_ptr<Node> root;
-
-    /** Auxiliary to extend MT recursively. */
-    FCT_IF_LAZY_PA(void set_closure(Node& current_node, const std::vector<PredicateIndex_type>& predicate_closure, std::size_t index, PredicateState* prefix_state);)
 
 public:
     explicit PAMatchTree(const PLAJA::Configuration& config, const PredicatesExpression& predicates);
@@ -110,21 +83,9 @@ public:
         return *predicates;
     }
 
-    [[nodiscard]] inline const std::list<PredicateIndex_type>& get_global_predicates() const { // NOLINT(readability-convert-member-functions-to-static)
-#ifdef LAZY_PA
-        return globalPredicates;
-#else
-        PLAJA_ABORT
-#endif
-    }
-
     [[nodiscard]] inline const PredicateRelations* get_predicate_relations() const { return predicateRelations.get(); }
 
     void increment();
-
-    void add_global_predicate(PredicateIndex_type predicate_index);
-
-    void set_closure(const PaStateBase& pa_state, std::vector<PredicateIndex_type>&& predicate_closure);
 
     /** Some stats. Time consumption linear in size of tree. */
     [[nodiscard]] PA_MATCH_TREE::MtSize compute_size() const;
@@ -145,11 +106,6 @@ public:
         return *info;
     }
 
-    [[nodiscard]] const Node& retrieve_node(const AbstractState& abstract_state) const;
-
-    template<typename PaMtNodeInformation_t = PaMtNodeInformation>
-    [[nodiscard]] inline const PaMtNodeInformation_t* get_information(const AbstractState& abstract_state) const { return retrieve_node(abstract_state).get_information<PaMtNodeInformation_t>(); }
-
 };
 
 /** iterators *********************************************************************************************************/
@@ -164,9 +120,7 @@ namespace PA_MATCH_TREE {
         PAMatchTree::Node* currentNode;
         std::unique_ptr<PredicateState> mtPrefix;
 
-#ifndef LAZY_PA
         PredicateIndex_type currentIndex;
-#endif
         FIELD_IF_DEBUG(std::list<PredicateIndex_type> closurePrefix;)
 
         explicit Traverser(const PAMatchTree& match_tree);
@@ -178,14 +132,10 @@ namespace PA_MATCH_TREE {
 
         [[nodiscard]] inline bool end() const { return not currentNode; }
 
-        [[nodiscard]] inline bool traversed(const PaStateBase& pa_state) const { return predicate_index() == PREDICATE::none or (PLAJA_GLOBAL::lazyPA and not pa_state.is_set(predicate_index())); }
+        [[nodiscard]] inline bool traversed(const PaStateBase& /*pa_state*/) const { return predicate_index() == PREDICATE::none; }
 
         [[nodiscard]] inline PredicateIndex_type predicate_index() const {
-#ifdef LAZY_PA
-            return node().get_predicate_index();
-#else
             return currentIndex;
-#endif
         }
 
         [[nodiscard]] inline const PredicateState& get_prefix_state() const {
@@ -218,8 +168,6 @@ namespace PA_MATCH_TREE {
         FCT_IF_DEBUG([[nodiscard]] bool matches_prefix(const PaStateBase& pa_state) const;)
 
         FCT_IF_DEBUG([[nodiscard]] bool equals_prefix(const PaStateBase& pa_state) const;)
-
-        FCT_IF_DEBUG(void dump_closure() const;)
 
         FCT_IF_DEBUG(void dump_predicates_prefix() const;)
 
@@ -263,7 +211,6 @@ namespace PA_MATCH_TREE {
         friend PAMatchTree;
 
     private:
-        FIELD_IF_LAZY_PA(std::list<PredicateIndex_type> closure;)
 
         void update();
 
@@ -283,8 +230,6 @@ namespace PA_MATCH_TREE {
 
         template<typename PaMtNodeInformation_t = PaMtNodeInformation>
         [[nodiscard]] inline PaMtNodeInformation_t* get_information() { return node().template get_information<PaMtNodeInformation_t>(); }
-
-        FCT_IF_DEBUG(FCT_IF_LAZY_PA([[nodiscard]] inline const std::list<PredicateIndex_type>& get_closure() const { return closure; }))
 
     };
 

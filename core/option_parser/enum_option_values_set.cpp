@@ -27,10 +27,6 @@ bool PLAJA_OPTION::EnumOptionValuesSet::operator==(const PLAJA_OPTION::EnumOptio
     return setValue == other.get_value() and possibleValues == other.possibleValues;
 }
 
-std::unique_ptr<PLAJA_OPTION::EnumOptionValuesSet> PLAJA_OPTION::EnumOptionValuesSet::copy_value() const {
-    return std::unique_ptr<EnumOptionValuesSet>(new EnumOptionValuesSet(get_value()));
-}
-
 void PLAJA_OPTION::EnumOptionValuesSet::set_value(PLAJA_OPTION::EnumOptionValue value) {
     setValue = value;
     PLAJA_ASSERT(std::any_of(possibleValues.cbegin(), possibleValues.cend(), [this](const auto possible_value) { return possible_value == setValue; }))

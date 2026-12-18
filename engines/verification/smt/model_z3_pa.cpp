@@ -136,8 +136,7 @@ void ModelZ3PA::add_to(const AbstractState& abstract_state, Z3_IN_PLAJA::SMTSolv
     // predicates:
     const auto& predicates_in_z3 = get_predicates_z3(step);
     for (auto pred_it = abstract_state.init_pred_state_iterator(); !pred_it.end(); ++pred_it) {
-        PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or pred_it.is_set())
-        if constexpr (PLAJA_GLOBAL::lazyPA) { if (not pred_it.is_set()) { continue; } }
+        PLAJA_ASSERT(pred_it.is_set())
         if (pred_it.predicate_value()) { solver.add(*predicates_in_z3[pred_it.predicate_index()]); }
         else { solver.add(!*predicates_in_z3[pred_it.predicate_index()]); }
     }

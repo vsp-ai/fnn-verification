@@ -28,34 +28,13 @@ namespace PREDICATE {
 
 namespace PA {
 
-#ifdef LAZY_PA
-
-    using TruthValueType = PLAJA::integer;
-    using EntailmentValueType = TruthValueType;
-
-    constexpr TruthValueType False = 0;
-    constexpr TruthValueType True = 1;
-
-    inline constexpr TruthValueType unknown_value() { return 2; }
-
-    inline constexpr bool is_unknown(TruthValueType value) { return value == unknown_value(); }
-
-#else
-
     using TruthValueType = bool;
     using EntailmentValueType = bool;
 
     constexpr TruthValueType False = false;
     constexpr TruthValueType True = true;
 
-    inline TruthValueType unknown_value() {
-        PLAJA_ABORT
-        return false;
-    }
-
     inline constexpr bool is_unknown(TruthValueType /*value*/) { return false; } // "return false" is a hard assumption throughout the code base
-
-#endif
 
 }
 

@@ -77,24 +77,6 @@ public:
 
     [[nodiscard]] PA::EntailmentValueType entailment_value(PredicateIndex_type pred_index) const override;
 
-    /******************************************************************************************************************/
-
-    class PaStateValuesIterator final: public PaStateBase::PredicateStateIterator {
-        friend PaStateValuesBase;
-
-    private:
-
-        explicit PaStateValuesIterator(const PaStateValuesBase& pa_state):
-            PaStateBase::PredicateStateIterator(pa_state, 0) {}
-
-    public:
-        ~PaStateValuesIterator() override = default;
-        DELETE_CONSTRUCTOR(PaStateValuesIterator)
-
-    };
-
-    [[nodiscard]] inline PaStateValuesIterator init_pa_state_values_it_preds() const { return PaStateValuesIterator(*this); }
-
 };
 
 /**********************************************************************************************************************/

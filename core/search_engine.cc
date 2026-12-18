@@ -112,14 +112,10 @@ SearchEngine::SearchStatus SearchEngine::finalize() { return SearchStatus::FINIS
 
 void SearchEngine::reset_time_offset() { timeOffset = (*timer)(); }
 
-void SearchEngine::reset_print_time() { if (printTimer) { printTimer->reset(); } }
-
 void SearchEngine::share_timers(SearchEngine* engine) {
     engine->timer = timer;
     engine->timeOffset = (*timer)();
 }
-
-bool SearchEngine::is_almost_expired() const { return timer->is_almost_expired(1); }
 
 double SearchEngine::time_left() {
     const auto* engine = PLAJA_GLOBAL::currentEngine;

@@ -100,5 +100,3 @@ bool FnnCheckerMilp::check_milp() {
 }
 
 bool FnnCheckerMilp::check_() { return check_milp(); }
-
-bool FnnCheckerMilp::check_relaxed() { return check_milp(); }

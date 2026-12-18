@@ -46,7 +46,6 @@ public:
     void visit(const ConstantDeclaration* const_decl) override;
     void visit(const Edge* edge) override;
     void visit(const Location* loc) override;
-    // void visit(const Metadata* metadata) override; // not supported by parser, but as only metadata no need to explicitly mark
     void visit(const Model* model) override;
     void visit(const Property* property) override;
     void visit(const PropertyInterval* property_interval) override;

@@ -10,13 +10,12 @@
 #include <memory>
 #include "model/using_parser.h"
 #include "model/ast/ast_element.h"
-#include "model/ast/commentable.h"
 
 class Expression;
 
 class DeclarationType;
 
-class ConstantDeclaration: public AstElement, public Commentable {
+class ConstantDeclaration: public AstElement {
 private:
 
     std::string name;
@@ -50,9 +49,6 @@ public:
     [[nodiscard]] inline Expression* get_value() { return value.get(); }
 
     [[nodiscard]] inline const Expression* get_value() const { return value.get(); }
-
-    /** Deep copy of a constant declaration. */
-    [[nodiscard]] std::unique_ptr<ConstantDeclaration> deep_copy() const;
 
     /* Override. */
     void accept(AstVisitor* ast_visitor) override;

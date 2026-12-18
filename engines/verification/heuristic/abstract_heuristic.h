@@ -47,12 +47,9 @@ public:
 
     inline void set_stats_heuristic(PLAJA::StatsBase* stats_heuristic) { statsHeuristic = stats_heuristic; }
 
-    [[nodiscard]] inline PLAJA::StatsBase* _stats_heuristic() const { return statsHeuristic; }
-
     [[nodiscard]] virtual HeuristicValue_type _evaluate(const AbstractState& state) = 0;
     [[nodiscard]] virtual HeuristicValue_type _evaluate(const AbstractState& state) const;
     [[nodiscard]] HeuristicValue_type evaluate(const AbstractState& state);
-    [[nodiscard]] HeuristicValue_type evaluate(const AbstractState& state) const;
 
     virtual void increment() = 0; // incremental usage
 

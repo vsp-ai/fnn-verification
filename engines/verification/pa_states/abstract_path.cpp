@@ -70,10 +70,6 @@ const ActionOp& AbstractPath::retrieve_op(ActionOpID_type op_id) const {
 
 ActionLabel_type AbstractPath::retrieve_label(ActionOpID_type op_id) const { return retrieve_op(op_id)._action_label(); }
 
-bool AbstractPath::is_non_deterministic() const {
-    return std::any_of(opPath.cbegin(), opPath.cend(), [this](const auto& op_update) { return retrieve_op(op_update.actionOpID).get_update(op_update.updateIndex).is_non_deterministic(); });
-}
-
 StateID_type AbstractPath::get_witness_id(StepIndex_type step) const {
     PLAJA_ASSERT(has_witnesses())
     PLAJA_ASSERT(step < witnessPath.size())

@@ -57,8 +57,6 @@
 #include "model/ast/type/basic_type.h"
 #include "model/ast/type/bounded_type.h"
 
-AstElement* AstVisitor::cast_model(Model* model) { return model; }
-
 AstVisitor::AstVisitor():
     replace_by_result(false)
     CONSTRUCT_IF_DEBUG(automatonIndex(AUTOMATON::invalid)) {
@@ -121,8 +119,6 @@ void AstVisitor::visit(Location* loc) {
     AST_ACCEPT_IF(loc->get_timeProgressCondition, loc->set_timeProgressExpression, Expression)
     AST_ITERATOR(loc->transientValueIterator(), TransientValue)
 }
-
-void AstVisitor::visit(Metadata*) { /*NOTHING*/ }
 
 void AstVisitor::visit(Model* model) {
     // actions:

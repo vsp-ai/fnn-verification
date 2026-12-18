@@ -154,29 +154,9 @@ void ToMarabouVisitor::visit(const BinaryOpExpression* exp) {
 
     PLAJA_ASSERT(assignmentTarget == MARABOU_IN_PLAJA::noneVar)
 
-    /*
-     * Constructing disjunctions recursively via "move_to" is inefficient due to internal vector structure.
-     * Instead, one can immediately add the disjuncts to the "global" parent disjunction,
-     * which is accessed as static field.
-     * Still, usage of static field is over-complex. Better to just preprocess to NaryExpression (see below).
-     */
-
-// #define OPTIMIZE_DIS_TO_MARABOU
-
-#ifdef OPTIMIZE_DIS_TO_MARABOU
-    static std::list<std::unique_ptr<DisjunctionInMarabou>> parent_dis;
-    constexpr bool optimize_dis_to_marabou(true);
-#else
-    constexpr bool optimize_dis_to_marabou(false);
-#endif
-
     switch (exp->get_op()) {
 
         case BinaryOpExpression::AND: {
-
-#ifdef OPTIMIZE_DIS_TO_MARABOU
-            parent_dis.push_back(nullptr); // Conjunction opens new scope for disjunctions.
-#endif
 
             std::unique_ptr<ConjunctionInMarabou> rlt_tmp(new ConjunctionInMarabou(context));
 
@@ -192,10 +172,6 @@ void ToMarabouVisitor::visit(const BinaryOpExpression* exp) {
 
             rlt = std::move(rlt_tmp);
 
-#ifdef OPTIMIZE_DIS_TO_MARABOU
-            parent_dis.pop_back();
-#endif
-
             break;
         }
 
@@ -207,33 +183,17 @@ void ToMarabouVisitor::visit(const BinaryOpExpression* exp) {
             PLAJA_LOG_DEBUG_IF(print and is_multi_ary, PLAJA_UTILS::to_red_string("More scalable performance can be obtained by applying TO_NORMALFORM::to_nary a priori."))
             STMT_IF_DEBUG(if (is_multi_ary) { print = false; })
 
-#ifdef OPTIMIZE_DIS_TO_MARABOU
-            const bool construct_parent_dis = parent_dis.empty() or not parent_dis.back();
-            if (construct_parent_dis) { parent_dis.push_back(std::make_unique<DisjunctionInMarabou>(context)); }
-            auto* rlt_tmp = parent_dis.back().get();
-            PLAJA_ASSERT(rlt_tmp)
-#else
             std::unique_ptr<DisjunctionInMarabou> rlt_tmp(new DisjunctionInMarabou(context));
-#endif
 
             /* Left. */
             exp->get_left()->accept(this);
-            if (optimize_dis_to_marabou) { if (rlt) { TO_MARABOU_VISITOR::move_rlt_to_target(rlt, *rlt_tmp, &MarabouConstraint::move_to_disjunction); } }
-            else { TO_MARABOU_VISITOR::move_rlt_to_target(rlt, *rlt_tmp, &MarabouConstraint::move_to_disjunction); }
+            TO_MARABOU_VISITOR::move_rlt_to_target(rlt, *rlt_tmp, &MarabouConstraint::move_to_disjunction);
 
             /* Right. */
             exp->get_right()->accept(this);
-            if (optimize_dis_to_marabou) { if (rlt) { TO_MARABOU_VISITOR::move_rlt_to_target(rlt, *rlt_tmp, &MarabouConstraint::move_to_disjunction); } }
-            else { TO_MARABOU_VISITOR::move_rlt_to_target(rlt, *rlt_tmp, &MarabouConstraint::move_to_disjunction); }
+            TO_MARABOU_VISITOR::move_rlt_to_target(rlt, *rlt_tmp, &MarabouConstraint::move_to_disjunction);
 
-#ifdef OPTIMIZE_DIS_TO_MARABOU
-            if (construct_parent_dis) {
-                rlt = std::move(parent_dis.back());
-                parent_dis.pop_back();
-            }
-#else
             rlt = std::move(rlt_tmp);
-#endif
 
             break;
         }

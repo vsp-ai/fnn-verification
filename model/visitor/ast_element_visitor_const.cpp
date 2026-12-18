@@ -30,8 +30,6 @@ void AstElementVisitorConst::visit(const Edge*) {}
 
 void AstElementVisitorConst::visit(const Location*) {}
 
-void AstElementVisitorConst::visit(const Metadata*) {}
-
 void AstElementVisitorConst::visit(const Model*) {}
 
 void AstElementVisitorConst::visit(const Property*) {}

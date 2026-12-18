@@ -28,15 +28,9 @@ public:
     void reserve(std::size_t args_cap);
     [[maybe_unused]] void add_arg(std::unique_ptr<Expression>&& arg);
 
-    // setter:
-    inline void set_distribution_type(DistributionType distribution_type) { distributionType = distribution_type; }
-    inline void set_element(std::unique_ptr<Expression>&& arg, std::size_t index) { PLAJA_ASSERT(index < args.size()) args[index] = std::move(arg); }
-
     // getter:
     [[nodiscard]] inline DistributionType get_distribution_type() const { return distributionType; }
     [[nodiscard]] inline std::size_t get_number_args() const { return args.size(); }
-    inline Expression* get_arg(std::size_t index) { PLAJA_ASSERT(index < args.size()) return args[index].get(); }
-    [[nodiscard]] inline const Expression* get_arg(std::size_t index) const { PLAJA_ASSERT(index < args.size()) return args[index].get(); }
     [[nodiscard]] inline AstConstIterator<Expression> argIterator() const { return AstConstIterator(args); }
     [[nodiscard]] inline AstIterator<Expression> argIterator() { return AstIterator(args); }
 

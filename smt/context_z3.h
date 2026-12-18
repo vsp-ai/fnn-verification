@@ -38,8 +38,6 @@ namespace Z3_IN_PLAJA {
         return z3::ite(condition, c.int_val(1), c.int_val(0));
     }
 
-    [[nodiscard]] inline z3::expr bool_to_int_if(const z3::expr& expr_in_z3) { return expr_in_z3.is_bool() ? bool_to_int(expr_in_z3) : expr_in_z3; }
-
     /* Check for null-expression. */
 
     [[nodiscard]] inline bool expr_is(const z3::expr& e) { return (e.operator bool()); }
@@ -49,8 +47,6 @@ namespace Z3_IN_PLAJA {
 #define Z3_EXPR_ADD(e, e_add, OP)\
     if (Z3_IN_PLAJA::expr_is(e)) { (e) = (e) OP (e_add); } \
     else { (e) = (e_add); }
-
-#define Z3_EXPR_ADD_IF(e, e_add, OP) if (Z3_IN_PLAJA::expr_is(e_add)) { Z3_EXPR_ADD(e, e_add, OP) }
 
     /* Extern. */
     extern const std::string intVarPrefix;
@@ -163,34 +159,6 @@ namespace Z3_IN_PLAJA {
             const auto it = variableBounds.find(var);
             return it != variableBounds.cend() ? &it->second : nullptr;
         }
-
-        /* Iterator. */
-
-        class VariableIterator {
-            friend Z3_IN_PLAJA::Context;
-        private:
-            std::unordered_map<VarId_type, z3::expr>::const_iterator it;
-            std::unordered_map<VarId_type, z3::expr>::const_iterator itEnd;
-
-            explicit VariableIterator(const std::unordered_map<VarId_type, z3::expr>& var_info):
-                it(var_info.cbegin())
-                , itEnd(var_info.cend()) {}
-
-        public:
-            ~VariableIterator() = default;
-            DELETE_CONSTRUCTOR(VariableIterator)
-
-            inline void operator++() { ++it; }
-
-            [[nodiscard]] inline bool end() const { return it == itEnd; }
-
-            [[nodiscard]] inline VarId_type var_id() const { return it->first; }
-
-            [[nodiscard]] inline z3::expr var() const { return it->second; }
-
-        };
-
-        [[nodiscard]] inline VariableIterator variableIterator() const { return VariableIterator(variableInformation); }
 
     };
 

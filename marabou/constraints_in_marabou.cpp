@@ -439,13 +439,7 @@ void DisjunctionInMarabou::add_to_query(MARABOU_IN_PLAJA::QueryConstructable& qu
 
     std::vector<PiecewiseLinearCaseSplit> disjuncts_vec;
 
-    DisjunctionConstraintBase::EntailmentValue entailment_value = DisjunctionConstraintBase::Unknown;
-
-    if (context->do_pre_opt_dis()) {
-        entailment_value = DisjunctionConstraintBase::optimizeForQuery(*this, disjuncts_vec, query.get_input_query());
-    } else {
-        for (auto& disjunct: disjuncts()) { disjuncts_vec.push_back(disjunct); }
-    }
+    const DisjunctionConstraintBase::EntailmentValue entailment_value = DisjunctionConstraintBase::optimizeForQuery(*this, disjuncts_vec, query.get_input_query());
 
     add_disjuncts_to_query(query, std::move(disjuncts_vec), entailment_value);
 }
@@ -457,13 +451,7 @@ void DisjunctionInMarabou::move_to_query(MARABOU_IN_PLAJA::QueryConstructable& q
 
     std::vector<PiecewiseLinearCaseSplit> disjuncts_vec;
 
-    DisjunctionConstraintBase::EntailmentValue entailment_value = DisjunctionConstraintBase::Unknown;
-
-    if (context->do_pre_opt_dis()) {
-        entailment_value = DisjunctionConstraintBase::optimizeForQuery(*this, disjuncts_vec, query.get_input_query());
-    } else {
-        for (auto& disjunct: disjuncts()) { disjuncts_vec.push_back(std::move(disjunct)); }
-    }
+    const DisjunctionConstraintBase::EntailmentValue entailment_value = DisjunctionConstraintBase::optimizeForQuery(*this, disjuncts_vec, query.get_input_query());
 
     add_disjuncts_to_query(query, std::move(disjuncts_vec), entailment_value);
 }
@@ -1218,11 +1206,6 @@ void ConjunctionInMarabou::dump() const {
     for (const auto& equation: equations) { equation.dump(); }
     for (const auto& bound: bounds) { bound.dump(); }
     for (const auto& disjunction: disjunctions) { disjunction.dump(); }
-}
-
-void ConjunctionInMarabou::add_case_split(const PiecewiseLinearCaseSplit& case_split) {
-    for (const auto& equation: case_split.getEquations()) { equations.push_back(equation); }
-    for (const auto& tightening: case_split.getBoundTightenings()) { bounds.emplace_back(tightening); }
 }
 
 void ConjunctionInMarabou::add_case_split(PiecewiseLinearCaseSplit&& case_split) { // NOLINT(*-rvalue-reference-param-not-moved)

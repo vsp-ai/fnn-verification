@@ -29,8 +29,6 @@ public:
 
     void add(MARABOU_IN_PLAJA::QueryConstructable& query, bool do_locs, bool do_copy, StepIndex_type step = 0) const;
 
-    [[nodiscard]] std::unique_ptr<ConjunctionInMarabou> to_marabou(bool do_locs, bool do_copy, StepIndex_type step) const;
-
 };
 
 /**********************************************************************************************************************/
@@ -42,8 +40,6 @@ protected:
     const ModelMarabou& model;
     std::unique_ptr<ConjunctionInMarabou> guards;
     std::unique_ptr<MarabouConstraint> guardNegations;
-
-    inline void step_guards() {}
 
 public:
     ActionOpMarabou(const ActionOp& action_op, const ModelMarabou& model_, bool compute_updates = true);
@@ -67,8 +63,6 @@ public:
 
     [[nodiscard]] std::unique_ptr<MarabouConstraint> guard_negation_to_marabou(bool do_locs, StepIndex_type step = 0) const;
 
-    /** @return true if entailed. */
-    [[nodiscard]] std::pair<std::unique_ptr<MarabouConstraint>, bool> guard_to_marabou(const MARABOU_IN_PLAJA::QueryConstructable& query, bool do_locs, StepIndex_type step = 0) const;
     [[nodiscard]] std::pair<std::unique_ptr<MarabouConstraint>, bool> guard_negation_to_marabou(const MARABOU_IN_PLAJA::QueryConstructable& query, bool do_locs, StepIndex_type step = 0) const;
 };
 

@@ -18,13 +18,6 @@ VariableExpression::VariableExpression(const VariableDeclaration& var_decl):
 
 VariableExpression::~VariableExpression() = default;
 
-/* Setter. */
-
-void VariableExpression::set_var(const VariableDeclaration& var_decl) {
-    decl = &var_decl;
-    resultType = var_decl.get_type()->deep_copy_decl_type();
-}
-
 /* Getter. */
 
 const std::string& VariableExpression::get_name() const {
@@ -37,10 +30,10 @@ const std::string& VariableExpression::get_name() const {
 void VariableExpression::assign(StateBase& target, const StateBase* source, const Expression* value) const {
     const auto index = get_index();
     PLAJA_ASSERT(/*0 <= index && */ index < target.size())
-    if (resultType->is_floating_type()) { target.assign_float<true>(index, value->evaluateFloating(source)); }
+    if (resultType->is_floating_type()) { target.assign_float(index, value->evaluateFloating(source)); }
     else {
         PLAJA_ASSERT(resultType->is_integer_type() or resultType->is_boolean_type())
-        target.assign_int<true>(index, value->evaluateInteger(source));
+        target.assign_int(index, value->evaluateInteger(source));
     }
     PLAJA_ASSERT(target.is_valid())
 }

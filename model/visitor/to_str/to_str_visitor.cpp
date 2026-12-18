@@ -21,7 +21,6 @@
 #include "model/ast/destination.h"
 #include "model/ast/edge.h"
 #include "model/ast/location.h"
-#include "model/ast/metadata.h"
 #include "model/ast/property.h"
 #include "model/ast/property_interval.h"
 #include "model/ast/reward_bound.h"
@@ -105,11 +104,6 @@ namespace TO_STR_VISITOR {
         rlt->append(str);
     }
 
-    inline void append_ast_if(std::unique_ptr<std::string>& rlt, const AstElement* ast_element) {
-        if (not ast_element) { return; }
-        TO_STR_VISITOR::append_str(rlt, PLAJA_UTILS::spaceString + *ToStrVisitor::to_str(*ast_element));
-    }
-
 }
 
 /**********************************************************************************************************************/
@@ -152,7 +146,6 @@ void ToStrVisitor::visit(const Destination* destination) {
         TO_STR_VISITOR::append_str(rlt, *rlt_tmp);
 
     }
-    //JSON_ITERATOR_IF(destination->assignmentIterator(), JANI::ASSIGNMENTS, destination->get_number_assignments())
 
     TO_STR_VISITOR::append_str(rlt, " }");
 }

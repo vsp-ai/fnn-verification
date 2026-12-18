@@ -10,7 +10,6 @@
 
 #include <memory>
 #include "model/ast/ast_element.h"
-#include "model/ast/commentable.h"
 
 // forward declaration:
 class Expression;
@@ -22,7 +21,7 @@ class StateValues;
 /**
  * Location substructure.
  */
-class TransientValue: public AstElement, public Commentable {
+class TransientValue: public AstElement {
 private:
     std::unique_ptr<LValueExpression> ref;
     std::unique_ptr<Expression> value;
@@ -39,12 +38,6 @@ public:
     [[nodiscard]] inline const LValueExpression* get_ref() const { return ref.get(); }
     inline Expression* get_value() { return value.get(); }
     [[nodiscard]] inline const Expression* get_value() const { return value.get(); }
-
-    /**
-     * Deep copy of an transient-value.
-     * @return
-     */
-    [[nodiscard]] std::unique_ptr<TransientValue> deepCopy() const;
 
     void evaluate(const StateBase* source, StateBase* target) const;
 

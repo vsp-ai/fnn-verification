@@ -33,11 +33,6 @@ public:
 
     inline void set_op(BinaryOpExpression::BinaryOp op_new) { op = op_new; }
 
-    inline void set_sub(std::unique_ptr<Expression>&& sub, std::size_t index) {
-        PLAJA_ASSERT(index < subExpressions.size())
-        subExpressions[index] = std::move(sub);
-    }
-
     /* Getter. */
 
     [[nodiscard]] inline BinaryOpExpression::BinaryOp get_op() const { return op; }
@@ -45,11 +40,6 @@ public:
     [[nodiscard]] inline std::size_t get_size() const { return subExpressions.size(); }
 
     [[nodiscard]] inline const Expression* get_sub(std::size_t index) const {
-        PLAJA_ASSERT(index < get_size())
-        return subExpressions[index].get();
-    }
-
-    [[nodiscard]] inline Expression* get_sub(std::size_t index) {
         PLAJA_ASSERT(index < get_size())
         return subExpressions[index].get();
     }
@@ -75,10 +65,6 @@ public:
     [[nodiscard]] std::unique_ptr<NaryExpression> deep_copy() const;
 
     [[nodiscard]] std::unique_ptr<NaryExpression> move();
-
-    [[nodiscard]] std::list<std::unique_ptr<Expression>> split() const;
-
-    [[nodiscard]] std::list<std::unique_ptr<Expression>> move_to_split();
 
 };
 

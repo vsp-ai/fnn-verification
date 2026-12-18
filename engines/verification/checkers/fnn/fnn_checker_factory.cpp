@@ -15,7 +15,7 @@
 #include "engines/verification/smt/model_z3_pa.h"
 
 namespace PLAJA_OPTION_DEFAULT {
-    const std::string fnn_sat("z3"); // NOLINT(cert-err58-cpp)
+    const std::string fnn_sat("smt"); // NOLINT(cert-err58-cpp)
     const std::string incremental_pb_granularity("label"); // NOLINT(cert-err58-cpp)
     const std::string pb_int_encoding("binary"); // NOLINT(cert-err58-cpp)
 }
@@ -45,10 +45,10 @@ namespace PLAJA_OPTION {
         }
 
         const std::unordered_map<std::string, FNN_CHECKER::FnnSatMode> stringToFnnSatMode { // NOLINT(cert-err58-cpp)
-            { "pb-constraint", FNN_CHECKER::FnnSatMode::PB_CONSTRAINT },
-            { "z3",            FNN_CHECKER::FnnSatMode::Z3 },
+            { "pseudo_boolean", FNN_CHECKER::FnnSatMode::PSEUDO_BOOLEAN },
+            { "smt",            FNN_CHECKER::FnnSatMode::SMT },
 #ifdef SUPPORT_GUROBI
-            { "milp",          FNN_CHECKER::FnnSatMode::MILP },
+            { "milp",           FNN_CHECKER::FnnSatMode::MILP },
 #endif
         };
 
@@ -76,11 +76,8 @@ std::unique_ptr<PolicyChecker> FNN_CHECKER::construct_checker(const Jani2FNN& ja
     if (pb_int_encoding != "binary" and pb_int_encoding != "thermometer" and pb_int_encoding != "onehot") {
         throw ConstructorException("--pb-int-encoding must be binary, thermometer or onehot");
     }
-    if (use_incremental_pb and fnn_sat_mode != FNN_CHECKER::FnnSatMode::PB_CONSTRAINT) {
-        throw ConstructorException("--use-incremental-pb requires --fnn-sat pb-constraint");
-    }
-    if (use_incremental_pb and (PLAJA_GLOBAL::doSelectionTest or PLAJA_GLOBAL::doNNApplicabilityTest)) {
-        throw ConstructorException("incremental PB supports full transition TSAT queries only; disable compile-time selection and NN-applicability tests");
+    if (use_incremental_pb and fnn_sat_mode != FNN_CHECKER::FnnSatMode::PSEUDO_BOOLEAN) {
+        throw ConstructorException("--use-incremental-pb requires --fnn-sat pseudo_boolean");
     }
     if (use_incremental_pb) { // The incremental formula fixes the source location for the successor copy.
         const auto& model_info = config.get_sharable<ModelZ3>(PLAJA::SharableKey::MODEL_Z3)->get_model_info();
@@ -90,8 +87,8 @@ std::unique_ptr<PolicyChecker> FNN_CHECKER::construct_checker(const Jani2FNN& ja
     }
 
     switch (fnn_sat_mode) {
-        case FNN_CHECKER::FnnSatMode::Z3: { return std::unique_ptr<PolicyChecker>(new FnnCheckerZ3(jani_2_fnn, config)); }
-        case FNN_CHECKER::FnnSatMode::PB_CONSTRAINT: { return std::unique_ptr<PolicyChecker>(new FnnCheckerPB(jani_2_fnn, config)); }
+        case FNN_CHECKER::FnnSatMode::SMT: { return std::unique_ptr<PolicyChecker>(new FnnCheckerZ3(jani_2_fnn, config)); }
+        case FNN_CHECKER::FnnSatMode::PSEUDO_BOOLEAN: { return std::unique_ptr<PolicyChecker>(new FnnCheckerPB(jani_2_fnn, config)); }
 #ifdef SUPPORT_GUROBI
         case FNN_CHECKER::FnnSatMode::MILP: { return std::unique_ptr<PolicyChecker>(new FnnCheckerMilp(jani_2_fnn, config)); }
 #endif

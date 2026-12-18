@@ -78,29 +78,19 @@ bool PaStateBase::is_same_location_state(const StateBase& concrete_state) const 
 
 }
 
-bool PaStateBase::agree(const StateBase& concrete_state, PredicateIndex_type pred_index) const {
-
-    PLAJA_ASSERT(is_set(pred_index))
-
-    return predicate_value(pred_index) == get_predicate(pred_index).evaluate_integer(concrete_state);
-
-}
-
 bool PaStateBase::is_same_predicate_state_sub(const StateBase& concrete_state, PredicateIndex_type start_index) const { // NOLINT(misc-no-recursion)
 
     for (auto pred_it = PredicateStateIterator(*this, start_index); !pred_it.end(); ++pred_it) {
-        PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or pred_it.is_set()) // expected
+        PLAJA_ASSERT(pred_it.is_set()) // expected
 
-        if (not PLAJA_GLOBAL::lazyPA or pred_it.is_set()) {
-            if (pred_it.predicate_value() != pred_it.predicate().evaluate_integer(concrete_state)) {
-                STMT_IF_DEBUG(
-                    if (PLAJA_GLOBAL::do_additional_outputs()) {
-                        PLAJA_LOG_DEBUG(PLAJA_UTILS::string_f("Predicate %i does not evaluate to %i.", pred_it.predicate_index(), pred_it.predicate_value()))
-                        pred_it.predicate().dump();
-                    }
-                )
-                return false;
-            }
+        if (pred_it.predicate_value() != pred_it.predicate().evaluate_integer(concrete_state)) {
+            STMT_IF_DEBUG(
+                if (PLAJA_GLOBAL::do_additional_outputs()) {
+                    PLAJA_LOG_DEBUG(PLAJA_UTILS::string_f("Predicate %i does not evaluate to %i.", pred_it.predicate_index(), pred_it.predicate_value()))
+                    pred_it.predicate().dump();
+                }
+            )
+            return false;
         }
 
     }
@@ -137,129 +127,125 @@ std::pair<StateValues, StateValues> PaStateBase::compute_bounds(const class Mode
     // tighten
     for (auto pred_it = PredicateStateIterator(*this, 0); !pred_it.end(); ++pred_it) {
 
-        PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or pred_it.is_set()) // expected
+        PLAJA_ASSERT(pred_it.is_set()) // expected
 
-        if (not PLAJA_GLOBAL::lazyPA or pred_it.is_set()) {
+        auto bound = RetrieveVariableBound::retrieve_bound(pred_it.predicate());
+        PLAJA_ASSERT_EXPECT(bound) // So far we only use predicates that are bounds.
 
-            auto bound = RetrieveVariableBound::retrieve_bound(pred_it.predicate());
-            PLAJA_ASSERT_EXPECT(bound) // So far we only use predicates that are bounds.
+        if (not bound) { continue; }
 
-            if (not bound) { continue; }
+        if (not pred_it.predicate_value()) { bound->negate(); }
 
-            if (not pred_it.predicate_value()) { bound->negate(); }
+        const auto state_index = bound->get_state_index();
+        const auto& value = bound->get_value();
 
-            const auto state_index = bound->get_state_index();
-            const auto& value = bound->get_value();
+        if (model_info.is_integer(state_index)) {
 
-            if (model_info.is_integer(state_index)) {
+            switch (bound->get_op()) {
 
-                switch (bound->get_op()) {
-
-                    case BinaryOpExpression::EQ: {
-                        PLAJA_ASSERT(value.is_integer())
-                        const auto value_int = value.evaluate_integer_const();
-                        PLAJA_ASSERT(lower_bounds.get_int(state_index) <= value_int)
-                        PLAJA_ASSERT(value_int <= upper_bounds.get_int(state_index))
-                        lower_bounds.set_int(state_index, value_int);
-                        upper_bounds.set_int(state_index, value_int);
-                        break;
-                    }
-
-                    case BinaryOpExpression::NE: {
-                        PLAJA_ABORT // Not expected, not supported.
-                    }
-
-                    case BinaryOpExpression::LT: {
-                        PLAJA::integer value_int; // NOLINT(*-init-variables)
-                        if (value.is_integer()) {
-                            value_int = value.evaluate_integer_const() - 1;
-                        } else if (value.evaluates_integer_const()) {
-                            value_int = value.round()->evaluate_integer_const() - 1;
-                        } else {
-                            value_int = value.floor()->evaluate_integer_const();
-                        }
-                        if (value_int < upper_bounds.get_int(state_index)) { upper_bounds.set_int(state_index, value_int); }
-                        break;
-                    }
-
-                    case BinaryOpExpression::LE: {
-                        PLAJA::integer value_int; // NOLINT(*-init-variables)
-                        if (value.is_integer()) {
-                            value_int = value.evaluate_integer_const();
-                        } else if (value.evaluates_integer_const()) {
-                            value_int = value.round()->evaluate_integer_const();
-                        } else {
-                            value_int = value.floor()->evaluate_integer_const();
-                        }
-                        if (value_int < upper_bounds.get_int(state_index)) { upper_bounds.set_int(state_index, value_int); }
-                        break;
-                    }
-
-                    case BinaryOpExpression::GT: {
-                        PLAJA::integer value_int; // NOLINT(*-init-variables)
-                        if (value.is_integer()) {
-                            value_int = value.evaluate_integer_const() + 1;
-                        } else if (value.evaluates_integer_const()) {
-                            value_int = value.round()->evaluate_integer_const() + 1;
-                        } else {
-                            value_int = value.ceil()->evaluate_integer_const();
-                        }
-                        if (value_int > lower_bounds.get_int(state_index)) { lower_bounds.set_int(state_index, value_int); }
-                        break;
-                    }
-
-                    case BinaryOpExpression::GE: {
-                        PLAJA::integer value_int; // NOLINT(*-init-variables)
-                        if (value.is_integer()) {
-                            value_int = value.evaluate_integer_const();
-                        } else if (value.evaluates_integer_const()) {
-                            value_int = value.round()->evaluate_integer_const();
-                        } else {
-                            value_int = value.ceil()->evaluate_integer_const();
-                        }
-                        if (value_int > lower_bounds.get_int(state_index)) { lower_bounds.set_int(state_index, value_int); }
-                        break;
-                    }
-
-                    default: { PLAJA_ABORT }
+                case BinaryOpExpression::EQ: {
+                    PLAJA_ASSERT(value.is_integer())
+                    const auto value_int = value.evaluate_integer_const();
+                    PLAJA_ASSERT(lower_bounds.get_int(state_index) <= value_int)
+                    PLAJA_ASSERT(value_int <= upper_bounds.get_int(state_index))
+                    lower_bounds.set_int(state_index, value_int);
+                    upper_bounds.set_int(state_index, value_int);
+                    break;
                 }
 
-            } else {
-
-                switch (bound->get_op()) {
-
-                    case BinaryOpExpression::EQ: {
-                        const auto value_float = value.evaluate_floating_const();
-                        PLAJA_ASSERT(lower_bounds.get_float(state_index) <= value_float)
-                        PLAJA_ASSERT(value_float <= upper_bounds.get_float(state_index))
-                        lower_bounds.set_float(state_index, value_float);
-                        upper_bounds.set_float(state_index, value_float);
-                        break;
-                    }
-
-                    case BinaryOpExpression::NE: {
-                        PLAJA_ABORT // Not expected, not supported.
-                    }
-
-                    case BinaryOpExpression::LT:
-                    case BinaryOpExpression::LE: {
-                        const auto value_float = value.evaluate_floating_const();
-                        if (value_float < upper_bounds.get_float(state_index)) { upper_bounds.set_float(state_index, value_float); }
-                        break;
-                    }
-
-                    case BinaryOpExpression::GT:
-                    case BinaryOpExpression::GE: {
-                        const auto value_float = value.evaluate_floating_const();
-                        if (value_float > lower_bounds.get_float(state_index)) { lower_bounds.set_float(state_index, value_float); }
-                        break;
-                    }
-
-                    default: { PLAJA_ABORT }
-
+                case BinaryOpExpression::NE: {
+                    PLAJA_ABORT // Not expected, not supported.
                 }
+
+                case BinaryOpExpression::LT: {
+                    PLAJA::integer value_int; // NOLINT(*-init-variables)
+                    if (value.is_integer()) {
+                        value_int = value.evaluate_integer_const() - 1;
+                    } else if (value.evaluates_integer_const()) {
+                        value_int = value.round()->evaluate_integer_const() - 1;
+                    } else {
+                        value_int = value.floor()->evaluate_integer_const();
+                    }
+                    if (value_int < upper_bounds.get_int(state_index)) { upper_bounds.set_int(state_index, value_int); }
+                    break;
+                }
+
+                case BinaryOpExpression::LE: {
+                    PLAJA::integer value_int; // NOLINT(*-init-variables)
+                    if (value.is_integer()) {
+                        value_int = value.evaluate_integer_const();
+                    } else if (value.evaluates_integer_const()) {
+                        value_int = value.round()->evaluate_integer_const();
+                    } else {
+                        value_int = value.floor()->evaluate_integer_const();
+                    }
+                    if (value_int < upper_bounds.get_int(state_index)) { upper_bounds.set_int(state_index, value_int); }
+                    break;
+                }
+
+                case BinaryOpExpression::GT: {
+                    PLAJA::integer value_int; // NOLINT(*-init-variables)
+                    if (value.is_integer()) {
+                        value_int = value.evaluate_integer_const() + 1;
+                    } else if (value.evaluates_integer_const()) {
+                        value_int = value.round()->evaluate_integer_const() + 1;
+                    } else {
+                        value_int = value.ceil()->evaluate_integer_const();
+                    }
+                    if (value_int > lower_bounds.get_int(state_index)) { lower_bounds.set_int(state_index, value_int); }
+                    break;
+                }
+
+                case BinaryOpExpression::GE: {
+                    PLAJA::integer value_int; // NOLINT(*-init-variables)
+                    if (value.is_integer()) {
+                        value_int = value.evaluate_integer_const();
+                    } else if (value.evaluates_integer_const()) {
+                        value_int = value.round()->evaluate_integer_const();
+                    } else {
+                        value_int = value.ceil()->evaluate_integer_const();
+                    }
+                    if (value_int > lower_bounds.get_int(state_index)) { lower_bounds.set_int(state_index, value_int); }
+                    break;
+                }
+
+                default: { PLAJA_ABORT }
             }
 
+        } else {
+
+            switch (bound->get_op()) {
+
+                case BinaryOpExpression::EQ: {
+                    const auto value_float = value.evaluate_floating_const();
+                    PLAJA_ASSERT(lower_bounds.get_float(state_index) <= value_float)
+                    PLAJA_ASSERT(value_float <= upper_bounds.get_float(state_index))
+                    lower_bounds.set_float(state_index, value_float);
+                    upper_bounds.set_float(state_index, value_float);
+                    break;
+                }
+
+                case BinaryOpExpression::NE: {
+                    PLAJA_ABORT // Not expected, not supported.
+                }
+
+                case BinaryOpExpression::LT:
+                case BinaryOpExpression::LE: {
+                    const auto value_float = value.evaluate_floating_const();
+                    if (value_float < upper_bounds.get_float(state_index)) { upper_bounds.set_float(state_index, value_float); }
+                    break;
+                }
+
+                case BinaryOpExpression::GT:
+                case BinaryOpExpression::GE: {
+                    const auto value_float = value.evaluate_floating_const();
+                    if (value_float > lower_bounds.get_float(state_index)) { lower_bounds.set_float(state_index, value_float); }
+                    break;
+                }
+
+                default: { PLAJA_ABORT }
+
+            }
         }
 
     }
@@ -282,9 +268,7 @@ std::unique_ptr<PaStateValues> PaStateBase::to_pa_state_values(bool do_locs) con
 
     /* Predicates. */
     for (auto pred_it = init_pred_state_it(); !pred_it.end(); ++pred_it) {
-        if (not PLAJA_GLOBAL::lazyPA or pred_it.is_set()) {
-            pa_state_values->set_predicate_value(pred_it.predicate_index(), pred_it.predicate_value());
-        }
+        pa_state_values->set_predicate_value(pred_it.predicate_index(), pred_it.predicate_value());
     }
 
     return pa_state_values;
@@ -293,44 +277,11 @@ std::unique_ptr<PaStateValues> PaStateBase::to_pa_state_values(bool do_locs) con
 void PaStateBase::to_location_state(StateValues& location_state) const {
     PLAJA_ASSERT(location_state.size() == numLocations)
 
-    location_state.refresh_written_to(); // to suppress double assignments errors
-
     for (auto loc_it = init_loc_state_it(); !loc_it.end(); ++loc_it) {
-        location_state.assign_int<false>(loc_it.location_index(), loc_it.location_value());
+        location_state.assign_int(loc_it.location_index(), loc_it.location_value());
     }
 
 }
-
-#ifndef NDEBUG
-
-std::size_t PaStateBase::get_number_of_set_predicates() const {
-
-    std::size_t counter = 0;
-
-    for (auto it = init_pred_state_it(); !it.end(); ++it) { counter += it.is_set(); }
-
-    return counter;
-
-}
-
-StateValues PaStateBase::to_state_values() const {
-    StateValues state_values(numLocations + numPredicates);
-
-    /* Locations. */
-    for (auto it = init_loc_state_it(); !it.end(); ++it) {
-        state_values.assign_int(it.location_index(), it.location_value());
-    }
-
-    /* Predicates. */
-    VariableIndex_type state_index = numLocations;
-    for (auto it = init_pred_state_it(); !it.end(); ++it) {
-        state_values.assign_int(state_index++, it.predicate_value());
-    }
-
-    return state_values;
-}
-
-#endif
 
 std::unique_ptr<Expression> PaStateBase::to_array_value(const Model* model, bool add_entailment) const {
 
@@ -357,7 +308,6 @@ std::unique_ptr<Expression> PaStateBase::to_array_value(const Model* model, bool
 
             } else {
 
-                PLAJA_ASSERT(not PLAJA_GLOBAL::lazyPA or PA::is_unknown(it.predicate_value())) // Value should be properly initialized for lazy PA.
                 return "U";
 
             }

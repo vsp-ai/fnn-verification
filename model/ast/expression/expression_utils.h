@@ -17,7 +17,6 @@ namespace PLAJA_EXPRESSION {
     [[nodiscard]] extern std::unique_ptr<Expression> make_int(PLAJA::integer value);
     [[nodiscard]] extern std::unique_ptr<Expression> make_real(PLAJA::floating value);
 
-    [[nodiscard]] extern std::unique_ptr<ConstantValueExpression> make_bool_value(bool value);
     [[nodiscard]] extern std::unique_ptr<ConstantValueExpression> make_int_value(PLAJA::integer value);
     [[nodiscard]] extern std::unique_ptr<ConstantValueExpression> make_real_value(PLAJA::floating value);
 

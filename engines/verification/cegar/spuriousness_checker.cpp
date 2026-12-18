@@ -53,8 +53,7 @@ inline void SpuriousnessChecker::add_relevant_pred_split(SpuriousnessResult& spu
 void SpuriousnessChecker::add_violated_predicates(SpuriousnessResult& spuriousness_result, const AbstractState& abstract_state, const StateBase& state) {
     for (auto it = abstract_state.init_pred_state_iterator(); !it.end(); ++it) {
         const auto& predicate = it.predicate();
-        PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or it.is_set())
-        if constexpr (PLAJA_GLOBAL::lazyPA) { if (not it.is_set()) { continue; } }
+        PLAJA_ASSERT(it.is_set())
         if (it.predicate_value() != predicate.evaluate_integer(state)) {
             PLAJA_ASSERT(not predicate.is_constant())
             PLAJA_ASSERT(TO_NORMALFORM::normalize_and_split(predicate, true).size() == 1)

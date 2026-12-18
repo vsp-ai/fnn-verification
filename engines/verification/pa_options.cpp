@@ -11,9 +11,6 @@ namespace PLAJA_OPTION {
 
     // (Policy) Predicate Abstraction
     const std::string explicit_initial_state_enum("explicit-initial-state-enum"); // NOLINT(cert-err58-cpp)
-#ifndef PA_ONLY_REACHABLE
-    const std::string pa_state_reachability("pa-state-reachability"); // NOLINT(cert-err58-cpp)
-#endif
     const std::string inc_op_app_test("inc-op-app-test"); // NOLINT(cert-err58-cpp)
     const std::string query_per_branch("query-per-branch"); // NOLINT(cert-err58-cpp)
     const std::string pa_app_cache("pa-app-cache"); // NOLINT(cert-err58-cpp)
@@ -35,10 +32,6 @@ namespace PLAJA_OPTION {
     const std::string policy_interpolation("policy-interpolation"); // NOLINT(cert-err58-cpp)
     const std::string fnn_wp("fnn-wp"); // NOLINT(cert-err58-cpp)
     const std::string contextual_wp("contextual-wp"); // NOLINT(cert-err58-cpp)
-    FIELD_IF_LAZY_PA(const std::string lazy_pa_state("lazy-pa-state");) // NOLINT(cert-err58-cpp)
-    FIELD_IF_LAZY_PA(const std::string lazy_pa_app("lazy-pa-app");) // NOLINT(cert-err58-cpp)
-    FIELD_IF_LAZY_PA(const std::string lazy_pa_sel("lazy-pa-sel");) // NOLINT(cert-err58-cpp)
-    FIELD_IF_LAZY_PA(const std::string lazy_pa_target("lazy-pa-target");) // NOLINT(cert-err58-cpp)
     const std::string add_guards("add_guards"); // NOLINT(cert-err58-cpp)
     const std::string add_predicates("add_predicates"); // NOLINT(cert-err58-cpp)
     const std::string exclude_entailments("exclude_entailments"); // NOLINT(cert-err58-cpp)

@@ -44,8 +44,6 @@ namespace SEARCH_SPACE_PA {
 
         [[nodiscard]] SourceNode* get_and_cache_source_node(const AbstractState& src);
 
-        [[nodiscard]] UpdateOpNode* get_and_cache_update_op(const AbstractState& src, UpdateOpID_type update_op_id);
-
         [[nodiscard]] virtual SourceNode* get_source_node(const AbstractState& src) = 0;
 
         [[nodiscard]] virtual UpdateOpNode* get_update_op(const AbstractState& src, UpdateOpID_type update_op_id) = 0;

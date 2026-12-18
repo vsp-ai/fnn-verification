@@ -177,17 +177,11 @@ ActionLabel_type MARABOU_IN_PLAJA::SuccessorGenerator::get_action_label(ActionOp
 
 /**********************************************************************************************************************/
 
-void MARABOU_IN_PLAJA::SuccessorGenerator::add_guard(MARABOU_IN_PLAJA::QueryConstructable& query, ActionOpID_type op_id, bool do_locs, StepIndex_type step) const { get_action_op(op_id).add_guard(query, do_locs, step); }
-
-void MARABOU_IN_PLAJA::SuccessorGenerator::add_update(MARABOU_IN_PLAJA::QueryConstructable& query, ActionOpID_type op_id, UpdateIndex_type update, bool do_locs, bool do_copy, StepIndex_type step) const { get_action_op(op_id).add_update(query, update, do_locs, do_copy, step); }
-
 void MARABOU_IN_PLAJA::SuccessorGenerator::add_action_op(MARABOU_IN_PLAJA::QueryConstructable& query, ActionOpID_type op_id, UpdateIndex_type update, bool do_locs, bool do_copy, StepIndex_type step) const {
     const auto& action_op = get_action_op(op_id);
     action_op.add_guard(query, do_locs, step);
     action_op.add_update(query, update, do_locs, do_copy, step);
 }
-
-void MARABOU_IN_PLAJA::SuccessorGenerator::add_guard_disjunction(MARABOU_IN_PLAJA::QueryConstructable& query, ActionLabel_type label, StepIndex_type step) const { guards_to_marabou(label, step)->move_to_query(query); }
 
 std::unique_ptr<MarabouConstraint> MARABOU_IN_PLAJA::SuccessorGenerator::guards_to_marabou(ActionLabel_type label, StepIndex_type step) const {
     std::unique_ptr<DisjunctionInMarabou> disjunction(new DisjunctionInMarabou(model->get_context()));

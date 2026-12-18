@@ -25,7 +25,6 @@ public:
     ~SplitEquality() override;
     DELETE_CONSTRUCTOR(SplitEquality)
 
-    static void split_equality(std::unique_ptr<AstElement>& ast_elem, Mode mode);
     static void split_equality(std::unique_ptr<Expression>& expr, Mode mode);
 };
 

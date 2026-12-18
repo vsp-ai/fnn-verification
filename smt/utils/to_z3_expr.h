@@ -30,9 +30,7 @@ struct ToZ3Expr {
     inline void set(z3::expr primary_) { primary = std::move(primary_); }
     inline z3::expr release() { PLAJA_ASSERT(has_primary()) return std::move(primary); }
     inline z3::expr release_auxiliary() { PLAJA_ASSERT(has_auxiliary()) return std::move(auxiliary); }
-    void conjunct_primary(const z3::expr& prim);
     void conjunct_auxiliary(const z3::expr& aux);
-    void conjunct(const ToZ3Expr& to_z3_expr);
     [[nodiscard]] z3::expr to_conjunction() const;
 };
 

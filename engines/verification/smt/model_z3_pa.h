@@ -22,7 +22,7 @@ class ModelZ3PA: public ModelZ3 {
 
 private:
     // state info for underlying abstraction model: locations and predicates
-    std::unique_ptr<PaStateValues> paInitialState; // of locations and predicates for "first" initial state (*warning* does not fulfill closure under lazy pa)
+    std::unique_ptr<PaStateValues> paInitialState; // of locations and predicates for "first" initial state
     std::vector<Range_type> ranges; // ranges, i.e, the domain size for bounded integers and booleans, note: *int* is legacy due to IntPacker from FD
 
     // predicates ...
@@ -52,8 +52,6 @@ public:
 
     [[nodiscard]] std::unique_ptr<PaStateValues> compute_abstract_state_values(const StateValues& concrete_state) const;
 
-    [[nodiscard]] inline const std::vector<Range_type>& get_ranges() const { return ranges; }
-
     // predicates ...
     [[nodiscard]] inline const z3::expr& get_predicate_z3(PredicateIndex_type pred_index, StepIndex_type step) const {
         PLAJA_ASSERT(pred_index < get_predicates_z3(step).size())
@@ -61,8 +59,6 @@ public:
     }
 
     [[nodiscard]] inline const z3::expr& get_src_predicate(PredicateIndex_type index) const { return get_predicate_z3(index, 0); }
-
-    [[nodiscard]] inline const z3::expr& get_target_predicate(PredicateIndex_type index) const { return get_predicate_z3(index, 1); }
 
     [[nodiscard]] const ActionOpPA& get_action_op_pa(ActionOpID_type op_id) const;
 

@@ -21,7 +21,6 @@
 #include "model/ast/destination.h"
 #include "model/ast/edge.h"
 #include "model/ast/location.h"
-#include "model/ast/metadata.h"
 #include "model/ast/property.h"
 #include "model/ast/property_interval.h"
 #include "model/ast/reward_bound.h"

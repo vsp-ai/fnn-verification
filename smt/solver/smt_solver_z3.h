@@ -149,14 +149,6 @@ namespace Z3_IN_PLAJA {
             return rlt;
         }
 
-        inline bool check_push_pop(const z3::expr_vector& v) {
-            push();
-            add(v);
-            const bool rlt = check();
-            pop();
-            return rlt;
-        }
-
         inline bool check_pop() {
             const bool rlt = check();
             pop();

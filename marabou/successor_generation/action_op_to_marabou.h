@@ -33,8 +33,6 @@ public:
     virtual ~UpdateToMarabou();
     DELETE_CONSTRUCTOR(UpdateToMarabou)
 
-    [[nodiscard]] inline const Update& _concrete() const { return update; }
-
     [[nodiscard]] std::unordered_set<VariableIndex_type> collect_updated_state_indexes(bool include_locs = true) const;
 
     [[nodiscard]] std::unique_ptr<ConjunctionInMarabou> to_marabou_loc(const StateIndexesInMarabou& src_vars, const StateIndexesInMarabou& target_vars, bool do_copy) const;
@@ -61,7 +59,6 @@ public:
     [[nodiscard]] ActionLabel_type _action_label() const;
     [[nodiscard]] ActionOpID_type _op_id() const;
 
-    [[nodiscard]] inline std::size_t size() const { return updates.size(); }
     [[nodiscard]] inline const UpdateToMarabou& get_update(UpdateIndex_type index) const { PLAJA_ASSERT(index < updates.size()) return *updates[index]; }
 
     [[nodiscard]] std::unique_ptr<ConjunctionInMarabou> guard_to_marabou_loc(const StateIndexesInMarabou& vars) const;

@@ -148,7 +148,7 @@ bool Z3_IN_PLAJA::SMTSolver::handle_unknown() {
 void Z3_IN_PLAJA::SMTSolver::reset() {
     PUSH_LAP_IF(sharedStatistics, PLAJA::StatsDouble::TIME_Z3_RESET)
 
-    solver.reset(); // = z3::solver(solver.ctx());
+    solver.reset();
     PLAJA_ASSERT(not pushedAssertions.empty())
     auto it = pushedAssertions.begin();
     const auto end = pushedAssertions.end();

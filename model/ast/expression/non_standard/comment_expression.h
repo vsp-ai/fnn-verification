@@ -24,11 +24,6 @@ public:
     ~CommentExpression() override;
     DELETE_CONSTRUCTOR(CommentExpression)
 
-    /* Construction. */
-    inline void set(std::string str) { comment = std::move(str); }
-
-    inline void append(const std::string& str) { comment += str; }
-
     /* Getter. */
     [[nodiscard]] inline const std::string& get_comment() const { return comment; }
 

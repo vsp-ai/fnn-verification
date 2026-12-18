@@ -28,18 +28,7 @@ void Properties::set_property(std::unique_ptr<Property>&& property, std::size_t 
     properties[index] = std::move(property);
 }
 
-void Properties::set_property(Property& property, std::size_t index) { set_property(property.deepCopy(), index); }
-
 //
-
-std::unique_ptr<Properties> Properties::deepCopy() const {
-    std::unique_ptr<Properties> copy(new Properties());
-    // properties
-    copy->reserve(get_number_properties());
-    for (auto property_it = propertyIterator(); !property_it.end(); ++property_it) { copy->add_property(property_it->deepCopy()); }
-    //
-    return copy;
-}
 
 void Properties::accept(AstVisitor* ast_visitor) { ast_visitor->visit(this); }
 void Properties::accept(AstVisitorConst* ast_visitor) const { ast_visitor->visit(this); }

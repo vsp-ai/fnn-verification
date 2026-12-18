@@ -56,8 +56,6 @@ public:
 
     [[nodiscard]] PA::EntailmentValueType entailment_value(PredicateIndex_type pred_index) const override;
 
-    FCT_IF_DEBUG(inline void drop_entailment_information() { parent = nullptr; })
-
     /******************************************************************************************************************/
 
     class LocationStateIterator final: public PaStateBase::LocationStateIterator {

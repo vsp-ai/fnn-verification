@@ -40,14 +40,14 @@ std::unique_ptr<Model> Parser::parse(const std::string* filename) {
     current_directory_path = PLAJA_UTILS::extract_directory_path(*filename);
 
     // parse to ast
-#ifdef NEDBUG
+#ifdef NDEBUG
     try {
 #endif
     std::unique_ptr<Model> model = parse_Model(input_j);
     check_constants();
     RestrictionsChecker::check_restrictions(model.get(), false); // check not supported fragment
     return model;
-#ifdef NEDBUG
+#ifdef NDEBUG
     } catch (PlajaException& e) {
         std::cout << "Error while parsing ..." << std::endl;
         std::cout << e.what() << std::endl;
@@ -89,7 +89,7 @@ const nlohmann::json& Parser::load_label(const nlohmann::json& input) {
     PARSER::check_contains(input, JANI::LABEL);
     const auto& label_j = input.at(JANI::LABEL);
     PARSER::check_string(label_j, input);
-    PARSER::throw_parser_exception_if(labels.count(label_j), label_j, input, PARSER::unknown_name);
+    PARSER::throw_parser_exception_if(not labels.count(label_j), label_j, input, PARSER::unknown_name);
     PARSER::check_for_unexpected_element(input, 1);
     return *labels.at(label_j);
 }

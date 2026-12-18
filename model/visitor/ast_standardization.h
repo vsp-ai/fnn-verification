@@ -21,14 +21,11 @@ public:
     DELETE_CONSTRUCTOR(AstStandardization)
 
     static void standardize_ast(std::unique_ptr<AstElement>& ast_elem);
-    static void standardize_ast(Model& ast_elem); // Special support for model, which should not be replaced.
-
 };
 
 namespace AST_STANDARDIZATION {
     extern void standardize_ast(std::unique_ptr<AstElement>& ast_elem);
     extern std::unique_ptr<AstElement> standardize_ast(const AstElement& ast_elem);
-    extern void standardize_ast(Model& model);
 }
 
 #endif //PLAJA_AST_STANDARDIZATION_H

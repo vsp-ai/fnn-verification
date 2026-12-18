@@ -52,7 +52,6 @@ HeuristicValue_type SearchPAPath::search_path(StateID_type src_id) {
         searchSpace->compute_goal_path_states();
         return searchSpace->get_node_info(src_id).get_goal_distance();
     } else { // Set dead ends.
-        /* while (not frontier->empty()) { searchSpace->compute_dead_ends_backwards(frontier->pop()); } */
         PLAJA_ABORT; // Do not expect that to happen on the considered benchmarks.
         return HEURISTIC::deadEnd;
     }

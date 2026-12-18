@@ -168,17 +168,6 @@ bool NNChecker::check_() {
 
 }
 
-bool NNChecker::check_relaxed() {
-
-    const bool rlt = solverMarabou->check_relaxed();
-
-    if constexpr (PLAJA_GLOBAL::reuseSolutions) { save_solution_if(rlt); }
-
-    solverMarabou->reset();
-
-    return rlt;
-}
-
 
 /***********************************************************************************************************************/
 

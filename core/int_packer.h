@@ -5,7 +5,6 @@
 
 #include <vector>
 #include <cstdlib>
-#include "core/exception/runtime_exception.h" // plaja add-on
 #include "core/utils/utils.h" // plaja add-on
 
 /*
@@ -87,11 +86,7 @@ public:
         return PLAJA_UTILS::cast_numeric<Value_type>(value_unsigned) + lowerBounds[var];
     }
 
-    FCT_IF_RUNTIME_CHECKS(std::string gen_runtime_error_str(Var_type var, Value_type value) const;)
-
     inline void set(Bin* buffer, Var_type var, Value_type value) const {
-        // NOTE: Runtime exceptions can be caught to just ignore out of bounds, e.g., in context of abstractions.
-        RUNTIME_ASSERT(lowerBounds[var] <= value && value <= upperBounds[var], gen_runtime_error_str(var, value))
         const Value_type value_unsigned = value - lowerBounds[var];
         PLAJA_ASSERT(PLAJA_UTILS::is_non_negative(value_unsigned))
         var_infos[var].set(buffer, value_unsigned);

@@ -104,35 +104,6 @@ void UpdateMarabou::add(MARABOU_IN_PLAJA::QueryConstructable& query, bool do_loc
 
 }
 
-std::unique_ptr<ConjunctionInMarabou> UpdateMarabou::to_marabou(bool do_locs, bool do_copy, StepIndex_type step) const {
-    PLAJA_ASSERT(model.get_max_num_step() >= step + 1)
-    const auto& src_vars = model.get_state_indexes(step);
-    const auto& target_vars = model.get_state_indexes(step + 1);
-
-    auto assignment_conjunction = std::make_unique<ConjunctionInMarabou>(model.get_context());
-
-    if (do_locs) {
-        PLAJA_ASSERT(not model.ignore_locs())
-
-        to_marabou_loc(src_vars, target_vars, do_copy)->move_to_conjunction(*assignment_conjunction);
-
-    }
-
-    if (step > 0) {
-
-        UpdateToMarabou::to_marabou(src_vars, target_vars, false, false)->move_to_conjunction(*assignment_conjunction);
-
-    } else {
-
-        assignments->add_to_conjunction(*assignment_conjunction);
-
-    }
-
-    if (do_copy) { to_marabou_copy(src_vars, target_vars, false)->move_to_conjunction(*assignment_conjunction); }
-
-    return assignment_conjunction;
-}
-
 /**********************************************************************************************************************/
 
 ActionOpMarabou::ActionOpMarabou(const ActionOp& action_op, const ModelMarabou& model_, bool compute_updates):
@@ -236,35 +207,6 @@ std::unique_ptr<MarabouConstraint> ActionOpMarabou::guard_negation_to_marabou(bo
 }
 
 /**********************************************************************************************************************/
-
-std::pair<std::unique_ptr<MarabouConstraint>, bool> ActionOpMarabou::guard_to_marabou(const MARABOU_IN_PLAJA::QueryConstructable& query, bool do_locs, StepIndex_type step) const {
-
-    DisjunctionConstraintBase::EntailmentValue entailment(DisjunctionConstraintBase::Unknown);
-    std::unique_ptr<MarabouConstraint> optimized_guard(nullptr);
-
-    if (step > 0 or do_locs) {
-        optimized_guard = ActionOpToMarabou::guard_to_marabou(model.get_state_indexes(step), do_locs);
-        std::unique_ptr<MarabouConstraint> optimized_constraint(nullptr);
-        entailment = optimized_guard->optimize_for_query(query, optimized_constraint);
-
-        if (optimized_constraint) {
-            PLAJA_ASSERT(PLAJA_UTILS::is_dynamic_ptr_type<DisjunctionInMarabou>(optimized_guard.get()))
-            PLAJA_ASSERT(entailment == DisjunctionConstraintBase::Unknown)
-            optimized_guard = std::move(optimized_constraint);
-        }
-
-    } else {
-        optimized_guard = guards->optimize_for_query(query, entailment);
-    }
-
-    switch (entailment) {
-        case DisjunctionConstraintBase::Unknown: { return { std::move(optimized_guard), false }; }
-        case DisjunctionConstraintBase::Infeasible: { return { nullptr, false }; }
-        case DisjunctionConstraintBase::Entailed: { return { nullptr, true }; }
-        default: { PLAJA_ABORT }
-    }
-
-}
 
 std::pair<std::unique_ptr<MarabouConstraint>, bool> ActionOpMarabou::guard_negation_to_marabou(const MARABOU_IN_PLAJA::QueryConstructable& query, bool do_locs, StepIndex_type step) const {
 

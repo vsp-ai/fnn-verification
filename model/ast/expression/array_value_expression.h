@@ -24,20 +24,9 @@ public:
 
     void add_element(std::unique_ptr<Expression>&& element);
 
-    /* Setter. */
-    inline void set_element(std::unique_ptr<Expression>&& element, std::size_t index) {
-        PLAJA_ASSERT(index < elements.size())
-        elements[index] = std::move(element);
-    }
-
     /* Getter. */
 
     [[nodiscard]] inline std::size_t get_number_elements() const { return elements.size(); }
-
-    inline Expression* get_element(std::size_t index) {
-        PLAJA_ASSERT(index < elements.size())
-        return elements[index].get();
-    }
 
     [[nodiscard]] inline const Expression* get_element(std::size_t index) const {
         PLAJA_ASSERT(index < elements.size())

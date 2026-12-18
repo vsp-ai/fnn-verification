@@ -55,12 +55,6 @@ std::unordered_set<ConstantIdType> ActionOpBase::collect_op_constants() const {
     return op_constants;
 }
 
-std::unordered_set<VariableIndex_type> ActionOpBase::collect_guard_locs() const {
-    std::unordered_set<VariableIndex_type> guard_locs;
-    for (auto it = locationIterator(); !it.end(); ++it) { guard_locs.insert(it.src()); }
-    return guard_locs;
-}
-
 std::unordered_set<VariableID_type> ActionOpBase::collect_guard_vars() const {
     std::unordered_set<VariableID_type> guard_vars;
     for (auto it = guardIterator(); !it.end(); ++it) { guard_vars.merge(VARIABLES_OF::vars_of(it(), true)); }

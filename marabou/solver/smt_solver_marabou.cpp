@@ -27,8 +27,6 @@ namespace PLAJA_OPTION_DEFAULT {
     const std::string nn_tightening("none"); // NOLINT(cert-err58-cpp)
     const std::string nn_tightening_per_label("none"); // NOLINT(cert-err58-cpp)
 
-    constexpr bool marabouEnumDis(false);
-
 }
 
 namespace PLAJA_OPTION {
@@ -39,20 +37,6 @@ namespace PLAJA_OPTION {
     const std::string learn_conflicts("learn-conflicts"); // NOLINT(cert-err58-cpp)
     const std::string nn_tightening("nn-tightening"); // NOLINT(cert-err58-cpp)
     const std::string nn_tightening_per_label("nn-tightening-per-label"); // NOLINT(cert-err58-cpp)
-
-    extern const std::string marabouEnumDis;
-    extern const std::string perOpAppDis;
-    extern const std::string marabouDoSlackForLabelSel;
-    extern const std::string marabouOptSlackForLabelSel;
-    extern const std::string marabouPreOptDis;
-
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-    const std::string marabouEnumDis("marabou-enum-dis"); // NOLINT(cert-err58-cpp)
-    const std::string perOpAppDis("per-op-app-dis"); // NOLINT(cert-err58-cpp)
-    const std::string marabouDoSlackForLabelSel("marabou-do-slack-for-label-sel"); // NOLINT(cert-err58-cpp)
-    const std::string marabouOptSlackForLabelSel("marabou-opt-slack-for-label-sel"); // NOLINT(cert-err58-cpp)
-    const std::string marabouPreOptDis("marabou-pre-opt-dis"); // NOLINT(cert-err58-cpp)
-#endif
 
     namespace SMT_SOLVER_MARABOU {
 
@@ -87,14 +71,6 @@ namespace PLAJA_OPTION {
             OPTION_PARSER::add_flag(option_parser, PLAJA_OPTION::learn_conflicts);
             OPTION_PARSER::add_option(option_parser, PLAJA_OPTION::nn_tightening, PLAJA_OPTION_DEFAULT::nn_tightening);
             OPTION_PARSER::add_option(option_parser, PLAJA_OPTION::nn_tightening_per_label, PLAJA_OPTION_DEFAULT::nn_tightening_per_label);
-
-            if constexpr (PLAJA_GLOBAL::marabouDisBaselineSupport) {
-                OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::marabouEnumDis, PLAJA_OPTION_DEFAULT::marabouEnumDis);
-                OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::perOpAppDis, PLAJA_OPTION_DEFAULT::perOpAppDis);
-                OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::marabouDoSlackForLabelSel, PLAJA_OPTION_DEFAULT::marabouDoSlackForLabelSel);
-                OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::marabouOptSlackForLabelSel, PLAJA_OPTION_DEFAULT::marabouOptSlackForLabelSel);
-                OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::marabouPreOptDis, PLAJA_OPTION_DEFAULT::marabouPreOptDis);
-            }
 
         }
 
@@ -188,13 +164,6 @@ namespace MARABOU_IN_PLAJA {
     void SMTSolver::add_pl_constraint(const PiecewiseLinearConstraint* pl_constraint) { _query().add_pl_constraint(pl_constraint); }
 
     void SMTSolver::add_disjunction(DisjunctionConstraint* disjunction) {
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-        if (enumDisjunctions) {
-            disjunction->updateConstraintId(nonePlConstraint);
-            disjunctions.emplace_back(disjunction);
-            return;
-        }
-#endif
         _query().add_pl_constraint(disjunction);
     }
 
@@ -208,9 +177,6 @@ namespace MARABOU_IN_PLAJA {
         originalNumVars(parent.get_num_query_vars())
         , originalNumEquations(parent.get_num_equations())
         , originalNumPlConstraints(parent.get_num_pl_constraints())
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-        , originalNumDisjunctions(parent.disjunctions.size())
-#endif
         , unsat(false)
         , learnedConflicts(parent.learnConflicts ? std::make_unique<LearnedConflicts>() : nullptr) {}
 
@@ -228,16 +194,6 @@ namespace MARABOU_IN_PLAJA {
         if (it == tightenedUpperBounds.end()) { tightenedUpperBounds.emplace(var, val_prev); } else { PLAJA_ASSERT(it->second > val_prev) }
     }
 
-    inline void SMTSolver::StackEntry::add_input(MarabouVarIndex_type var) {
-        PLAJA_ASSERT(not std::any_of(additionalInputs.cbegin(), additionalInputs.cend(), [var](MarabouVarIndex_type other) { return var == other; }))
-        additionalInputs.push_back(var);
-    }
-
-    inline void SMTSolver::StackEntry::add_output(MarabouVarIndex_type var) {
-        PLAJA_ASSERT(not std::any_of(additionalOutputs.cbegin(), additionalOutputs.cend(), [var](MarabouVarIndex_type var_) { return var == var_; }))
-        additionalOutputs.push_back(var);
-    }
-
 /***********************************************************************************************************************/
 
     SMTSolver::SMTSolver(const PLAJA::Configuration& config, std::shared_ptr<MARABOU_IN_PLAJA::Context> c):
@@ -246,9 +202,6 @@ namespace MARABOU_IN_PLAJA {
         , solutionCheckerInstanceWrapper(nullptr)
         , currentQuery(nullptr)
         , lastEngine(nullptr)
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-        , enumDisjunctions(config.get_bool_option(PLAJA_OPTION::marabouEnumDis))
-#endif
         , learnConflicts(config.is_flag_set(PLAJA_OPTION::learn_conflicts)) {
         set_query(std::make_unique<MARABOU_IN_PLAJA::MarabouQuery>(context));
         OPTIONS_MARABOU::parse_marabou_options();
@@ -261,9 +214,6 @@ namespace MARABOU_IN_PLAJA {
         , solutionCheckerInstanceWrapper(nullptr)
         , currentQuery(nullptr)
         , lastEngine(nullptr)
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-        , enumDisjunctions(config.get_bool_option(PLAJA_OPTION::marabouEnumDis))
-#endif
         , learnConflicts(config.is_flag_set(PLAJA_OPTION::learn_conflicts)) {
         set_query(std::move(query));
         OPTIONS_MARABOU::parse_marabou_options();
@@ -279,8 +229,6 @@ namespace MARABOU_IN_PLAJA {
     void SMTSolver::set_solution_checker(const ModelMarabou& model_marabou, std::unique_ptr<SolutionCheckerInstance> solution_checker_instance) { solutionCheckerInstanceWrapper = std::make_unique<MARABOU_IN_PLAJA::SolutionCheckWrapper>(std::move(solution_checker_instance), model_marabou); }
 
     void SMTSolver::unset_solution_checker() { solutionCheckerInstanceWrapper = nullptr; }
-
-    void SMTSolver::set_query(const MARABOU_IN_PLAJA::MarabouQuery& query) { set_query(std::make_unique<MARABOU_IN_PLAJA::MarabouQuery>(query)); }
 
     void SMTSolver::set_query(std::unique_ptr<MARABOU_IN_PLAJA::MarabouQuery>&& query) {
         PLAJA_ASSERT(_context() == query->_context())
@@ -325,10 +273,6 @@ namespace MARABOU_IN_PLAJA {
         _query().remove_equation(_query().get_num_equations() - stack_frame.originalNumEquations);
         _query().remove_pl_constraint(_query().get_num_pl_constraints() - stack_frame.originalNumPlConstraints);
 
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-        disjunctions.resize(stack_frame.originalNumDisjunctions);
-#endif
-
         for (auto [var, lb]: stack_frame.tightenedLowerBounds) { _query().set_lower_bound(var, lb); }
         for (auto [var, ub]: stack_frame.tightenedUpperBounds) { _query().set_upper_bound(var, ub); }
 
@@ -358,77 +302,7 @@ namespace MARABOU_IN_PLAJA {
 
     void SMTSolver::clear() { set_query(std::make_unique<MARABOU_IN_PLAJA::MarabouQuery>(context)); }
 
-    /**/
-
-    void SMTSolver::mark_input(MarabouVarIndex_type var) {
-        if (not _query().is_marked_input(var)) {
-            top().add_input(var);
-            _query().mark_input<false>(var);
-        }
-    }
-
-    void SMTSolver::mark_integer(MarabouVarIndex_type var) {
-        if (not _query().is_marked_integer(var)) {
-            top().add_input(var);
-            _query().mark_integer(var);
-        }
-    }
-
-    void SMTSolver::mark_output(MarabouVarIndex_type var) {
-        if (not _query().is_marked_output(var)) {
-            top().add_output(var);
-            _query().mark_output<false>(var);
-        }
-    }
-
 /**********************************************************************************************************************/
-
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-
-    bool SMTSolver::enumerate_disjunctions(unsigned int disjunction_index, bool preprocess) { // NOLINT(*-no-recursion)
-        PLAJA_ASSERT(disjunction_index <= disjunctions.size())
-
-        if (disjunction_index == disjunctions.size()) {
-            return solve(preprocess);
-        }
-
-        std::unique_ptr<DisjunctionConstraint> disjunction_optimized(nullptr);
-        const DisjunctionConstraint* disjunction_ptr;
-
-        if (GlobalConfiguration::PRE_OPTIMIZE_DISJUNCTIONS) {
-
-            std::vector<PiecewiseLinearCaseSplit> disjuncts_optimized;
-            const auto entailment_value = DisjunctionConstraintBase::optimizeForQuery(*static_cast<const DisjunctionConstraint*>(disjunctions[disjunction_index].get()), disjuncts_optimized, _query()._query());
-
-            if (entailment_value == DisjunctionConstraintBase::Entailed) { return enumerate_disjunctions(disjunction_index + 1, preprocess); }
-            else if (entailment_value == DisjunctionConstraintBase::Infeasible) { return false; }
-
-            disjunction_optimized = std::make_unique<DisjunctionConstraint>(std::move(disjuncts_optimized), nonePlConstraint);
-            disjunction_ptr = disjunction_optimized.get();
-
-        } else {
-            disjunction_ptr = disjunctions[disjunction_index].get();
-        }
-
-        for (unsigned i = 0; i < disjunction_ptr->getNumDisjuncts(); ++i) {
-            const auto& disjunct = disjunction_ptr->getDisjunct(PLAJA_UTILS::cast_numeric<int>(i));
-
-            push();
-            /* Add case split. */
-            for (const auto& eq: disjunct.getEquations()) { add_equation(eq); }
-            for (const auto& tightening: disjunct.getBoundTightenings()) { set_tightening<false>(tightening); }
-            /**/
-            const auto rlt = enumerate_disjunctions(disjunction_index + 1, preprocess);
-            pop();
-            if (rlt) { return true; }
-
-        }
-
-        return false;
-
-    }
-
-#endif
 
 #pragma GCC diagnostic push
 #ifdef IS_APPLE_CC
@@ -581,11 +455,7 @@ namespace MARABOU_IN_PLAJA {
     }
 
     bool SMTSolver::check_relaxed() {
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-        return enumDisjunctions ? enumerate_disjunctions(0) : solve();
-#else
         return solve();
-#endif
     }
 
     bool SMTSolver::check() { return check_relaxed(); }
@@ -661,8 +531,6 @@ namespace MARABOU_IN_PLAJA {
         }
 
     }
-
-    const InputQuery* SMTSolver::get_last_solution() { return lastEngine->lastSolution.get(); }
 
 #endif
 

@@ -29,13 +29,6 @@ public:
     explicit RealValueExpression(PLAJA::floating value_);
     ~RealValueExpression() override;
 
-    // setter:
-    /**
-     * Sets value. If constant_name = NONE_C, value is set to val, otherwise to the value of the respective constant.
-     * @param constant_name
-     */
-    void set(ConstantName constant_name, PLAJA::floating val);
-
     // getter:
     [[nodiscard]] inline ConstantName get_name() const { return name; }
     [[nodiscard]] inline PLAJA::floating get_value() const { return value; }

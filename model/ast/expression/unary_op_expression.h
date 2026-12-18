@@ -29,8 +29,6 @@ public:
 
     /* setter */
 
-    [[maybe_unused]] inline void set_op(UnaryOp unary_op) { op = unary_op; }
-
     inline void set_operand(std::unique_ptr<Expression>&& operand_) { operand = std::move(operand_); }
 
     inline std::unique_ptr<Expression> release_operand() { return std::move(operand); }

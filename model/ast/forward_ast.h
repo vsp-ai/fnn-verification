@@ -9,8 +9,6 @@
 
 class AstElement;
 
-class Commentable;
-
 class Action;
 
 class Assignment;
@@ -28,8 +26,6 @@ class Destination;
 class Edge;
 
 class Location;
-
-class Metadata;
 
 class Model;
 

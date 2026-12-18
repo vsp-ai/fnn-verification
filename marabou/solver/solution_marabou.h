@@ -55,12 +55,6 @@ namespace MARABOU_IN_PLAJA {
 
         [[nodiscard]] inline std::unordered_map<MarabouVarIndex_type, MarabouFloating_type>::const_iterator end() const { return assignment.cend(); }
 
-        [[nodiscard]] inline bool is_integer() const;
-
-        [[nodiscard]] std::unique_ptr<::MarabouConstraint> generate_solution_exclusion() const;
-
-        void add_solution_exclusion(MARABOU_IN_PLAJA::QueryConstructable& query_) const;
-
         FCT_IF_DEBUG(void dump() const;)
     };
 

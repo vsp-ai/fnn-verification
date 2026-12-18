@@ -436,12 +436,6 @@ void ModelInformation::compute_action_op_index_information(Model& model, const s
 
 /* */
 
-PLAJA::integer ModelInformation::get_initial_value_int(VariableIndex_type state_index) const { return initialValues->get_int(state_index); }
-
-PLAJA::floating ModelInformation::get_initial_value_float(VariableIndex_type state_index) const { return initialValues->get_float(state_index); }
-
-PLAJA::floating ModelInformation::get_initial_value(VariableIndex_type state_index) const { return initialValues->operator[](state_index); }
-
 bool ModelInformation::is_valid(VariableIndex_type state_index, PLAJA::floating value) const {
     return PLAJA_FLOATS::lte(get_lower_bound(state_index), value, PLAJA::floatingPrecision) and PLAJA_FLOATS::lte(value, get_upper_bound(state_index), PLAJA::floatingPrecision);
 }
@@ -491,12 +485,3 @@ bool ModelInformation::is_valid(const StateBase& state, VariableIndex_type state
 #endif
 
 /* Unused functions. */
-
-std::size_t ModelInformation::perfect_hash(const StateValues& state) const {
-    PLAJA_ASSERT(get_floating_state_size() == 0)
-    std::size_t hash_code = 0;
-    for (auto it = stateIndexIteratorInt(true); !it.end(); ++it) {
-        hash_code += hashFactorsInt[it.state_index()] * (state.get_int(it.state_index()) - it.lower_bound_int());
-    }
-    return hash_code;
-}

@@ -37,8 +37,6 @@ namespace Z3_IN_PLAJA {
 
         /* z3 interface */
 
-        [[nodiscard]] bool check(const Z3_IN_PLAJA::Solution& solution);
-
         void set(const Z3_IN_PLAJA::Solution& solution);
 
     };

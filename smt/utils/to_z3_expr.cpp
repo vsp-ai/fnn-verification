@@ -23,19 +23,9 @@ bool ToZ3Expr::has_primary() const { return Z3_IN_PLAJA::expr_is(primary); }
 
 bool ToZ3Expr::has_auxiliary() const { return Z3_IN_PLAJA::expr_is(auxiliary); }
 
-void ToZ3Expr::conjunct_primary(const z3::expr& prim) {
-    if (has_primary()) { primary = primary && prim; }
-    else { primary = prim; }
-}
-
 void ToZ3Expr::conjunct_auxiliary(const z3::expr& aux) {
     if (has_auxiliary()) { auxiliary = auxiliary && aux; }
     else { auxiliary = aux; }
-}
-
-void ToZ3Expr::conjunct(const ToZ3Expr& to_z3_expr) {
-    conjunct_primary(to_z3_expr.primary);
-    conjunct_auxiliary(to_z3_expr.auxiliary);
 }
 
 z3::expr ToZ3Expr::to_conjunction() const {

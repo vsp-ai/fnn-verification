@@ -33,11 +33,6 @@ void LetExpression::add_free_variable(std::unique_ptr<FreeVariableDeclaration>&&
     freeVariables.push_back(std::move(free_variable));
 }
 
-void LetExpression::set_free_variable(std::unique_ptr<FreeVariableDeclaration>&& free_variable, std::size_t index) {
-    PLAJA_ASSERT(index < freeVariables.size())
-    freeVariables[index] = std::move(free_variable);
-}
-
 //
 
 PLAJA::integer LetExpression::evaluateInteger(const StateBase* state) const {

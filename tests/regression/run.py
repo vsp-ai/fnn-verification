@@ -6,7 +6,8 @@ Examples:
   tests/regression/run.py --plaja build/PlaJA --bench ../benchmarks --quick
 
 Instances hold the policy interface and the property in the model (tools/convert_benchmarks.py converts the
-older format). golden.csv holds the results of the fnn2026 reference binary on the older format.
+older format). golden.csv holds the results of the fnn2026 reference binary, updated where a later
+change altered them on purpose (see its Git history).
 All runs share one container of the PlaJA image. Gurobi and RoundingSat are taken from
 <bench>/../.cache/gurobi and <bench>/../.cache/roundingsat.
 MILP and Marabou-with-Gurobi cases need a license (GRB_LICENSE_FILE, default ~/gurobi.lic), PB cases a
@@ -43,10 +44,10 @@ VERIFY = ["--engine", "PA_CEGAR", "--applicability-filtering", "1", "--heuristic
 
 ENGINES = {
     "eval": EVALUATE,
-    "z3": VERIFY + ["--fnn-sat", "z3"],
+    "z3": VERIFY + ["--fnn-sat", "smt"],
     "milp": VERIFY + ["--fnn-sat", "milp"],
-    "pb-flat": VERIFY + ["--fnn-sat", "pb-constraint", "--use-incremental-pb", "false"],
-    "pb-inc": VERIFY + ["--fnn-sat", "pb-constraint", "--use-incremental-pb", "true",
+    "pb-flat": VERIFY + ["--fnn-sat", "pseudo_boolean", "--use-incremental-pb", "false"],
+    "pb-inc": VERIFY + ["--fnn-sat", "pseudo_boolean", "--use-incremental-pb", "true",
                         "--incremental-pb-granularity", "label"],
     "marabou": VERIFY,
     "marabou-native": VERIFY + ["--marabou-solver", "reluplex", "--marabou-options", "--lp-solver native"],
@@ -78,7 +79,10 @@ def command(bench, case):
         arguments += ["--fnn", path(policy)]
     else:
         arguments += ["--expert-policy", policy]
-    return arguments + shlex.split(case["options"])
+    options = shlex.split(case["options"])
+    if "PA_CEGAR" in arguments and "--query-per-branch" not in options:
+        arguments += ["--query-per-branch", "false"]  # as in the reference binary
+    return arguments + options
 
 
 def read_stats(path):

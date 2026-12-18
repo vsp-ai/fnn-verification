@@ -67,11 +67,6 @@ void PathExpression::set_step_bounds(std::unique_ptr<PropertyInterval>&& step_bo
 
 void PathExpression::set_time_bounds(std::unique_ptr<PropertyInterval>&& time_bounds) { timeBounds = std::move(time_bounds); }
 
-[[maybe_unused]] void PathExpression::set_reward_bound(std::unique_ptr<RewardBound>&& reward_bound, std::size_t index) {
-    PLAJA_ASSERT(index < rewardBounds.size())
-    rewardBounds[index] = std::move(reward_bound);
-}
-
 // override:
 
 const DeclarationType* PathExpression::determine_type() {

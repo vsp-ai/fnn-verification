@@ -179,7 +179,7 @@ namespace SELECTION_REFINEMENT {
             auto candidate = (ub + lb) / 2;
             if (not isFloating) { candidate = witness_lt ? std::floor(candidate) : std::ceil(candidate); }
             PLAJA_ASSERT(isFloating or PLAJA_FLOATS::is_integer(candidate))
-            tmpState.assign<false>(stateIndex, candidate);
+            tmpState.assign(stateIndex, candidate);
             const bool is_selected = policy->is_chosen(tmpState, action);
 
             if (is_selected) {
@@ -191,12 +191,12 @@ namespace SELECTION_REFINEMENT {
 
                 if (witness_lt) {
 
-                    tmpState.assign<false>(stateIndex, lb);
+                    tmpState.assign(stateIndex, lb);
                     return bs_search_split(lb, candidate);
 
                 } else {
 
-                    tmpState.assign<false>(stateIndex, ub);
+                    tmpState.assign(stateIndex, ub);
                     return bs_search_split(candidate, ub);
 
                 }
@@ -284,10 +284,6 @@ void SelectionRefinement::init_fnn_refinements(const PLAJA::Configuration& confi
 
 bool SelectionRefinement::needs_witness() const {
     return mode != SelectionRefinement::ConcretizationExclusion and mode != SelectionRefinement::All;
-}
-
-bool SelectionRefinement::needs_concretization() const {
-    return mode != SelectionRefinement::All or (splitPoint != SelectionRefinement::BinarySplit and splitPoint != SelectionRefinement::GlobalSplitPaState);
 }
 
 /**********************************************************************************************************************/
@@ -392,7 +388,7 @@ void SelectionRefinement::add_refinement_preds(SpuriousnessResult& result, const
                 }
 
                 // TODO might want option to add split only locally, i.p., for GlobalSplitPaState, GlobalSplitWs
-                auto split = predicates.propose_split(*var, result.get_used_predicates(result.get_spurious_prefix_length()), result.get_pa_state_if_local(result.get_spurious_prefix_length()));
+                auto split = predicates.propose_split(*var);
                 if (split) {
                     result.add_refinement_predicate(std::move(split));
                     stats->inc_attr_unsigned(PLAJA::StatsUnsigned::WsVars);
@@ -658,7 +654,7 @@ void SelectionRefinement::perform_non_ws_refinement(SpuriousnessResult& result, 
             PLAJA_ASSERT(splitPoint == SplitPoint::BinarySplit or splitPoint == SplitPoint::GlobalSplitPaState)
 
             // TODO might want option to add split only locally, i.p., for GlobalSplitPaState, GlobalSplitWs
-            auto split = predicates.propose_split(*var, result.get_used_predicates(result.get_spurious_prefix_length()), result.get_pa_state_if_local(result.get_spurious_prefix_length()));
+            auto split = predicates.propose_split(*var);
             if (split) { result.add_refinement_predicate(std::move(split)); }
         }
 

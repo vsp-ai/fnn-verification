@@ -47,11 +47,6 @@ public:
     void increment(Z3_IN_PLAJA::SMTSolver& solver);
 
     [[nodiscard]] const ModelZ3PA& get_model_z3_pa() const;
-    // some short-cuts to model pa:
-    [[nodiscard]] std::size_t get_number_predicates() const;
-    [[nodiscard]] const Expression* get_predicate(PredicateIndex_type index) const;
-
-    [[nodiscard]] bool is_always_entailed(PredicateIndex_type pred_index) const;
 
     /**
      * Add the respective target predicate to solver.
@@ -62,10 +57,6 @@ public:
      * Add target predicates to solver.
      */
     void add_predicates_to_solver(Z3_IN_PLAJA::SMTSolver& solver, const AbstractState& target) const;
-
-    bool check_sat(Z3_IN_PLAJA::SMTSolver& solver, PredicateIndex_type pred_index, bool value) const;
-
-    bool check_sat(Z3_IN_PLAJA::SMTSolver& solver, const AbstractState& target) const;
 
     /**
      * Fix predicate truth values according to source state + update aware entailment.

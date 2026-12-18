@@ -16,7 +16,6 @@ private:
     std::unique_ptr<Expression> index;
 
     /* Auxiliary for runtime checks. */
-    void check_offset(PLAJA::integer offset) const;
 
 public:
     ArrayAccessExpression();

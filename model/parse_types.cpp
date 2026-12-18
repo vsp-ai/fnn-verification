@@ -107,43 +107,4 @@ std::unique_ptr<BoundedType> Parser::parse_BoundedType(const nlohmann::json& inp
 #pragma ide diagnostic ignored "UnreachableCode"
 #pragma ide diagnostic ignored "UnusedParameter"
 
-[[maybe_unused]] std::unique_ptr<BoolType> Parser::parse_BoolType(const nlohmann::json& input) {
-    PLAJA_ABORT_IF_CONST(not PARSER::decoupledParsing)
-    PARSER::check_string(input);
-    PARSER::throw_parser_exception_if(input != DeclarationType::kind_to_str(DeclarationType::Bool), input, DeclarationType::kind_to_str(DeclarationType::Bool));
-    return std::make_unique<BoolType>();
-}
-
-[[maybe_unused]] std::unique_ptr<ClockType> Parser::parse_ClockType(const nlohmann::json& input) {
-    PLAJA_ABORT_IF_CONST(not PARSER::decoupledParsing)
-    PARSER::check_string(input);
-    PARSER::throw_parser_exception_if(input != DeclarationType::kind_to_str(DeclarationType::Clock), input, DeclarationType::kind_to_str(DeclarationType::Clock));
-    const auto model_type = model_ref->get_model_type();
-    PARSER::throw_parser_exception_if(not(model_type == Model::TA or model_type == Model::PTA or model_type == Model::STA or model_type == Model::HA or model_type == Model::PHA or model_type == Model::SHA), input, PARSER::not_supported_by_model_type);
-    return std::make_unique<ClockType>();
-}
-
-[[maybe_unused]] std::unique_ptr<ContinuousType> Parser::parse_ContinuousType(const nlohmann::json& input) {
-    PLAJA_ABORT_IF_CONST(not PARSER::decoupledParsing)
-    PARSER::check_string(input);
-    PARSER::throw_parser_exception_if(input != DeclarationType::kind_to_str(DeclarationType::Continuous), input, DeclarationType::kind_to_str(DeclarationType::Continuous));
-    const auto model_type = model_ref->get_model_type();
-    PARSER::throw_parser_exception_if(not(model_type == Model::HA or model_type == Model::PHA or model_type == Model::SHA), input, PARSER::not_supported_by_model_type);
-    return std::make_unique<ContinuousType>();
-}
-
-[[maybe_unused]] std::unique_ptr<IntType> Parser::parse_IntType(const nlohmann::json& input) {
-    PLAJA_ABORT_IF_CONST(not PARSER::decoupledParsing)
-    PARSER::check_string(input);
-    PARSER::throw_parser_exception_if(input != DeclarationType::kind_to_str(DeclarationType::Int), input, DeclarationType::kind_to_str(DeclarationType::Int));
-    return std::make_unique<IntType>();
-}
-
-[[maybe_unused]] std::unique_ptr<RealType> Parser::parse_RealType(const nlohmann::json& input) {
-    PLAJA_ABORT_IF_CONST(not PARSER::decoupledParsing)
-    PARSER::check_string(input);
-    PARSER::throw_parser_exception_if(input != DeclarationType::kind_to_str(DeclarationType::Real), input, DeclarationType::kind_to_str(DeclarationType::Real));
-    return std::make_unique<RealType>();
-}
-
 #pragma GCC diagnostic pop

@@ -252,11 +252,6 @@ namespace VARIABLES_OF {
         return VARIABLES_OF::vars_of(PLAJA_UTILS::cast_ptr<AstElement>(expression), ignore_lvalues);
     }
 
-    std::list<VariableID_type> list_vars_of(const AstElement* ast_element, bool ignore_lvalues) {
-        auto vars = vars_of(ast_element, ignore_lvalues);
-        return { vars.cbegin(), vars.cend() };
-    }
-
     std::unordered_set<VariableIndex_type> state_indexes_of(const Expression* expression, bool ignore_lvalues, bool ignore_locations) {
         return VARIABLES_OF::state_indexes_of(PLAJA_UTILS::cast_ptr<AstElement>(expression), ignore_lvalues, ignore_locations);
     }
@@ -266,13 +261,9 @@ namespace VARIABLES_OF {
         return std::any_of(var_set.cbegin(), var_set.cend(), [vars](VariableID_type var_id) { return vars.count(var_id); });
     }
 
-    bool contains(const AstElement* ast_element, VariableID_type var_id, bool ignore_lvalues) { return VARIABLES_OF::vars_of(ast_element, ignore_lvalues).count(var_id); }
-
     bool contains_state_indexes(const AstElement* ast_element, const std::unordered_set<VariableIndex_type>& state_indexes_set, bool ignore_lvalues, bool ignore_locations) {
         auto state_indexes = VARIABLES_OF::state_indexes_of(ast_element, ignore_lvalues, ignore_locations);
         return std::any_of(state_indexes_set.cbegin(), state_indexes_set.cend(), [state_indexes](VariableIndex_type state_index) { return state_indexes.count(state_index); });
     }
-
-    bool contains_state_indexes(const AstElement* ast_element, VariableIndex_type state_index, bool ignore_lvalues, bool ignore_locations) { return VARIABLES_OF::state_indexes_of(ast_element, ignore_lvalues, ignore_locations).count(state_index); }
 
 }

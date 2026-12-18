@@ -44,8 +44,6 @@ public:
 
     inline void unset_action_label() { actionLabel = ACTION::noneLabel; }
 
-    inline void set_action_op(ActionOpID_type action_op_id) { actionOpId = action_op_id; }
-
     void set_action_op(const ActionOpPA& action_op);
 
     inline void unset_action_op() {

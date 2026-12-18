@@ -227,15 +227,6 @@ std::list<const LValueExpression*> VariableSelection::compute_traversing_order()
 
 /**********************************************************************************************************************/
 
-void VariableSelection::add_perturbation_constraint(VariableIndex_type state_index, PLAJA::floating perturbation_bound) { // NOLINT(*-easily-swappable-parameters)
-
-    const auto& var_info = varInfo->get_info(state_index);
-    const auto marabou_var = model->get_state_indexes(0).to_marabou(state_index);
-    solver->tighten_lower_bound(marabou_var, var_info.compute_lower_perturbation_bound(perturbation_bound));
-    solver->tighten_upper_bound(marabou_var, var_info.compute_upper_perturbation_bound(perturbation_bound));
-
-}
-
 void VariableSelection::add_perturbation_constraint_0_norm(PLAJA::floating perturbation_bound, const std::unordered_set<VariableIndex_type>& perturbed_vars) {
 
     const auto& marabou_interface = model->get_state_indexes(0);
@@ -628,7 +619,6 @@ std::list<const LValueExpression*> VariableSelection::compute_decision_boundary(
 
     PLAJA_ASSERT(not perturb1Norm) // Not supported.
     PLAJA_ASSERT(perturbWitness)
-    // PLAJA_ASSERT(not perturbTowardsRef)
 
     PLAJA_ASSERT(not pa_state or pa_state->is_abstraction(witness));
     PLAJA_ASSERT(model->get_interface()->is_chosen(witness, action_label))

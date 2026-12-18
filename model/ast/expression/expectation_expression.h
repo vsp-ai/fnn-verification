@@ -44,13 +44,11 @@ public:
     void add_reward_instant(std::unique_ptr<RewardInstant>&& reward_instant);
 
     // setter:
-    [[maybe_unused]] inline void set_op(ExpectationQualifier exp_op) { op = exp_op; }
     void set_value(std::unique_ptr<Expression> val);
     inline void set_reach(std::unique_ptr<PropertyExpression> reach_) { reach = std::move(reach_); }
     void set_reward_accumulation(std::unique_ptr<RewardAccumulation>&& reward_acc);
     void set_step_instant(std::unique_ptr<Expression>&& step_inst);
     void set_time_instant(std::unique_ptr<Expression>&& time_inst);
-    void set_reward_instant(std::unique_ptr<RewardInstant>&& reward_instant, std::size_t index);
 
     // getter:
     [[nodiscard]] inline ExpectationQualifier get_op() const { return op; }
@@ -65,8 +63,6 @@ public:
     [[nodiscard]] inline Expression* get_time_instant() { return timeInstant.get(); }
     [[nodiscard]] inline const Expression* get_time_instant() const { return timeInstant.get(); }
     [[nodiscard]] inline std::size_t get_number_reward_instants() const { return rewardInstants.size(); }
-    [[nodiscard]] inline RewardInstant* get_reward_instant(std::size_t index) { PLAJA_ASSERT(index < rewardInstants.size()) return rewardInstants[index].get(); }
-    [[nodiscard]] inline const RewardInstant* get_reward_instant(std::size_t index) const { PLAJA_ASSERT(index < rewardInstants.size()) return rewardInstants[index].get(); }
     [[nodiscard]] inline AstConstIterator<RewardInstant> rewardInstantIterator() const { return AstConstIterator(rewardInstants); }
     [[nodiscard]] inline AstIterator<RewardInstant> rewardInstantIterator() { return AstIterator(rewardInstants); }
 

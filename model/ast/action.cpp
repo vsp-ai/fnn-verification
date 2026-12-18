@@ -15,12 +15,6 @@ Action::Action(std::string name, ActionID_type id):
 
 Action::~Action() = default;
 
-std::unique_ptr<Action> Action::deepCopy() const {
-    std::unique_ptr<Action> copy(new Action(name, id));
-    copy->copy_comment(*this);
-    return copy;
-}
-
 // override:
 
 void Action::accept(AstVisitor* astVisitor) {

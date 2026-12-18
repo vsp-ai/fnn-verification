@@ -23,17 +23,6 @@ namespace OPTION_PARSER {
     extern void add_double_option(PLAJA::OptionParser& option_parser, const std::string& option, double default_value);
     extern void add_enum_option(PLAJA::OptionParser& option_parser, const std::string& option, std::unique_ptr<PLAJA_OPTION::EnumOptionValuesSet>&& value);
 
-    // auxiliaries to access option parser
-    [[nodiscard]] extern bool has_option(const PLAJA::OptionParser& option_parser, const std::string& option);
-    [[nodiscard]] extern bool has_int_option(const PLAJA::OptionParser& option_parser, const std::string& option);
-    [[nodiscard]] extern bool has_bool_option(const PLAJA::OptionParser& option_parser, const std::string& option);
-    [[nodiscard]] extern bool has_double_option(const PLAJA::OptionParser& option_parser, const std::string& option);
-
-    [[nodiscard]] extern const std::string& get_option(const PLAJA::OptionParser& option_parser, const std::string& option);
-    [[nodiscard]] extern int get_int_option(const PLAJA::OptionParser& option_parser, const std::string& option);
-    [[nodiscard]] extern bool get_bool_option(const PLAJA::OptionParser& option_parser, const std::string& option);
-    [[nodiscard]] extern double get_double_option(const PLAJA::OptionParser& option_parser, const std::string& option);
-
     // auxiliaries for option printing
 
     extern const std::string valueStr;

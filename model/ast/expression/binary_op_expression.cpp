@@ -8,7 +8,6 @@
 #include <unordered_map>
 #include "model/ast/expression/binary_op_expression.h"
 #include "core/exception/not_implemented_exception.h"
-#include "core/exception/runtime_exception.h"
 #include "core/utils/floating_utils.h"
 #include "core/utils/utils.h"
 #include "model/visitor/ast_visitor.h"
@@ -106,7 +105,6 @@ PLAJA::integer BinaryOpExpression::evaluateInteger(const StateBase* state) const
             // euclidean division (https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/divmodnote-letter.pdf [October 2019])
             const PLAJA::integer val_l = left->evaluateInteger(state);
             const PLAJA::integer val_r = right->evaluateInteger(state);
-            RUNTIME_ASSERT(val_r != 0, "MOD BY 0")
             const PLAJA::integer rem = val_l % val_r;
             return rem + val_r + (rem >= 0 ? 0 : (val_r > 0) ? 1 : 0);
         }
@@ -122,10 +120,6 @@ PLAJA::integer BinaryOpExpression::evaluateInteger(const StateBase* state) const
         }
         case BinaryOpExpression::MIN: { return std::min(left->evaluateInteger(state), right->evaluateInteger(state)); }
         case BinaryOpExpression::MAX: { return std::max(left->evaluateInteger(state), right->evaluateInteger(state)); }
-            /* case DIV:
-                break;
-            case LOG:
-                break; */
         default: throw NotImplementedException(__PRETTY_FUNCTION__);
     }
 }
@@ -151,13 +145,11 @@ PLAJA::floating BinaryOpExpression::evaluateFloating(const StateBase* state) con
                     PLAJA_LOG_DEBUG(PLAJA_UTILS::to_red_string("Performing division by zero. Quotient defaults to 1."))
                     return left->evaluateFloating(state);
                 })
-                RUNTIME_ASSERT(0.0 != val_r, "DIV BY 0")
                 return left->evaluateFloating(state) / val_r;
             }
             case BinaryOpExpression::POW: { return pow(left->evaluateFloating(state), right->evaluateFloating(state)); }
             case BinaryOpExpression::LOG: {
                 PLAJA::floating val_r = right->evaluateFloating(state);
-                RUNTIME_ASSERT(0 != val_r and 1 != val_r, "INVALID LOG BASE")
                 val_r = log(val_r);
                 return log(left->evaluateFloating(state)) / val_r;
             }

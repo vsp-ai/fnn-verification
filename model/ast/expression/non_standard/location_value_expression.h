@@ -25,10 +25,6 @@ public:
 
     /* getter */
 
-    [[nodiscard]] inline const Automaton* get_automaton() const { return automaton; }
-
-    [[nodiscard]] inline const Location* get_location() const { return location; }
-
     [[nodiscard]] const std::string& get_automaton_name() const;
 
     [[nodiscard]] const std::string& get_location_name() const;

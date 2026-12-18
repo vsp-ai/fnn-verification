@@ -41,27 +41,16 @@ private:
 
     StepIndex_type targetStep; // i.e., non-spurious prefix, not the targetStep as per path instances!
     SpuriousnessCause spuriousnessCause;
-    FIELD_IF_LAZY_PA(bool doLocalRefinement;) // TODO for now either local or global per refinement, if we ever intermingle: first add global then local
 
     std::unique_ptr<PathWP> pathWpIn;
     std::unique_ptr<PathWP> pathWpOut;
-    std::vector<std::pair<ExpressionSet, ExpressionSet>> predicateSet; // Predicates in wp out and cache of predicates already used in pa state (per path step).
 
     std::list<std::unique_ptr<Expression>> globalPredicates;
-    std::pair<ExpressionSet, ExpressionSet> globalPredicatesSet;
+    ExpressionSet globalPredicatesSet;
 
     const PathExistenceChecker* contextualWpChecker; // Set iff wp computation of refine is contextual.
 
     PredicatesNumber_type globalPredicatesAdded; // Stats during refine.
-    PredicatesNumber_type localPredicatesAdded;
-
-    [[nodiscard]] inline bool do_local_refinement() const {
-#ifdef LAZY_PA
-        return doLocalRefinement;
-#else
-        return false;
-#endif
-    }
 
     /* Routine to be used by friends. As it enables some simplifications. */
     [[nodiscard]] std::unique_ptr<SolutionCheckerInstancePaPath> retrieve_path_instance();
@@ -91,11 +80,7 @@ public:
 
     [[nodiscard]] inline const AbstractPath& get_path() const { return *path; }
 
-    [[nodiscard]] const ExpressionSet* get_used_predicates(StepIndex_type step) const;
-
     [[nodiscard]] const PaStateBase& get_pa_state(StepIndex_type step) const;
-
-    [[nodiscard]] const PaStateBase* get_pa_state_if_local(StepIndex_type step) const;
 
     [[nodiscard]] inline bool do_add_non_entailed_guards_externally() const { return predicates->do_add_guards() and predicates->do_exclude_entailments(); }
 
@@ -109,8 +94,6 @@ public:
 
     [[nodiscard]] inline bool is_spurious() const { return spuriousnessCause != SpuriousnessCause::None; }
 
-    [[nodiscard]] inline SpuriousnessCause get_spuriousness_cause() const { return spuriousnessCause; }
-
     [[nodiscard]] inline std::size_t get_prefix_length() const { return targetStep; }
 
     [[nodiscard]] inline std::size_t get_spurious_prefix_length() const {
@@ -118,8 +101,6 @@ public:
         return targetStep;
     }
 
-    std::unordered_set<VariableID_type> collect_updated_vars();
-    std::unordered_set<VariableIndex_type> collect_updated_state_indexes(bool include_locs);
     std::list<VariableIndex_type> compute_entailments(const StateBase& state, bool complete);
     std::unordered_set<VariableIndex_type> compute_entailments_set(const StateBase& state, bool complete);
 

@@ -3,20 +3,16 @@
 #include "model/ast/expression/non_standard/predicates_expression.h"
 #include "core/configuration.h"
 #include "model/model_information.h"
-#include "engines/verification/match_tree/pa_match_tree.h"
 #include "engines/verification/match_tree/predicate_traverser.h"
 #include "engines/verification/pa_states/abstract_state.h"
 #include "engines/verification/pa_states/predicate_state.h"
 
-StateRegistryPa::StateRegistryPa(const PLAJA::Configuration& config, const PredicatesExpression& predicates, const ModelInformation& model_info_concrete):
+StateRegistryPa::StateRegistryPa(const PredicatesExpression& predicates, const ModelInformation& model_info_concrete):
     predicates(&predicates)
-    , matchTree(nullptr)
     , witnessRegistry(new StateRegistry(model_info_concrete.get_ranges_int(), model_info_concrete.get_lower_bounds_int(), model_info_concrete.get_upper_bounds_int(), model_info_concrete.get_floating_state_size())) {
 
     automataLocations.reserve(model_info_concrete.get_number_automata_instances());
     for (auto it = model_info_concrete.locationIndexIterator(); !it.end(); ++it) { automataLocations.push_back(it.range()); }
-
-    if constexpr (PLAJA_GLOBAL::lazyPA) { matchTree = config.has_sharable(PLAJA::SharableKey::PA_MT) ? config.get_sharable<PAMatchTree>(PLAJA::SharableKey::PA_MT) : config.set_sharable<PAMatchTree>(PLAJA::SharableKey::PA_MT, std::make_shared<PAMatchTree>(config, predicates)); }
 
 }
 
@@ -26,20 +22,9 @@ StateRegistryPa::~StateRegistryPa() = default;
 
 PredicatesNumber_type StateRegistryPa::get_predicates_size() const { return predicates->get_number_predicates(); }
 
-const Expression& StateRegistryPa::get_predicate(PredicateIndex_type pred_index) const {
-    PLAJA_ASSERT(predicates->get_predicate(pred_index))
-    return *predicates->get_predicate(pred_index);
-}
-
 PredicateTraverser StateRegistryPa::init_predicate_traverser() const {
-#ifdef LAZY_PA
-    return PredicateTraverser::init(*matchTree);
-#else
     return PredicateTraverser::init(get_predicates_size());
-#endif
 }
-
-FCT_IF_LAZY_PA(FCT_IF_DEBUG(bool StateRegistryPa::is_closed(const PaStateBase& pa_state, bool minimal) { return PredicateTraverser::is_closed(*matchTree, pa_state, minimal); }))
 
 /**********************************************************************************************************************/
 
@@ -63,8 +48,8 @@ void StateRegistryPa::add_registry(PredicatesNumber_type num_preds) {
         }
         // set preds
         for (auto i = 0; i < num_preds; ++i) {
-            upper_bounds.push_back(PLAJA_GLOBAL::lazyPA ? 2 : 1);
-            ranges.push_back(PLAJA_GLOBAL::lazyPA ? 3 : 2);
+            upper_bounds.push_back(1);
+            ranges.push_back(2);
         }
 
         stateRegistries.emplace(num_preds, std::make_unique<StateRegistry>(ranges, lower_bounds, upper_bounds));
@@ -98,11 +83,7 @@ StateID_type StateRegistryPa::add_pa_state(const PaStateValues& pa_state_values)
 
     /* Set predicate values. */
     for (PredicateIndex_type pred_index = 0; pred_index < num_preds; ++pred_index) {
-        if constexpr (PLAJA_GLOBAL::lazyPA) {
-            packer.set(buffer.g_int(), state_index++, pa_state_values.is_set(pred_index) ? pa_state_values.predicate_value(pred_index) : PA::unknown_value());
-        } else {
-            packer.set(buffer.g_int(), state_index++, pa_state_values.predicate_value(pred_index));
-        }
+        packer.set(buffer.g_int(), state_index++, pa_state_values.predicate_value(pred_index));
     }
 
     return state_reg.insert_id_or_pop_state();
@@ -126,11 +107,7 @@ std::unique_ptr<AbstractState> StateRegistryPa::add_pa_state(const PredicateStat
 
     // set predicate values
     for (PredicateIndex_type pred_index = 0; pred_index < num_preds; ++pred_index) {
-        if constexpr (PLAJA_GLOBAL::lazyPA) {
-            packer.set(buffer.g_int(), state_index++, pa_state_values.is_set(pred_index) ? pa_state_values.predicate_value(pred_index) : PA::unknown_value());
-        } else {
-            packer.set(buffer.g_int(), state_index++, pa_state_values.predicate_value(pred_index));
-        }
+        packer.set(buffer.g_int(), state_index++, pa_state_values.predicate_value(pred_index));
     }
 
     auto state_id = state_reg.insert_id_or_pop_state();
@@ -146,32 +123,14 @@ std::unique_ptr<AbstractState> StateRegistryPa::add_pa_state(const StateBase& co
 
     auto pa_state_view = AbstractState::make_ptr(buffer, *this, packer, STATE::none, nullptr);
     const auto num_locs = automataLocations.size();
-    const auto pa_state_size = packer.get_state_size();
 
     /* Set location values. */
     VariableIndex_type state_index = 0;
     for (; state_index < num_locs; ++state_index) { packer.set(buffer.g_int(), state_index, concrete_state.get_int(state_index)); }
 
-    if constexpr (PLAJA_GLOBAL::lazyPA) {
-
-        /* Default to unknown. */
-        for (; state_index < pa_state_size; ++state_index) {
-            packer.set(buffer.g_int(), state_index, PA::unknown_value());
-        }
-
-        /* Set predicates in closure. */
-        for (auto it = init_predicate_traverser(); !it.end(); it.next(*pa_state_view)) {
-            const auto pred_index = it.predicate_index();
-            packer.set(buffer.g_int(), num_locs + pred_index, get_predicate(pred_index).evaluate_integer(concrete_state));
-        }
-
-    } else {
-
-        /* Simply iterate all predicates. */
-        for (auto it = predicates->predicatesIterator(); !it.end(); ++it) {
-            packer.set(buffer.g_int(), state_index++, it->evaluate_integer(concrete_state));
-        }
-
+    /* Simply iterate all predicates. */
+    for (auto it = predicates->predicatesIterator(); !it.end(); ++it) {
+        packer.set(buffer.g_int(), state_index++, it->evaluate_integer(concrete_state));
     }
 
     /* Finalize abstract state. */
@@ -179,48 +138,6 @@ std::unique_ptr<AbstractState> StateRegistryPa::add_pa_state(const StateBase& co
     pa_state_view->buffer = state_reg.get_state_buffer(pa_state_view->id); // Update buffer.
 
     return pa_state_view;
-}
-
-// TODO actually we can use the closure order instead
-StateID_type StateRegistryPa::is_contained_in_rec(unsigned int index, StateID_type id, const StateRegistry& target_reg, IntPacker::Bin* target, const IntPacker& src_packer, const IntPacker::Bin* src) const { // NOLINT(misc-no-recursion)
-
-    if (index < target_reg.get_int_state_size()) {
-
-        const auto truth_val = src_packer.get(src, index);
-        if (PA::is_unknown(truth_val)) {
-
-            target_reg.intPacker.set(target, index, truth_val);
-            return is_contained_in_rec(index + 1, id, target_reg, target, src_packer, src);
-
-        } else {
-
-            target_reg.intPacker.set(target, index, truth_val);
-            const auto rlt = is_contained_in_rec(index + 1, id, target_reg, target, src_packer, src);
-
-            if (rlt != STATE::none) {
-
-#ifndef NDEBUG
-                // sanity there should be only one containing state
-                target_reg.intPacker.set(target, index, PA::unknown_value());
-                PLAJA_ASSERT(is_contained_in_rec(index + 1, id, target_reg, target, src_packer, src) == STATE::none)
-                target_reg.intPacker.set(target, index, truth_val); // not really necessary
-#endif
-
-                return rlt;
-            }
-
-            target_reg.intPacker.set(target, index, PA::unknown_value());
-            return is_contained_in_rec(index + 1, id, target_reg, target, src_packer, src);
-
-        }
-
-    } else {
-
-        auto result = target_reg.registeredStates.find(id);
-        return result == target_reg.registeredStates.end() ? STATE::none : *result;
-
-    }
-
 }
 
 void StateRegistryPa::unregister_state_if_possible(StateID_type id) { stateRegistries[predicates->get_number_predicates()]->unregister_state_if_possible(id); }

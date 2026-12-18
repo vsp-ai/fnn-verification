@@ -43,8 +43,6 @@ private:
 
     inline void clear(StepIndex_type step) { wp_per_step(step).clear(); }
 
-    inline void clear() { for (auto& preds_per_step: predicatesPerStep) { preds_per_step.clear(); } }
-
     inline void set_substitution(const AbstractPath& path) {
 
         if (predicatesPerStep.empty()) { return; }
@@ -104,43 +102,13 @@ SpuriousnessResult::SpuriousnessResult(const PredicatesStructure& predicates, st
     , path(&pathInstance->get_path())
     , targetStep(0)
     , spuriousnessCause(SpuriousnessCause::None)
-    CONSTRUCT_IF_LAZY_PA(doLocalRefinement(false))
     , pathWpIn(new PathWP())
     , pathWpOut(new PathWP())
     , contextualWpChecker(nullptr)
-    , globalPredicatesAdded(0)
-    , localPredicatesAdded(0) {
+    , globalPredicatesAdded(0) {
 }
 
 SpuriousnessResult::~SpuriousnessResult() = default;
-
-/**********************************************************************************************************************/
-
-std::unordered_set<VariableID_type> SpuriousnessResult::collect_updated_vars() {
-    std::unordered_set<VariableID_type> updated_vars;
-
-    for (auto it = path->init_prefix_iterator(targetStep); !it.end(); ++it) {
-        const auto& action_op = it.retrieve_op();
-        PLAJA_ASSERT(action_op.get_update(it.get_update_index()).get_num_sequences() <= 1)
-        const auto updated_vars_up = action_op.get_update(it.get_update_index()).collect_updated_vars(0);
-        updated_vars.insert(updated_vars_up.begin(), updated_vars_up.end());
-    }
-
-    return updated_vars;
-}
-
-std::unordered_set<VariableIndex_type> SpuriousnessResult::collect_updated_state_indexes(bool include_locs) {
-    std::unordered_set<VariableIndex_type> updated_state_indexes;
-
-    for (auto it = path->init_prefix_iterator(targetStep); !it.end(); ++it) {
-        const auto& action_op = it.retrieve_op();
-        PLAJA_ASSERT(action_op.get_update(it.get_update_index()).get_num_sequences() <= 1)
-        const auto updated_indexes_up = action_op.get_update(it.get_update_index()).collect_updated_state_indexes(0, include_locs);
-        updated_state_indexes.insert(updated_indexes_up.begin(), updated_indexes_up.end());
-    }
-
-    return updated_state_indexes;
-}
 
 // TODO Might want to have option to constraint all abstract states.
 std::list<VariableIndex_type> SpuriousnessResult::compute_entailments(const StateBase& state, bool complete) {
@@ -204,29 +172,24 @@ void SpuriousnessResult::set_spurious(SpuriousnessCause cause) {
         case None: { PLAJA_ABORT }
         case Concretization: {
             PLAJA_LOG("Spurious path: Concrete State not in Abstract State")
-            STMT_IF_LAZY_PA(doLocalRefinement = predicates->do_lazy_pa_state();)
             break;
         }
 #ifdef ENABLE_TERMINAL_STATE_SUPPORT
             case Terminal: {
                 PLAJA_LOG("Spurious path: Terminal state!")
-                STMT_IF_LAZY_PA(PLAJA_ABORT)
                 break;
             }
 #endif
         case GuardApp: {
             PLAJA_LOG("Spurious path: Guard is not applicable!")
-            STMT_IF_LAZY_PA(doLocalRefinement = predicates->do_lazy_pa_app();)
             break;
         }
         case ActionSel: {
             PLAJA_LOG("Spurious path: Action is not selected!")
-            STMT_IF_LAZY_PA(doLocalRefinement = predicates->do_lazy_pa_sel();)
             break;
         }
         case Target: {
             PLAJA_LOG("Spurious path: Target not reached!")
-            STMT_IF_LAZY_PA(doLocalRefinement = predicates->do_lazy_pa_target();)
             break;
         }
         default: { PLAJA_ABORT }
@@ -234,43 +197,12 @@ void SpuriousnessResult::set_spurious(SpuriousnessCause cause) {
 
     pathWpIn->set_substitution(*path);
 
-    // cache predicates
-    if (PLAJA_GLOBAL::lazyPA and do_local_refinement()) {
-        predicateSet.reserve(targetStep + 1);
-        for (StepIndex_type step = 0; step <= targetStep; ++step) {
-            predicateSet.emplace_back(ExpressionSet {}, predicates->collect_predicates(path->get_pa_state(step)));
-        }
-    }
-
-    globalPredicatesSet = { ExpressionSet {}, PLAJA_GLOBAL::lazyPA ? predicates->collect_global_predicates() : ExpressionSet {} };
-
+    globalPredicatesSet.clear();
 }
 
-ExpressionSet& SpuriousnessResult::get_new_predicates(StepIndex_type step) {
-    if (PLAJA_GLOBAL::lazyPA and do_local_refinement()) {
-        PLAJA_ASSERT(step < predicateSet.size())
-        return predicateSet[step].first;
-    } else {
-        PLAJA_ASSERT(predicateSet.empty())
-        return globalPredicatesSet.first;
-    }
-}
-
-const ExpressionSet* SpuriousnessResult::get_used_predicates(StepIndex_type step) const {
-    if constexpr (PLAJA_GLOBAL::lazyPA) {
-        PLAJA_ASSERT(not do_local_refinement() or step < predicateSet.size())
-        return &(do_local_refinement() ? predicateSet[step] : globalPredicatesSet).second;
-    } else {
-        return nullptr;
-    }
-}
+ExpressionSet& SpuriousnessResult::get_new_predicates(StepIndex_type /*step*/) { return globalPredicatesSet; }
 
 const PaStateBase& SpuriousnessResult::get_pa_state(StepIndex_type step) const { return path->get_pa_state(step); }
-
-const PaStateBase* SpuriousnessResult::get_pa_state_if_local(StepIndex_type step) const {
-    if (PLAJA_GLOBAL::lazyPA and do_local_refinement()) { return &path->get_pa_state(step); }
-    else { return nullptr; }
-}
 
 /**********************************************************************************************************************/
 
@@ -308,9 +240,9 @@ void SpuriousnessResult::add_refinement_predicate(std::unique_ptr<Expression>&& 
     PLAJA_ASSERT(refinement_pred.get())
     PLAJA_ASSERT_EXPECT(TO_NORMALFORM::normalize_and_split(*refinement_pred, true).size() == 1)
 
-    auto& predicates_set = globalPredicatesSet.first;
+    auto& predicates_set = globalPredicatesSet;
 
-    auto prepared_splits = predicates->prepare_predicate(std::move(refinement_pred), PLAJA_GLOBAL::lazyPA ? &globalPredicatesSet.second : nullptr, nullptr);
+    auto prepared_splits = predicates->prepare_predicate(std::move(refinement_pred));
 
     for (auto& prepared_split: prepared_splits) {
 
@@ -351,7 +283,7 @@ void SpuriousnessResult::update_stats(PLAJA::StatsBase& stats) {
         }
         case ActionSel: {
             stats.inc_attr_unsigned(PLAJA::StatsUnsigned::REF_DUE_TO_ACTION_SEL);
-            if (is_spurious()) { stats.inc_attr_unsigned(PLAJA::StatsUnsigned::PREDICATES_FOR_ACTION_SEL_REF, globalPredicatesAdded + localPredicatesAdded); }
+            if (is_spurious()) { stats.inc_attr_unsigned(PLAJA::StatsUnsigned::PREDICATES_FOR_ACTION_SEL_REF, globalPredicatesAdded); }
             break;
         }
         case Target: {
@@ -365,10 +297,8 @@ void SpuriousnessResult::update_stats(PLAJA::StatsBase& stats) {
 
         stats.set_attr_int(PLAJA::StatsInt::SPURIOUS_PREFIX_LENGTH, PLAJA_UTILS::cast_numeric<int>(get_spurious_prefix_length()));
 
-        PLAJA_ASSERT(globalPredicatesAdded + localPredicatesAdded > 0)
+        PLAJA_ASSERT(globalPredicatesAdded > 0)
         stats.inc_attr_unsigned(PLAJA::StatsUnsigned::GLOBAL_PREDICATES_ADDED, globalPredicatesAdded);
-        if constexpr (PLAJA_GLOBAL::lazyPA) { stats.inc_attr_unsigned(PLAJA::StatsUnsigned::LOCAL_PREDICATES_ADDED, localPredicatesAdded); }
-
     }
 }
 
@@ -498,7 +428,7 @@ void SpuriousnessResult::add_wp_out(std::unique_ptr<Expression>&& pred, StepInde
 
     auto& predicates_set = get_new_predicates(step);
 
-    auto prepared_splits = predicates->prepare_predicate(std::move(pred), get_used_predicates(step), get_pa_state_if_local(step));
+    auto prepared_splits = predicates->prepare_predicate(std::move(pred));
 
     for (auto& prepared_split: prepared_splits) {
 
@@ -524,15 +454,12 @@ bool SpuriousnessResult::refine(PredicatesStructure& predicates_) {
     compute_wp_internals();
     STMT_IF_DEBUG(const auto cached_num_predicates = predicates->size();) // store #predicates at the beginning of refinement
 
-    // (possibly) local predicates:
-
     for (StepIndex_type step = 0; step < pathWpOut->get_path_size(); ++step) {
         auto& prepared_preds = pathWpOut->wp_per_step(step);
 
-        if (PLAJA_GLOBAL::lazyPA and do_local_refinement()) { localPredicatesAdded += prepared_preds.size(); }
-        else { globalPredicatesAdded += prepared_preds.size(); }
+        globalPredicatesAdded += prepared_preds.size();
 
-        predicates_.add_prepared_predicates(std::move(prepared_preds), get_pa_state_if_local(step));
+        predicates_.add_prepared_predicates(std::move(prepared_preds));
 
         pathWpOut->clear(step);
     }
@@ -540,15 +467,15 @@ bool SpuriousnessResult::refine(PredicatesStructure& predicates_) {
     // global predicates:
 
     globalPredicatesAdded += globalPredicates.size();
-    predicates_.add_prepared_predicates(std::move(globalPredicates), nullptr);
+    predicates_.add_prepared_predicates(std::move(globalPredicates));
 
-    PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or predicates->size() >= cached_num_predicates)
-    PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or globalPredicatesAdded == predicates->size() - cached_num_predicates)
+    PLAJA_ASSERT(predicates->size() >= cached_num_predicates)
+    PLAJA_ASSERT(globalPredicatesAdded == predicates->size() - cached_num_predicates)
 
-    return (globalPredicatesAdded + localPredicatesAdded) > 0; // predicate set was indeed refined
+    return globalPredicatesAdded > 0; // predicate set was indeed refined
 }
 
-bool SpuriousnessResult::has_new_predicates() const { return not globalPredicatesSet.first.empty() or std::any_of(predicateSet.cbegin(), predicateSet.cend(), [](const std::pair<ExpressionSet, ExpressionSet>& tmp) { return not tmp.first.empty(); }); }
+bool SpuriousnessResult::has_new_predicates() const { return not globalPredicatesSet.empty(); }
 
 /**********************************************************************************************************************/
 

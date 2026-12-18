@@ -23,12 +23,6 @@ public:
     ActionOpTuple(ActionOpTuple&& other); // NOLINT(*-noexcept-move-constructor)
     DELETE_ASSIGNMENT(ActionOpTuple)
 
-    /* Setter. */
-
-    inline void set_op(ActionOpID_type op_id) { op = op_id; }
-
-    inline void set_update(UpdateIndex_type update_index) { update = update_index; }
-
     /* Getter. */
 
     [[nodiscard]] inline ActionOpID_type get_op() const { return op; }
@@ -94,10 +88,6 @@ public:
 
     inline void set_policy_target_step(StepIndex_type target_step) { policyTargetStep = target_step; }
 
-    void set_op_path_step(ActionOpID_type op, UpdateIndex_type update, StepIndex_type step); // NOLINT(*-easily-swappable-parameters)
-
-    inline void set_op_path_step(const ActionOpTuple& action_op_tuple, StepIndex_type step) { set_op_path_step(action_op_tuple.get_op(), action_op_tuple.get_update(), step); }
-
     void set_start(const Expression* start);
 
     void set_start(std::unique_ptr<Expression>&& start);
@@ -112,8 +102,6 @@ public:
 
     void set_predicates(std::unique_ptr<PredicatesExpression>&& predicates);
 
-    void set_pa_state_path_step(std::unique_ptr<ArrayValueExpression>&& pa_state, StepIndex_type step);
-
     /* Getter. */
 
     [[nodiscard]] inline StepIndex_type get_target_step() const { return targetStep; }
@@ -121,8 +109,6 @@ public:
     [[nodiscard]] inline StepIndex_type get_policy_target_step() const { return policyTargetStep; }
 
     [[nodiscard]] std::size_t get_op_path_size() const { return opPath.size(); }
-
-    [[nodiscard]] const ActionOpTuple* get_op_path_step(StepIndex_type step) const;
 
     [[nodiscard]] inline AstConstIterator<ActionOpTuple> init_op_path_it() const { return AstConstIterator(opPath); }
 
@@ -142,11 +128,7 @@ public:
 
     [[nodiscard]] std::size_t get_pa_state_path_size() const { return paStatePath.size(); }
 
-    [[nodiscard]] const ArrayValueExpression* get_pa_state_path_step(StepIndex_type step) const;
-
     [[nodiscard]] inline AstConstIterator<ArrayValueExpression> init_pa_state_path_it() const { return AstConstIterator(paStatePath); }
-
-    [[nodiscard]] inline AstIterator<ArrayValueExpression> init_pa_state_path_it() { return AstIterator(paStatePath); }
 
     /* Override. */
 

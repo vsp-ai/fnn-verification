@@ -24,8 +24,6 @@ namespace SEARCH_SPACE_PA {
         HeuristicValue_type goalDistance;
         unsigned int currentStep; // NOLINT(*-use-default-member-init)
 
-        inline void set_current_step(unsigned int current_step) { currentStep = current_step; }
-
         [[nodiscard]] inline unsigned int _current_step() const { return currentStep; }
 
     public:
@@ -72,7 +70,7 @@ namespace SEARCH_SPACE_PA {
         [[nodiscard]] inline bool is_goal() const { return goalDistance == 0; }
 
         [[nodiscard]] inline bool has_goal_path() const {
-            PLAJA_ASSERT(goalDistance == HEURISTIC::unknown or goalDistance == HEURISTIC::deadEnd or (/*goalPathOp != ACTION::noneUpdateOp and*/ goalPathSuccessor != STATE::none) or is_goal())
+            PLAJA_ASSERT(goalDistance == HEURISTIC::unknown or goalDistance == HEURISTIC::deadEnd or (goalPathSuccessor != STATE::none) or is_goal())
             return goalDistance != HEURISTIC::unknown and goalDistance != HEURISTIC::deadEnd;
         }
 
@@ -100,20 +98,12 @@ namespace SEARCH_SPACE_PA {
             set_goal_distance(0);
         }
 
-        inline void set_goal_path_successor(/*UpdateOpID_type goal_path_op,*/ StateID_type goal_path_successor, HeuristicValue_type goal_distance) {
-            // PLAJA_ASSERT(goal_path_op != ACTION::noneUpdateOp)
+        inline void set_goal_path_successor(StateID_type goal_path_successor, HeuristicValue_type goal_distance) {
             PLAJA_ASSERT(goal_path_successor != STATE::none)
             PLAJA_ASSERT(goal_distance != HEURISTIC::unknown)
             PLAJA_ASSERT(goal_distance != HEURISTIC::deadEnd)
             goalPathSuccessor = goal_path_successor;
             set_goal_distance(goal_distance);
-        }
-
-        inline void set_dead_end() {
-            PLAJA_ASSERT(not has_goal_path())
-            PLAJA_ASSERT(goalDistance == HEURISTIC::unknown)
-            goalPathSuccessor = STATE::none;
-            goalDistance = HEURISTIC::deadEnd;
         }
 
         /* Iterator. */
@@ -221,17 +211,6 @@ namespace SEARCH_SPACE_PA {
             operator()().startDistance = start_distance;
         }
 
-#ifndef NDEBUG
-
-        inline void set_unreached() {
-            PLAJA_ASSERT_EXPECT(is_reached())
-            operator()().currentStep = 0;
-            operator()().parents.clear();
-            operator()().startDistance = SEARCH::noneDepth;
-        }
-
-#endif
-
         /* */
 
         STMT_IF_DEBUG(void dump() const {
@@ -242,12 +221,6 @@ namespace SEARCH_SPACE_PA {
         /******************************************************************************************************************/
 
         /* Directly access information of extensions. */
-
-        template<typename SearchNodeInfoT>
-        [[nodiscard]] const SearchNodeInfoT& cast_info() const { return *PLAJA_UTILS::cast_ptr<SearchNodeInfoT>(info); }
-
-        template<typename SearchNodeInfoT>
-        [[nodiscard]] SearchNodeInfoT& cast_info() { return *PLAJA_UTILS::cast_ptr<SearchNodeInfoT>(info); }
 
     };
 

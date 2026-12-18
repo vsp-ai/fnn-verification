@@ -50,8 +50,6 @@ public:
 
     [[nodiscard]] const StateValues& get_models_initial_values() const;
 
-    [[nodiscard]] inline const StateValues& get_solution_constructor() const { return get_models_initial_values(); }
-
     [[nodiscard]] StateValues compute_successor_solution(const StateValues& solution, const ActionOp& action_op, UpdateIndex_type update_index) const;
 
     [[nodiscard]] bool agrees(const StateBase& solution, const ActionOp& action_op, UpdateIndex_type update_index, const StateBase& successor) const;
@@ -75,8 +73,6 @@ public:
     [[nodiscard]] bool check_transition(const StateValues& source, const ActionOp& action_op, UpdateIndex_type update_index, const StateValues& target) const;
 
     [[nodiscard]] bool check_policy(const StateBase& source, ActionLabel_type action_label) const;
-    [[nodiscard]] bool check_policy_applicability(const StateBase& source, const ActionOp& action_op) const;
-    [[nodiscard]] bool check_policy_transition(const StateValues& source, const ActionOp& action_op, UpdateIndex_type update_index, const StateValues& target) const;
 
     /** Delta between label of interest and label chosen with precision. */
     [[nodiscard]] PLAJA::floating policy_selection_delta() const;

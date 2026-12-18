@@ -65,8 +65,6 @@ public:
     [[nodiscard]] AbstractPath extract_goal_path() const;
     [[nodiscard]] virtual HeuristicValue_type get_goal_distance(const AbstractState& pa_state) = 0;
 
-    FCT_IF_DEBUG(PolicyChecker* get_policy();)
-
     // stats:
     void update_statistics() const override;
     void print_statistics() const override;

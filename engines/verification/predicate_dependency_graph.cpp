@@ -44,24 +44,6 @@ void PredicateDependencyGraph::increment() {
 
 /*********************************************************************************************************************/
 
-void PredicateDependencyGraph::compute_dependent_preds_rec_var(VariableID_type var, std::unordered_set<PredicateIndex_type>& dependent_preds) const { // NOLINT(*-no-recursion)
-    PLAJA_ASSERT(predsPerVar.count(var))
-    for (const PredicateIndex_type pred: predsPerVar.at(var)) { compute_dependent_preds_rec_pred(pred, dependent_preds); }
-}
-
-void PredicateDependencyGraph::compute_dependent_preds_rec_pred(PredicateIndex_type pred, std::unordered_set<PredicateIndex_type>& dependent_preds) const { // NOLINT(*-no-recursion)
-    if (not dependent_preds.insert(pred).second) { return; }
-    for (const VariableID_type var: varsPerPred[pred]) { compute_dependent_preds_rec_var(var, dependent_preds); }
-}
-
-std::unordered_set<PredicateIndex_type> PredicateDependencyGraph::compute_dependent_predicates(PredicateIndex_type pred) const {
-    std::unordered_set<PredicateIndex_type> dependent_preds;
-    compute_dependent_preds_rec_pred(pred, dependent_preds);
-    return dependent_preds;
-}
-
-/*********************************************************************************************************************/
-
 void PredicateDependencyGraph::compute_var_closure_rec_var(VariableID_type var, std::unordered_set<VariableID_type>& closure) const { // NOLINT(*-no-recursion)
     PLAJA_ASSERT(predsPerVar.count(var))
     if (not closure.insert(var).second) { return; }
@@ -70,10 +52,4 @@ void PredicateDependencyGraph::compute_var_closure_rec_var(VariableID_type var, 
 
 void PredicateDependencyGraph::compute_var_closure_rec_pred(PredicateIndex_type pred, std::unordered_set<VariableID_type>& closure) const { // NOLINT(*-no-recursion)
     for (const VariableID_type var: varsPerPred[pred]) { compute_var_closure_rec_var(var, closure); }
-}
-
-std::unordered_set<VariableID_type> PredicateDependencyGraph::compute_variable_closure(PredicateIndex_type pred) const {
-    std::unordered_set<VariableID_type> closure;
-    compute_var_closure_rec_pred(pred, closure);
-    return closure;
 }

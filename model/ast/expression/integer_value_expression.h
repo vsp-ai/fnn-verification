@@ -16,9 +16,6 @@ public:
     explicit IntegerValueExpression(PLAJA::integer val);
     ~IntegerValueExpression() override;
 
-    // setter:
-    inline void set_value(PLAJA::integer val) {value = val;}
-
     // getter:
     [[nodiscard]] inline PLAJA::integer get_value() const {return value;}
 

@@ -15,8 +15,6 @@
 #include "engines/verification/predicate_abstraction.h"
 #include "engines/verification/search_pa_path.h"
 
-namespace PLAJA_OPTION { extern const std::string nn_sat; }
-
 /**********************************************************************************************************************/
 
 PAHeuristic::PAHeuristic(const PLAJA::Configuration& config):
@@ -31,7 +29,6 @@ PAHeuristic::PAHeuristic(const PLAJA::Configuration& config):
     configEngine->load_sharable_from(config); // stats heuristic, succ-gen-concrete, search-space-pa
     configEngine->disable_value_option(PLAJA_OPTION::heuristic_search);
     configEngine->set_value_option(PLAJA_OPTION::heuristic_search, PLAJA_OPTION_DEFAULTS::heuristic_search);
-    configEngine->disable_value_option(PLAJA_OPTION::nn_sat);
     configEngine->disable_value_option(PLAJA_OPTION::stats_file); // disable stats
     configEngine->set_flag(PLAJA_OPTION::save_intermediate_stats, false);
     configEngine->set_flag(PLAJA_OPTION::cacheWitnesses, false); // crucial when sharing state space

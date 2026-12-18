@@ -5,20 +5,11 @@
 //
 
 #include "model/ast/expression/array_access_expression.h"
-#include "core/exception/runtime_exception.h"
 #include "core/state_base.h"
 #include "model/visitor/ast_visitor.h"
 #include "model/visitor/ast_visitor_const.h"
 #include "model/ast/type/array_type.h"
 #include "model/ast/expression/integer_value_expression.h"
-
-#ifdef RUNTIME_CHECKS
-
-#include "model/model_information.h"
-#include "globals.h"
-#include "model/ast/model.h"
-
-#endif
 
 ArrayAccessExpression::ArrayAccessExpression() = default;
 
@@ -40,35 +31,16 @@ std::unique_ptr<VariableExpression> ArrayAccessExpression::set_accessedArray(con
 
 std::unique_ptr<Expression> ArrayAccessExpression::set_index(PLAJA::integer index_v) { return set_index(std::make_unique<IntegerValueExpression>(index_v)); }
 
-/* */
-
-#ifdef RUNTIME_CHECKS
-
-void ArrayAccessExpression::check_offset(PLAJA::integer offset) const {
-    MAYBE_UNUSED(offset)
-    RUNTIME_ASSERT(0 <= offset, "negative index")
-    const VariableID_type var_id = accessedArray->get_id();
-    RUNTIME_ASSERT(offset < PLAJA_GLOBAL::currentModel->get_model_information().get_array_size(var_id), "assignment out of array bounds")
-}
-
-#else
-
-inline void ArrayAccessExpression::check_offset(PLAJA::integer /*offset*/) const {}
-
-#endif
-
 /* Override. */
 
 void ArrayAccessExpression::assign(StateBase& target, const StateBase* source, const Expression* value) const {
     PLAJA_ASSERT(not accessedArray->is_constant()) // to identify error in case we use, e.g., array values beyond initialization (currently ruled out by fixing VariableExpression)
     const PLAJA::integer offset = index->evaluateInteger(source);
 
-    check_offset(offset); // Check index within bounds.
-
-    if (resultType->is_integer_type()) { target.assign_int<true>(accessedArray->get_index() + offset, value->evaluateInteger(source)); }
+    if (resultType->is_integer_type()) { target.assign_int(accessedArray->get_index() + offset, value->evaluateInteger(source)); }
     else {
         PLAJA_ASSERT(resultType->is_floating_type())
-        target.assign_float<true>(accessedArray->get_index() + offset, value->evaluateFloating(source));
+        target.assign_float(accessedArray->get_index() + offset, value->evaluateFloating(source));
     }
 
     PLAJA_ASSERT(target.is_valid())
@@ -76,14 +48,12 @@ void ArrayAccessExpression::assign(StateBase& target, const StateBase* source, c
 
 PLAJA::integer ArrayAccessExpression::access_integer(const StateBase& target, const StateBase* source) const {
     const PLAJA::integer offset = index->evaluateInteger(source);
-    check_offset(offset); // Check index within bounds.
     PLAJA_ASSERT(resultType->has_integer_base() or resultType->has_boolean_base())
     return target.get_int(accessedArray->get_index() + offset);
 }
 
 PLAJA::floating ArrayAccessExpression::access_floating(const StateBase& target, const StateBase* source) const {
     const PLAJA::integer offset = index->evaluateInteger(source);
-    check_offset(offset); // Check index within bounds.
     return target.get_float(accessedArray->get_index() + offset);
 }
 
@@ -94,20 +64,17 @@ const Expression* ArrayAccessExpression::get_array_index() const { return index.
 VariableIndex_type ArrayAccessExpression::get_variable_index(const StateBase* state) const {
     PLAJA_ASSERT(state or index->is_constant())
     const PLAJA::integer offset = index->evaluateInteger(state);
-    STMT_IF_RUNTIME_CHECKS(if (state) { check_offset(offset); }) // Check index within bounds -- only if "state" to quick-fix usage during some tests.
     return accessedArray->get_index() + offset;
 }
 
 PLAJA::integer ArrayAccessExpression::evaluateInteger(const StateBase* state) const {
     const PLAJA::integer offset = index->evaluateInteger(state);
-    check_offset(offset); // Check index within bounds.
     PLAJA_ASSERT(resultType->has_integer_base() or resultType->has_boolean_base())
     return state->get_int(accessedArray->get_index() + offset);
 }
 
 PLAJA::floating ArrayAccessExpression::evaluateFloating(const StateBase* state) const {
     const PLAJA::integer offset = index->evaluateInteger(state);
-    check_offset(offset); // Check index within bounds.
     return state->operator[](accessedArray->get_index() + offset);
 }
 

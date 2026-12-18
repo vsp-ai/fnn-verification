@@ -31,8 +31,6 @@ void AstElementVisitor::visit(Edge*) {}
 
 void AstElementVisitor::visit(Location*) {}
 
-void AstElementVisitor::visit(Metadata*) {}
-
 void AstElementVisitor::visit(Model*) {}
 
 void AstElementVisitor::visit(Property*) {}

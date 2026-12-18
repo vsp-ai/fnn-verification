@@ -52,13 +52,13 @@ void UpdateMarabouPA::step_predicates(bool reset) {
         if (VARIABLES_OF::contains_state_indexes(predicate, updated_state_indexes, false, true)) { affected_by_update[i] = true; }
     }
 
-    auto& predicates_in_marabou = predicatesInMarabou; // predicatesInMarabouPerStep[step];
+    auto& predicates_in_marabou = predicatesInMarabou;
 
     if (reset) { predicates_in_marabou.clear(); }
 
     // set updated state variables in mapping for predicates:
-    auto target_predicate_state_indexes = model.get_state_indexes(0); // model.get_state_indexes(step);
-    const auto& target_vars = model.get_state_indexes(1); // model.get_state_indexes(it.successor());
+    auto target_predicate_state_indexes = model.get_state_indexes(0);
+    const auto& target_vars = model.get_state_indexes(1);
     for (const VariableIndex_type target_index: updated_state_indexes) { target_predicate_state_indexes.set(target_index, target_vars.to_marabou(target_index)); }
 
     // construct target predicates
@@ -69,8 +69,6 @@ void UpdateMarabouPA::step_predicates(bool reset) {
         else { predicates_in_marabou.emplace_back(nullptr); }
     }
 
-    // }
-
 }
 
 void UpdateMarabouPA::add_target_predicate_state(const AbstractState& target, MARABOU_IN_PLAJA::QueryConstructable& query) const {
@@ -78,43 +76,16 @@ void UpdateMarabouPA::add_target_predicate_state(const AbstractState& target, MA
     PLAJA_ASSERT(target.has_entailment_information())
     for (auto pred_it = target.init_pred_state_iterator(); !pred_it.end(); ++pred_it) {
 
-        const auto* predicate_in_marabou = predicatesInMarabou[pred_it.predicate_index()].get(); // PerStep[step][pred_it.predicate_index()].get();
+        const auto* predicate_in_marabou = predicatesInMarabou[pred_it.predicate_index()].get();
 
         // Entailed target predicates are still added if they are encoded in Marabou.
         if (pred_it.is_entailed() and not predicate_in_marabou) { continue; }
 
-        bool truth_value;
+        PLAJA_ASSERT(pred_it.is_set())
+        PLAJA_ASSERT(predicate_in_marabou)
 
-        if (PLAJA_GLOBAL::lazyPA and not pred_it.is_set()) {
-
-            if (pred_it.is_entailed()) { truth_value = pred_it.entailment_value(); }
-            else { continue; }
-
-        } else {
-
-            PLAJA_ASSERT(pred_it.is_set())
-
-            truth_value = pred_it.predicate_value();
-
-        }
-
-        PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or predicate_in_marabou)
-
-        if (PLAJA_GLOBAL::lazyPA and not predicate_in_marabou) {
-            /* Invariant predicate unknown in source but set in target.
-             * Just add source variable predicate */
-
-            const auto* pred_in_marabou_src = get_model_marabou_pa().get_predicate_in_marabou(pred_it.predicate_index());
-
-            if (truth_value) { pred_in_marabou_src->add_to_query(query); }
-            else { pred_in_marabou_src->add_negation_to_query(query); }
-
-        } else {
-
-            if (truth_value) { predicate_in_marabou->add_to_query(query); }
-            else { predicate_in_marabou->add_negation_to_query(query); }
-
-        }
+        if (pred_it.predicate_value()) { predicate_in_marabou->add_to_query(query); }
+        else { predicate_in_marabou->add_negation_to_query(query); }
 
     }
 }

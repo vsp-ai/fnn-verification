@@ -16,25 +16,6 @@
 
 namespace PLAJA_GLOBAL {
 
-#ifdef LAZY_PA
-
-    constexpr bool lazyPA = true;
-
-#define FIELD_IF_LAZY_PA(FCT) FCT
-#define FCT_IF_LAZY_PA(FCT) FCT
-#define STMT_IF_LAZY_PA(STMT) STMT;
-#define CONSTRUCT_IF_LAZY_PA(CONSTRUCT) ,CONSTRUCT
-
-#else
-    constexpr bool lazyPA = false;
-
-#define FIELD_IF_LAZY_PA(FCT)
-#define FCT_IF_LAZY_PA(FCT)
-#define STMT_IF_LAZY_PA(STMT)
-#define CONSTRUCT_IF_LAZY_PA(CONSTRUCT)
-
-#endif
-
 #ifdef ENABLE_HEURISTIC_SEARCH_PA
     constexpr bool enableHeuristicSearchPA = true;
 #else
@@ -46,35 +27,6 @@ namespace PLAJA_GLOBAL {
 #else
     constexpr bool queryPerBranchInit = false;
 #endif
-
-    /******************************************************************************************************************/
-
-#ifdef PA_ONLY_REACHABILITY
-    constexpr bool paOnlyReachability = true;
-#else
-    constexpr bool paOnlyReachability = false;
-#endif
-
-#ifdef PA_ONLY_STEP_REACHABILITY
-    constexpr bool paOnlyStepReachability = true;
-#else
-    constexpr bool paOnlyStepReachability = false;
-#endif
-
-#ifdef PA_ONLY_STEP_REACHABILITY_PER_LABEL
-    constexpr bool paOnlyStepReachabilityPerLabel = true;
-#else
-    constexpr bool paOnlyStepReachabilityPerLabel = false;
-#endif
-
-#ifdef PA_ONLY_STEP_REACHABILITY_PER_OPERATOR
-    constexpr bool paOnlyStepReachabilityPerOperator = true;
-#else
-    constexpr bool paOnlyStepReachabilityPerOperator = false;
-#endif
-
-    static_assert(paOnlyReachability + paOnlyStepReachability + paOnlyStepReachabilityPerLabel + paOnlyStepReachabilityPerOperator == 1);
-    constexpr bool paCacheSuccessors = paOnlyStepReachability || paOnlyStepReachabilityPerLabel || paOnlyStepReachabilityPerOperator;
 
     /******************************************************************************************************************/
 
@@ -90,33 +42,6 @@ namespace PLAJA_GLOBAL {
 #else
     constexpr bool roundRelaxedSolutions = false;
 #endif
-
-#ifdef DO_SELECTION_TEST
-    constexpr bool doSelectionTest = true;
-#else
-    constexpr bool doSelectionTest = false;
-#endif
-
-#ifdef DO_NN_APPLICABILITY_TEST
-    constexpr bool doNNApplicabilityTest = true;
-#else
-    constexpr bool doNNApplicabilityTest = false;
-#endif
-
-#ifdef DO_RELAXED_SELECTION_TEST_ONLY
-    constexpr bool doRelaxedSelectionTestOnly = true;
-#else
-    constexpr bool doRelaxedSelectionTestOnly = false;
-#endif
-
-#ifdef DO_RELAXED_NN_APPLICABILITY_TEST_ONLY
-    constexpr bool doRelaxedNNApplicabilityTestOnly = true;
-#else
-    constexpr bool doRelaxedNNApplicabilityTestOnly = false;
-#endif
-
-    // maintain solutions checker if reusing solutions or rounding solutions of relaxed queries
-    constexpr bool maintainSolutionsChecker = reuseSolutions or roundRelaxedSolutions;
 
     // always rounding solutions of relaxed queries if reusing solutions
     static_assert(not reuseSolutions or roundRelaxedSolutions);
@@ -135,8 +60,6 @@ namespace PLAJA_GLOBAL {
     constexpr bool useRefReg = false;
 
     static_assert(useIncMt);
-    static_assert(not useRefReg or not lazyPA);
-
 }
 
 #pragma GCC diagnostic pop

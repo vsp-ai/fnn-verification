@@ -75,20 +75,9 @@ LinearExpression::LinearExpression(BinaryOpExpression::BinaryOp linear_op):
 
 LinearExpression::~LinearExpression() = default;
 
-std::unique_ptr<Expression> LinearExpression::construct_bound(std::unique_ptr<Expression>&& var, std::unique_ptr<Expression>&& value, BinaryOpExpression::BinaryOp op) {
-    auto bound = BinaryOpExpression::construct_bound(std::move(var), std::move(value), op);
-    return TO_LINEAR_EXP::to_linear_constraint(*bound);
-}
-
 /* Internals. */
 
 const LinearExpression::Addend* LinearExpression::get_addend(VariableIndex_type var_index) const {
-    auto addend_it = addends.find(var_index);
-    if (addend_it == addends.end()) { return nullptr; }
-    else { return addend_it->second.get(); }
-}
-
-LinearExpression::Addend* LinearExpression::get_addend(VariableIndex_type var_index) {
     auto addend_it = addends.find(var_index);
     if (addend_it == addends.end()) { return nullptr; }
     else { return addend_it->second.get(); }
@@ -131,21 +120,7 @@ void LinearExpression::add_addend(std::unique_ptr<ConstantValueExpression>&& fac
 
 void LinearExpression::remove_addend(std::map<VariableIndex_type, std::unique_ptr<Addend>>::iterator addend_it) { addends.erase(addend_it); }
 
-inline void LinearExpression::remove_addend(VariableIndex_type var_index) {
-    auto addend_it = addends.find(var_index);
-    if (addend_it != addends.end()) { remove_addend(addend_it); }
-}
-
 void LinearExpression::add_to_scalar(const ConstantValueExpression& scalar_) { scalar = scalar->add(scalar_); }
-
-void LinearExpression::add(const LinearExpression& lin_expr) {
-    PLAJA_ASSERT(lin_expr.is_linear_assignment())
-    //
-    for (auto addend_it = lin_expr.addendIterator(); !addend_it.end(); ++addend_it) { add_addend(addend_it.factor()->deepCopy_ConstantValueExp(), addend_it.var()->deep_copy()); }
-    //
-    PLAJA_ASSERT(lin_expr.get_scalar())
-    add_to_scalar(*lin_expr.get_scalar());
-}
 
 bool LinearExpression::is_addends_integer() const {
     for (auto it = addendIterator(); !it.end(); ++it) { if (not it.addend().is_integer()) { return false; } }

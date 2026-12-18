@@ -32,11 +32,6 @@ public:
     void add_loc_value(std::unique_ptr<LocationValueExpression>&& value);
     void add_var_value(std::unique_ptr<VariableValueExpression>&& value);
 
-    /* Setter. */
-
-    void set_loc_value(std::unique_ptr<LocationValueExpression>&& value, std::size_t index);
-    void set_var_value(std::unique_ptr<VariableValueExpression>&& value, std::size_t index);
-
     /* Getter. */
 
     [[nodiscard]] inline std::size_t get_size_loc_values() const { return locValues.size(); }
@@ -46,19 +41,9 @@ public:
         return locValues[index].get();
     }
 
-    inline LocationValueExpression* get_loc_value(std::size_t index) {
-        PLAJA_ASSERT(index < locValues.size())
-        return locValues[index].get();
-    }
-
     [[nodiscard]] inline std::size_t get_size_var_values() const { return varValues.size(); }
 
     [[nodiscard]] inline const VariableValueExpression* get_var_value(std::size_t index) const {
-        PLAJA_ASSERT(index < varValues.size())
-        return varValues[index].get();
-    }
-
-    inline VariableValueExpression* get_var_value(std::size_t index) {
         PLAJA_ASSERT(index < varValues.size())
         return varValues[index].get();
     }

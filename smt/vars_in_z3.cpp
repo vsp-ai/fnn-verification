@@ -105,95 +105,6 @@ z3::expr Z3_IN_PLAJA::StateVarsInZ3::generate_bound_loc(VariableIndex_type loc) 
     return (context->int_val(model_info.get_lower_bound_int(loc)) <= loc_expr) && (context->int_val(model_info.get_upper_bound_int(loc)) >= loc_expr);
 }
 
-z3::expr Z3_IN_PLAJA::StateVarsInZ3::generate_fix(const VariableDeclaration& state_var) const {
-    PLAJA_ABORT // Should be unused.
-
-    const auto& model_info = get_model_info();
-    auto& c = (*context);
-
-    const auto* decl_type = state_var.get_type();
-    PLAJA_ASSERT(decl_type)
-
-    const auto var_index = state_var.get_index();
-    const auto& var_expr = to_z3_expr(state_var.get_id());
-
-    switch (decl_type->get_kind()) {
-
-        case DeclarationType::Bool: { return model_info.get_initial_value_int(var_index) ? var_expr : !var_expr; }
-
-        case DeclarationType::Bounded : {
-            if (decl_type->is_floating_type()) { return var_expr == c.real_val(model_info.get_initial_value_float(var_index), Z3_IN_PLAJA::floatingPrecision); }
-            else {
-                PLAJA_ASSERT(decl_type->is_integer_type())
-                return var_expr == c.int_val(model_info.get_initial_value_int(var_index));
-            }
-        }
-
-        case DeclarationType::Array: {
-
-            const std::size_t arr_size = model_info.get_array_size(state_var.get_id());
-            PLAJA_ASSERT(arr_size > 0)
-
-            bool values_equal_flag = true; // For special case encoding.
-
-            const auto* elem_type = PLAJA_UTILS::cast_ref<ArrayType>(*decl_type).get_element_type();
-            z3::expr default_value_z3(context->operator()());
-            z3::expr array_value_z3(context->operator()());
-
-            if (elem_type->is_bounded_type()) {
-
-                if (elem_type->is_floating_type()) {
-
-                    const auto default_value = model_info.get_initial_value_float(var_index);
-                    default_value_z3 = c.real_val(default_value, Z3_IN_PLAJA::floatingPrecision); // For special case encoding.
-                    array_value_z3 = z3::select(var_expr, c.int_val(0)) == default_value_z3;
-                    for (std::size_t i = 1; i < arr_size; ++i) {
-                        const auto value_i = model_info.get_initial_value_float(var_index + i);
-                        if (PLAJA_FLOATS::non_equal(value_i, default_value, PLAJA::floatingPrecision)) { values_equal_flag = false; } // For special case encoding.
-                        array_value_z3 = array_value_z3 && z3::select(var_expr, c.int_val(PLAJA_UTILS::cast_numeric<PLAJA::integer>(i))) == c.real_val(value_i, Z3_IN_PLAJA::floatingPrecision);
-                    }
-
-                } else {
-
-                    PLAJA_ASSERT(elem_type->is_integer_type())
-                    const auto default_value = model_info.get_initial_value_int(var_index);
-                    default_value_z3 = context->int_val(default_value); // For special case encoding.
-                    array_value_z3 = z3::select(var_expr, c.int_val(0)) == default_value_z3;
-                    for (std::size_t i = 1; i < arr_size; ++i) {
-                        const auto value_i = model_info.get_initial_value_int(var_index + i);
-                        if (value_i != default_value) { values_equal_flag = false; } // For special case encoding.
-                        array_value_z3 = array_value_z3 && z3::select(var_expr, c.int_val(PLAJA_UTILS::cast_numeric<PLAJA::integer>(i))) == c.int_val(value_i);
-                    }
-
-                }
-
-            } else {
-
-                PLAJA_ASSERT(elem_type->is_boolean_type()) // BOOL
-                const auto default_value = model_info.get_initial_value_int(var_index);
-                default_value_z3 = context->bool_val(default_value); // For special case encoding.
-                array_value_z3 = default_value ? z3::select(var_expr, c.int_val(0)) : !z3::select(var_expr, c.int_val(0));
-                for (std::size_t i = 1; i < arr_size; ++i) {
-                    const auto value_i = model_info.get_initial_value_int(var_index + i);
-                    if (value_i != default_value) { values_equal_flag = false; } // For special case encoding.
-                    array_value_z3 = array_value_z3 && (value_i ? z3::select(var_expr, c.int_val(PLAJA_UTILS::cast_numeric<PLAJA::integer>(i))) : !z3::select(var_expr, c.int_val(PLAJA_UTILS::cast_numeric<PLAJA::integer>(i))));
-                }
-
-            }
-
-            if (values_equal_flag) { // For special case encoding.
-                const z3::expr aux_var = context->get_var(context->add_int_var(Z3_IN_PLAJA::auxiliaryVarPrefix));
-                return z3::forall(aux_var, z3::select(var_expr, aux_var) == default_value_z3);
-            } else {
-                return array_value_z3;
-            }
-
-        }
-
-        default: PLAJA_ABORT
-    }
-}
-
 /**********************************************************************************************************************/
 
 bool Z3_IN_PLAJA::StateVarsInZ3::exists_index(VariableIndex_type state_index) const {
@@ -354,30 +265,6 @@ std::unique_ptr<Z3_IN_PLAJA::StateIndexes> Z3_IN_PLAJA::StateVarsInZ3::cache_sta
 
 /* */
 
-bool Z3_IN_PLAJA::StateVarsInZ3::has_bound(VariableID_type state_var) const { return context->has_bound(to_z3(state_var)); }
-
-const z3::expr& Z3_IN_PLAJA::StateVarsInZ3::get_bound(VariableID_type state_var) const { return context->get_bound(to_z3(state_var)); }
-
-const z3::expr& Z3_IN_PLAJA::StateVarsInZ3::get_bound_loc(VariableIndex_type loc) const { return context->get_bound(loc_to_z3(loc)); }
-
-const z3::expr& Z3_IN_PLAJA::StateVarsInZ3::get_value_const(ConstantIdType const_id) const { return context->get_bound(const_to_z3(const_id)); }
-
-z3::expr_vector Z3_IN_PLAJA::StateVarsInZ3::bounds_to_vec() const {
-    z3::expr_vector vec((*context)());
-
-    for (const auto& loc_z3_var: locToZ3) {
-        const auto* bound = context->get_bound_if(loc_z3_var.second);
-        if (bound) { vec.push_back(*bound); }
-    }
-
-    for (const auto& state_var_z3_var: stateVarToZ3) {
-        const auto* bound = context->get_bound_if(state_var_z3_var.second);
-        if (bound) { vec.push_back(*bound); }
-    }
-
-    return vec;
-}
-
 /**********************************************************************************************************************/
 
 void Z3_IN_PLAJA::StateVarsInZ3::extract_solution(const Z3_IN_PLAJA::Solution& solution, StateValues& solution_state, bool include_locs) const {
@@ -387,7 +274,7 @@ void Z3_IN_PLAJA::StateVarsInZ3::extract_solution(const Z3_IN_PLAJA::Solution& s
     // locations:
     if (include_locs) {
         for (const auto& [loc, var_z3]: locToZ3) {
-            solution_state.assign_int<true>(loc, solution.eval(context->get_var(var_z3), true).get_numeral_int());
+            solution_state.assign_int(loc, solution.eval(context->get_var(var_z3), true).get_numeral_int());
         }
     }
 
@@ -405,13 +292,12 @@ void Z3_IN_PLAJA::StateVarsInZ3::extract_solution(const Z3_IN_PLAJA::Solution& s
                 const auto array_size = var_decl->get_size();
                 auto array_eval = solution.eval(context->get_var(var_z3), true);
                 for (std::size_t index = 0; index < array_size; ++index) {
-                    solution_state.assign_float<true>(state_index + index, solution.eval(z3::select(array_eval, c.int_val(PLAJA_UTILS::cast_numeric<PLAJA::integer>(index))), true).as_double());
+                    solution_state.assign_float(state_index + index, solution.eval(z3::select(array_eval, c.int_val(PLAJA_UTILS::cast_numeric<PLAJA::integer>(index))), true).as_double());
                 }
 
             } else {
 
-                solution_state.assign_float<true>(state_index, solution.eval(context->get_var(var_z3), true).as_double());
-
+                solution_state.assign_float(state_index, solution.eval(context->get_var(var_z3), true).as_double());
             }
 
         } else {
@@ -426,22 +312,22 @@ void Z3_IN_PLAJA::StateVarsInZ3::extract_solution(const Z3_IN_PLAJA::Solution& s
                 if (PLAJA_UTILS::cast_ref<ArrayType>(decl_type).is_integer_array()) {
                     PLAJA_ASSERT(decl_type.has_integer_base())
                     for (std::size_t index = 0; index < array_size; ++index) {
-                        solution_state.assign_int<true>(state_index + index, solution.eval(z3::select(array_eval, c.int_val(PLAJA_UTILS::cast_numeric<PLAJA::integer>(index))), true).get_numeral_int());
+                        solution_state.assign_int(state_index + index, solution.eval(z3::select(array_eval, c.int_val(PLAJA_UTILS::cast_numeric<PLAJA::integer>(index))), true).get_numeral_int());
                     }
                 } else {
                     PLAJA_ASSERT(decl_type.has_boolean_base())
                     for (std::size_t index = 0; index < array_size; ++index) {
-                        solution_state.assign_int<true>(state_index + index, solution.eval(z3::select(array_eval, c.int_val(PLAJA_UTILS::cast_numeric<PLAJA::integer>(index))), true).is_true());
+                        solution_state.assign_int(state_index + index, solution.eval(z3::select(array_eval, c.int_val(PLAJA_UTILS::cast_numeric<PLAJA::integer>(index))), true).is_true());
                     }
                 }
 
             } else {
 
                 if (decl_type.is_integer_type()) {
-                    solution_state.assign_int<true>(state_index, solution.eval(context->get_var(var_z3), true).get_numeral_int());
+                    solution_state.assign_int(state_index, solution.eval(context->get_var(var_z3), true).get_numeral_int());
                 } else {
                     PLAJA_ASSERT(decl_type.is_boolean_type())
-                    solution_state.assign_int<true>(state_index, solution.eval(context->get_var(var_z3), true).is_true());
+                    solution_state.assign_int(state_index, solution.eval(context->get_var(var_z3), true).is_true());
                 }
 
             }
@@ -468,29 +354,6 @@ void Z3_IN_PLAJA::StateVarsInZ3::extract_solution(const Z3_IN_PLAJA::Solution& s
 
     PLAJA_ASSERT(state.is_valid(state_index))
 
-}
-
-z3::expr Z3_IN_PLAJA::StateVarsInZ3::encode_solution(const Z3_IN_PLAJA::Solution& solution, bool include_locs) const {
-    const auto& model_info = get_model_info();
-
-    std::vector<z3::expr> solution_vec;
-    solution_vec.reserve(model_info.get_state_size());
-
-    // locations:
-    if (include_locs) {
-        for (const auto& [loc, var_z3]: locToZ3) {
-            const auto& loc_z3 = context->get_var(var_z3);
-            solution_vec.push_back(loc_z3 == solution.eval(loc_z3, true));
-        }
-    }
-
-    // vars:
-    for (const auto& [var_id, var_z3]: stateVarToZ3) {
-        const auto& var_z3_expr = context->get_var(var_z3);
-        solution_vec.push_back(var_z3_expr == solution.eval(var_z3_expr, true));
-    }
-
-    return Z3_IN_PLAJA::to_conjunction(solution_vec);
 }
 
 z3::expr Z3_IN_PLAJA::StateVarsInZ3::encode_state_value(const class StateBase& state, VariableIndex_type state_index) const {
@@ -586,8 +449,6 @@ z3::expr Z3_IN_PLAJA::StateVarsInZ3::encode_state(const StateValues& state, bool
 
 /**********************************************************************************************************************/
 
-const z3::expr& Z3_IN_PLAJA::StateVarsInZ3::LocIterator::loc_z3_expr() const { return stateVars->context->get_var(loc_z3()); }
-
 const z3::expr& Z3_IN_PLAJA::StateVarsInZ3::VarIterator::var_z3_expr() const { return stateVars->context->get_var(var_z3()); }
 
 /**********************************************************************************************************************/
@@ -617,14 +478,14 @@ void Z3_IN_PLAJA::StateIndexes::extract_solution(const Z3_IN_PLAJA::Solution& so
 
         if (model_info.is_floating(state_index)) {
             PLAJA_ASSERT(state_expr->is_real())
-            solution_state.assign_float<true>(state_index, solution.eval(*state_expr, true).as_double());
+            solution_state.assign_float(state_index, solution.eval(*state_expr, true).as_double());
         } else {
             PLAJA_ASSERT(model_info.is_integer(state_index))
             if (state_expr->is_int()) {
-                solution_state.assign_int<true>(state_index, solution.eval(*state_expr, true).get_numeral_int());
+                solution_state.assign_int(state_index, solution.eval(*state_expr, true).get_numeral_int());
             } else {
                 PLAJA_ASSERT(state_expr->is_bool())
-                solution_state.assign_int<true>(state_index, solution.eval(*state_expr, true).is_true());
+                solution_state.assign_int(state_index, solution.eval(*state_expr, true).is_true());
             }
         }
 

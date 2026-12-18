@@ -34,19 +34,7 @@ namespace PLAJA {
         virtual ~SmtSolver() = 0;
         DELETE_CONSTRUCTOR(SmtSolver)
 
-        inline void set(UnknownHandling unknown_handling) { unknownHandling = unknown_handling; }
-
         [[nodiscard]] inline static bool is_unknown(SmtResult rlt) { return rlt == Unknown; }
-
-        [[nodiscard]] inline static bool cast_to_bool(SmtResult rlt) {
-            PLAJA_ASSERT(rlt != Unknown)
-            switch (rlt) {
-                case Unknown: { PLAJA_ABORT }
-                case UnSat: { return false; }
-                case Sat:
-                case Entailed: { return true; }
-            }
-        }
 
         [[nodiscard]] inline static SmtResult cast_to_rlt(bool rlt) { return rlt ? SmtResult::Sat : SmtResult::UnSat; }
 

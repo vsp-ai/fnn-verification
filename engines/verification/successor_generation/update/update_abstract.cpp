@@ -18,9 +18,6 @@ namespace UPDATE_ABSTRACT {
         std::vector<VariableID_type> updatedVars;
         z3::expr_vector assignments; // possibly including for each assigned array an expr stating its unused/unassigned target indexes must be equal to the source array
 
-        // for readability, i.p. in copy constructor
-        [[nodiscard]] inline z3::context& cxt() const { return assignments.ctx(); }
-
         explicit UpdateInZ3(z3::context& c):
             assignments(c) {}
 
@@ -74,8 +71,6 @@ void UpdateAbstract::set_flags(bool use_copy_assignments, bool add_target_bounds
 }
 
 //
-
-const z3::expr_vector& UpdateAbstract::_assignments() const { return updateInZ3->assignments; }
 
 void UpdateAbstract::evaluate_locations(StateValues& loc_target) const { update.evaluate_locations(&loc_target); }
 

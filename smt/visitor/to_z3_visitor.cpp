@@ -525,17 +525,12 @@ namespace Z3_IN_PLAJA {
 
     z3::expr to_conjunction(const z3::expr_vector& vec) {
         if (vec.empty()) { return { vec.ctx() }; }
-        else { return z3::mk_and(vec); /*concatenate_z3_expressions<z3::expr_vector, false>(vec);*/ }
+        else { return z3::mk_and(vec); }
     }
 
     z3::expr to_conjunction(const std::vector<z3::expr>& vec) {
         PLAJA_ASSERT(not vec.empty())
         return concatenate_z3_expressions<std::vector<z3::expr>, false>(vec);
-    }
-
-    z3::expr to_disjunction(const z3::expr_vector& vec) {
-        if (vec.empty()) { return { vec.ctx() }; }
-        else { return z3::mk_or(vec); /*concatenate_z3_expressions<z3::expr_vector, true>(vec);*/ }
     }
 
     z3::expr to_disjunction(const std::vector<z3::expr>& vec) {

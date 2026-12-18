@@ -64,7 +64,7 @@ void PushDownNeg::push_down_negation(std::unique_ptr<AstElement>& expr) {
 
 /**/
 
-inline bool PushDownNeg::is_to_negate(const Expression& expr) const { return to_negate() and not IsNegatable::is_negatable(expr); }// if (not to_negate() or typeid(expr) == typeid(BinaryOpExpression) or typeid(expr) == typeid(UnaryOpExpression) ) { return false; }
+inline bool PushDownNeg::is_to_negate(const Expression& expr) const { return to_negate() and not IsNegatable::is_negatable(expr); }
 
 inline bool PushDownNeg::is_to_negate(const Expression* expr) const {
     PLAJA_ASSERT(expr)

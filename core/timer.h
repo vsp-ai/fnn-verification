@@ -31,8 +31,6 @@ public:
 
     Time_type operator()() const;
 
-    Time_type stop();
-    void resume();
     Time_type reset();
 
     [[nodiscard]] bool is_almost_expired(Time_type tolerance) const;
@@ -42,14 +40,8 @@ public:
     /** To be called when starting a time measurement. */
     void push_lap(PLAJA::StatsBase* stats, PLAJA::StatsDouble attribute) const;
 
-    inline void push_lap(const std::unique_ptr<PLAJA::StatsBase>& stats, PLAJA::StatsDouble attribute) const { push_lap(stats.get(), attribute); }
-
-    inline void push_lap(const std::shared_ptr<PLAJA::StatsBase>& stats, PLAJA::StatsDouble attribute) const { push_lap(stats.get(), attribute); }
-
     /**  To be called when stopping a time measurement. */
     void pop_lap() const;
-
-    void pop_lap_intermediate() const;
 
     [[nodiscard]] Time_type pop_lap_and_cache() const;
 
@@ -75,10 +67,8 @@ namespace PLAJA_GLOBAL { extern const std::unique_ptr<Timer> timer; }
 #define POP_LAP_AND_CACHE(STATS, ATTR, VAR) (VAR) = PLAJA_GLOBAL::timer->pop_lap_and_cache();
 #else
 #define POP_LAP(STATS, ATTR) { PLAJA_GLOBAL::timer->check_stack_sanity(STATS, ATTR); PLAJA_GLOBAL::timer->pop_lap(); }
-#define POP_LAP_INT(STATS, ATTR) { PLAJA_GLOBAL::timer->check_stack_sanity(STATS, ATTR); PLAJA_GLOBAL::timer->pop_lap_intermediate(); }
 #define POP_LAP_AND_CACHE(STATS, ATTR, VAR) { PLAJA_GLOBAL::timer->check_stack_sanity(STATS, ATTR); (VAR) = PLAJA_GLOBAL::timer->pop_lap_and_cache(); }
 #endif
 #define POP_LAP_IF(STATS, ATTR) if (STATS) { POP_LAP(STATS, ATTR) }
-#define POP_LAP_AND_CACHE_IF(STATS, ATTR, VAR) if (STATS) { POP_LAP_AND_CACHE(STATS, ATTR, VAR) }
 
 #endif //PLAJA_TIMER_H

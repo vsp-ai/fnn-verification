@@ -22,10 +22,6 @@ public:
     ~VariableExpression() override;
     DELETE_CONSTRUCTOR(VariableExpression)
 
-    /* Setter. */
-
-    void set_var(const VariableDeclaration& var_decl);
-
     /* Getter. */
 
     [[nodiscard]] const VariableDeclaration* get_decl() const { return decl; }

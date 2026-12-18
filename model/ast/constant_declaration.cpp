@@ -25,17 +25,6 @@ void ConstantDeclaration::set_declaration_type(std::unique_ptr<DeclarationType>&
 
 void ConstantDeclaration::set_value(std::unique_ptr<Expression>&& val) { value = std::move(val); }
 
-/* */
-
-std::unique_ptr<ConstantDeclaration> ConstantDeclaration::deep_copy() const {
-    std::unique_ptr<ConstantDeclaration> copy(new ConstantDeclaration(id));
-    copy->copy_comment(*this);
-    copy->set_name(name);
-    if (declarationType) { copy->set_declaration_type(declarationType->deep_copy_decl_type()); }
-    if (value) { copy->set_value(value->deepCopy_Exp()); }
-    return copy;
-}
-
 /* Override. */
 
 void ConstantDeclaration::accept(AstVisitor* ast_visitor) { ast_visitor->visit(this); }

@@ -48,23 +48,6 @@ RealValueExpression::RealValueExpression(PLAJA::floating value_):
 
 RealValueExpression::~RealValueExpression() = default;
 
-// setter:
-
-void RealValueExpression::set(ConstantName constant_name, PLAJA::floating val) {
-    name = constant_name;
-    switch (name) {
-        case EULER_C: {
-            value = static_cast<PLAJA::floating>(exp(1));
-            break;
-        }
-        case PI_C: {
-            value = M_1_PI;
-            break;
-        }
-        default: { value = val; }
-    }
-}
-
 // override:
 
 bool RealValueExpression::is_floating() const { return true; }

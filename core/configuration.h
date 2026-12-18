@@ -25,11 +25,9 @@ namespace PLAJA {
         // PA:
         PA_MT,
         PREDICATE_RELATIONS,
-        HEURISTIC_TYPE,
         STATS_HEURISTIC,
         SEARCH_SPACE_PA,
         // SMT:
-        MODEL_SMT,
         MODEL_Z3,
         MODEL_MARABOU,
     };

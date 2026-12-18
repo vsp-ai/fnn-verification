@@ -97,8 +97,3 @@ std::list<StateValues> SolutionEnumeratorZ3::enumerate_solutions() {
 
 /* */
 
-std::list<StateValues> SolutionEnumeratorZ3::compute_solutions(Z3_IN_PLAJA::SMTSolver& solver, const ModelZ3& model_z3, StateValues&& constructor) {
-    SolutionEnumeratorZ3 solution_enumerator(solver, model_z3);
-    solution_enumerator.set_constructor(std::make_unique<StateValues>(std::move(constructor)));
-    return solution_enumerator.enumerate_solutions();
-}

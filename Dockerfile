@@ -2,7 +2,7 @@
 # It holds the toolchain and prebuilt dependencies only; PlaJA is compiled from this source tree.
 # Gurobi is not included: mount it at /workspace/dependencies/gurobi.
 #
-#   docker build -t fnn2026-deps:v1 - < Dockerfile
+#   docker build -t faisaarlab/fnn2026-deps:v1 - < Dockerfile
 
 FROM victorsputrich/plaja_dependencies-chaahat:MRv0.5.1-roundingsat-ipasir AS prebuilt
 
@@ -33,6 +33,8 @@ LABEL org.opencontainers.image.title="fnn2026-deps" \
 WORKDIR /workspace
 
 # Internal only (RoundingSat-ipasir is not redistributable yet): --target roundingsat
+# Build PlaJA in it with -DROUNDINGSAT_DIR=/workspace/dependencies/roundingsat-ipasir
+# and -DROUNDINGSAT_BUILD_DIR=/workspace/dependencies/roundingsat-ipasir/build-docker-ipasir
 FROM base AS roundingsat
 ARG D=/workspace/dependencies
 COPY --from=prebuilt ${D}/roundingsat-ipasir/src ${D}/roundingsat-ipasir/src

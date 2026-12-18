@@ -73,12 +73,6 @@ bool ActionOpAbstract::guard_enabled(Z3_IN_PLAJA::SMTSolver& solver) const {
     return solver.check_pop();
 }
 
-bool ActionOpAbstract::guard_enabled_inc(Z3_IN_PLAJA::SMTSolver& solver) const {
-    solver.push();
-    add_to_solver(solver);
-    return solver.check();
-}
-
 bool ActionOpAbstract::guard_entailed(Z3_IN_PLAJA::SMTSolver& solver) const {
     if (not Z3_IN_PLAJA::expr_is(guards)) { return true; } // Trivially true.
     solver.push();

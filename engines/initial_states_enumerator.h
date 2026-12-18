@@ -43,8 +43,6 @@ public:
 
     std::list<StateValues> enumerate_states();
 
-    [[nodiscard]] static std::list<StateValues> enumerate_states(const PLAJA::Configuration& config, const Expression& condition);
-
     /* */
 
     [[nodiscard]] bool samples() const;

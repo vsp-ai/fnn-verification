@@ -11,8 +11,6 @@
 #include <string>
 #include "model/visitor/ast_visitor_const.h"
 
-class Commentable;
-
 /** Class for more readable output during debugging. Not all ast-elements supported. */
 class ToStrVisitor: public AstVisitorConst {
 private:

@@ -45,8 +45,7 @@ namespace PLAJA {
         REF_DUE_TO_GUARD_APP,          // guard not applicable
         REF_DUE_TO_ACTION_SEL,         // action not selected
         REF_DUE_TO_TARGET,             // final path state is not a reachability target
-        GLOBAL_PREDICATES_ADDED,       // may exceed total number of preds for lazy pa
-        LOCAL_PREDICATES_ADDED,        // may exceed total number of preds for lazy pa
+        GLOBAL_PREDICATES_ADDED,
         PREDICATES_FOR_ACTION_SEL_REF, // predicates per refinement
 
         WsFallBack,     // Perform witness-agnostic refinement due to missing witness.

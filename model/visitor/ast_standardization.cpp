@@ -24,12 +24,6 @@ void AstStandardization::standardize_ast(std::unique_ptr<AstElement>& ast_elem) 
     if (ast_opt.replace_by_result) { ast_elem = ast_opt.move_result<AstElement>(); }
 }
 
-void AstStandardization::standardize_ast(Model& model) {
-    AstStandardization ast_opt;
-    model.accept(&ast_opt);
-    PLAJA_ASSERT(not ast_opt.replace_by_result)
-}
-
 /**********************************************************************************************************************/
 
 void AstStandardization::visit(LinearExpression* expr) { set_to_replace(expr->to_standard()); }
@@ -60,11 +54,6 @@ namespace AST_STANDARDIZATION {
         auto copy = ast_elem.deep_copy_ast();
         standardize_ast(copy);
         return copy;
-    }
-
-    void standardize_ast(Model& model) {
-        AST_SPECIALIZATION::specialize_ast(model);
-        AstStandardization::standardize_ast(model);
     }
 
 }

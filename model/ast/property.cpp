@@ -24,7 +24,6 @@ void Property::set_propertyExpression(std::unique_ptr<PropertyExpression>&& prop
 
 std::unique_ptr<Property> Property::deepCopy() const {
     std::unique_ptr<Property> copy(new Property());
-    copy->copy_comment(*this);
     copy->name = name;
     if (propertyExpression) { copy->propertyExpression = propertyExpression->deepCopy_PropExp(); }
     return copy;

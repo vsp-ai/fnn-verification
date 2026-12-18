@@ -10,11 +10,12 @@
 #include "model/ast/expression/expression_utils.h"
 #include "model/ast/expression/variable_expression.h"
 #include "model/visitor/to_normalform.h"
+#include "core/state_base.h"
 #include "core/utils/floating_utils.h"
 #include "engines/verification/pa_options.h"
 #include "core/configuration.h"
+#include "core/exception/constructor_exception.h"
 #include "model/model_information.h"
-#include "engines/verification/match_tree/pa_match_tree.h"
 #include "engines/verification/optimization/predicate_relations.h"
 #include "engines/verification/smt/model_z3_pa.h"
 #include "engines/verification/using_predicate_abstraction.h"
@@ -23,12 +24,8 @@ PredicatesStructure::PredicatesStructure(const PLAJA::Configuration& config, Pre
     stats(config.get_sharable_ptr<PLAJA::StatsBase>(PLAJA::SharableKey::STATS))
     , predicates(&predicates_)
     , predicateRelations(nullptr)
-    CONSTRUCT_IF_LAZY_PA(lazyPaState(config.get_bool_option(PLAJA_OPTION::lazy_pa_state)))
-    CONSTRUCT_IF_LAZY_PA(lazyPaApp(config.get_bool_option(PLAJA_OPTION::lazy_pa_app)))
-    CONSTRUCT_IF_LAZY_PA(lazyPaSel(config.get_bool_option(PLAJA_OPTION::lazy_pa_sel)))
-    CONSTRUCT_IF_LAZY_PA(lazyPaTarget(config.get_bool_option(PLAJA_OPTION::lazy_pa_target)))
     , computeWp(config.get_bool_option(PLAJA_OPTION::compute_wp))
-    , contextualWp(computeWp and config.get_bool_option(PLAJA_OPTION::contextual_wp))
+    , contextualWp(config.get_bool_option(PLAJA_OPTION::contextual_wp))
     , addGuards(config.is_flag_set(PLAJA_OPTION::add_guards))
     , addPredicates(config.is_flag_set(PLAJA_OPTION::add_predicates))
     , excludeEntailments(config.get_bool_option(PLAJA_OPTION::exclude_entailments))
@@ -52,7 +49,10 @@ PredicatesStructure::PredicatesStructure(const PLAJA::Configuration& config, Pre
 
     PLAJA_ASSERT(predicateRelations->has_empty_ground_truth())
 
-    if constexpr (PLAJA_GLOBAL::lazyPA) { mt = config.has_sharable(PLAJA::SharableKey::PA_MT) ? config.get_sharable<PAMatchTree>(PLAJA::SharableKey::PA_MT) : config.set_sharable<PAMatchTree>(PLAJA::SharableKey::PA_MT, std::make_shared<PAMatchTree>(config, *predicates)); }
+    if (contextualWp and not computeWp) { throw ConstructorException("--contextual-wp requires --compute-wp"); }
+    if (contextualWp and not config.get_bool_option(PLAJA_OPTION::pa_state_aware) and not config.get_bool_option(PLAJA_OPTION::policy_interpolation) and not config.get_bool_option(PLAJA_OPTION::fnn_wp)) {
+        throw ConstructorException("--contextual-wp requires --pa-state-aware, --policy-interpolation or --fnn-wp");
+    }
 
 }
 
@@ -71,14 +71,11 @@ const ModelZ3PA& PredicatesStructure::prepare_model_z3(StepIndex_type max_step) 
 inline bool PredicatesStructure::add_predicate_splits_aux(std::unique_ptr<Expression>&& predicate) {
     auto insert_rtl = predicateSet.insert(predicate.get());
     if (insert_rtl.second) {
-        if (predicateRelations->check_if_useful(*predicate, nullptr)) {
+        if (predicateRelations->check_if_useful(*predicate)) {
             predicates->add_predicate(std::move(predicate));
             // also increment/update infrastructure to check usefulness:
             modelZ3->increment();
             predicateRelations->increment();
-            //
-            if constexpr (PLAJA_GLOBAL::lazyPA) { mt->add_global_predicate(predicates->get_number_predicates() - 1); }
-            //
             return true;
         } else { predicateSet.erase(insert_rtl.first); } // remove again
     }
@@ -98,22 +95,20 @@ bool PredicatesStructure::add_predicate(std::unique_ptr<Expression>&& predicate)
 
 /**********************************************************************************************************************/
 
-std::list<std::unique_ptr<Expression>> PredicatesStructure::prepare_predicate(std::unique_ptr<Expression>&& predicate, const ExpressionSet& predicates_set, const PaStateBase* pa_state) const {
-    PLAJA_ASSERT(predicate and not predicate->is_constant())
-
-    PLAJA_ASSERT(not pa_state or match(*pa_state, predicates_set))
+std::list<std::unique_ptr<Expression>> PredicatesStructure::prepare_predicate(std::unique_ptr<Expression>&& predicate) const {
+    if (not predicate or predicate->is_constant()) { return {}; } // optimization
 
     auto split_predicates = TO_NORMALFORM::normalize_and_split(std::move(predicate), true); // to preserve linearity and *standardize*
     for (auto it = split_predicates.begin(); it != split_predicates.end();) {
         PLAJA_ASSERT(*it)
         const auto& pred = **it;
 
-        if (pred.is_constant() or predicates_set.count(&pred)) {
+        if (pred.is_constant() or predicateSet.count(&pred)) {
             it = split_predicates.erase(it);
             continue;
         }
 
-        if (PLAJA_GLOBAL::lazyPA and not pa_state ? not predicateRelations->check_if_useful(pred, mt->get_global_predicates()) : not predicateRelations->check_if_useful(pred, pa_state)) {
+        if (not predicateRelations->check_if_useful(pred)) {
             it = split_predicates.erase(it);
             continue;
         }
@@ -124,20 +119,10 @@ std::list<std::unique_ptr<Expression>> PredicatesStructure::prepare_predicate(st
     return split_predicates;
 }
 
-std::list<std::unique_ptr<Expression>> PredicatesStructure::prepare_predicate(std::unique_ptr<Expression>&& predicate, const ExpressionSet* predicates_set, const PaStateBase* pa_state) const {
-    PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or not pa_state) // NOLINT(cert-dcl03-c,misc-static-assert)
-    PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA == static_cast<bool>(predicates_set))
-    PLAJA_ASSERT(predicates_set or not pa_state)
-
-    if (not predicate or predicate->is_constant()) { return {}; } // optimization
-
-    return prepare_predicate(std::move(predicate), predicates_set ? *predicates_set : predicateSet, pa_state);
-}
-
 PredicateIndex_type PredicatesStructure::add_prepared_predicate(std::unique_ptr<Expression>&& predicate) {
     PLAJA_ASSERT(predicate and not predicate->is_constant())
     PLAJA_ASSERT(TO_NORMALFORM::normalize_and_split(*predicate, true).size() == 1) // important: we use the expression (*not* the unique_ptr) reference in the assertion
-    PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or not predicateSet.count(predicate.get()))
+    PLAJA_ASSERT(not predicateSet.count(predicate.get()))
 
     if (predicateSet.insert(predicate.get()).second) {
 
@@ -164,106 +149,30 @@ PredicateIndex_type PredicatesStructure::add_prepared_predicate(std::unique_ptr<
 
 }
 
-void PredicatesStructure::add_prepared_predicates(std::list<std::unique_ptr<Expression>>&& prepared_predicates, const PaStateBase* pa_state) {
-    PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or not pa_state) // NOLINT(cert-dcl03-c,misc-static-assert)
-
-    std::vector<PredicateIndex_type> closure;
-    if constexpr (PLAJA_GLOBAL::lazyPA) { closure.reserve(prepared_predicates.size()); }
+void PredicatesStructure::add_prepared_predicates(std::list<std::unique_ptr<Expression>>&& prepared_predicates) {
 
     for (auto& predicate: prepared_predicates) {
 
-        PLAJA_ASSERT(predicate and not predicate->is_constant()) // if (not predicate or predicate->is_constant()) { return; }
+        PLAJA_ASSERT(predicate and not predicate->is_constant())
 
-        PLAJA_ASSERT(not PLAJA_GLOBAL::lazyPA or pa_state or predicateRelations->check_if_useful(*predicate, mt->get_global_predicates()))
-        PLAJA_ASSERT((PLAJA_GLOBAL::lazyPA and not pa_state) or predicateRelations->check_if_useful(*predicate, pa_state))
+        PLAJA_ASSERT(predicateRelations->check_if_useful(*predicate))
 
-        if constexpr (PLAJA_GLOBAL::lazyPA) { closure.push_back(add_prepared_predicate(std::move(predicate))); }
-        else { add_prepared_predicate(std::move(predicate)); }
-
-    }
-
-    if constexpr (PLAJA_GLOBAL::lazyPA) {
-
-        PLAJA_ASSERT(closure.size() == prepared_predicates.size())
-
-        closure.shrink_to_fit(); // we store this permanently so lets try to save some space
-
-        if (pa_state) { mt->set_closure(*pa_state, std::move(closure)); }
-        else { for (const PredicateIndex_type pred_index: closure) { mt->add_global_predicate(pred_index); } }
-
+        add_prepared_predicate(std::move(predicate));
     }
 
 }
 
 /**********************************************************************************************************************/
-
-ExpressionSet PredicatesStructure::collect_global_predicates() const {
-    PLAJA_ASSERT_EXPECT(PLAJA_GLOBAL::lazyPA) // NOLINT(cert-dcl03-c,misc-static-assert)
-
-    ExpressionSet predicates_set;
-
-    for (const PredicateIndex_type pred_index: mt->get_global_predicates()) {
-        if (PLAJA_GLOBAL::debug) { PLAJA_ASSERT(predicates_set.insert(operator[](pred_index)).second) }
-        else { predicates_set.insert(operator[](pred_index)); }
-    }
-
-    return predicates_set;
-
-}
-
-ExpressionSet PredicatesStructure::collect_predicates(const PaStateBase& pa_state) const {
-    PLAJA_ASSERT_EXPECT(PLAJA_GLOBAL::lazyPA) // NOLINT(cert-dcl03-c,misc-static-assert)
-
-    ExpressionSet predicates_set;
-
-    for (auto it = pa_state.init_pred_state_it(); !it.end(); ++it) {
-
-        PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or it.is_set())
-
-        if (PLAJA_GLOBAL::lazyPA and not it.is_set()) { continue; }
-
-        if (PLAJA_GLOBAL::debug) { PLAJA_ASSERT(predicates_set.insert(operator[](it.predicate_index())).second) }
-        else { predicates_set.insert(operator[](it.predicate_index())); }
-
-    }
-
-    return predicates_set;
-}
 
 bool PredicatesStructure::check_equivalence(const Expression& pred1, const Expression& pred2) const { return predicateRelations->check_equivalence(pred1, pred2); }
 
 /**********************************************************************************************************************/
 
-#ifndef NDEBUG
-
-bool PredicatesStructure::match(const PaStateBase& pa_state, const ExpressionSet& predicates_set) const {
-
-    PredicatesNumber_type num_preds = 0;
-
-    for (auto it = pa_state.init_pred_state_it(); !it.end(); ++it) {
-
-        PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or it.is_set())
-
-        if (not it.is_set()) { continue; }
-
-        if (not predicates_set.count(operator[](it.predicate_index()))) { return false; }
-
-        ++num_preds;
-
-    }
-
-    if (predicates_set.size() != num_preds) { return false; }
-
-    return true;
-}
-
-#endif
-
 STMT_IF_DEBUG(void PredicatesStructure::dump() const { predicates->dump(); })
 
 /**********************************************************************************************************************/
 
-bool PredicatesStructure::propose_split(class BinaryOpExpression& bound, PLAJA::integer lower_bound, PLAJA::integer upper_bound, const ExpressionSet& predicates_set, const PaStateBase* pa_state) const { // NOLINT(misc-no-recursion)
+bool PredicatesStructure::propose_split(class BinaryOpExpression& bound, PLAJA::integer lower_bound, PLAJA::integer upper_bound) const { // NOLINT(misc-no-recursion)
 
     std::list<std::pair<PLAJA::integer, PLAJA::integer>> bounds { { lower_bound, upper_bound } };
 
@@ -277,7 +186,7 @@ bool PredicatesStructure::propose_split(class BinaryOpExpression& bound, PLAJA::
 
         if (ub == lb) { // terminal node
             bound.set_right(PLAJA_EXPRESSION::make_int(ub));
-            if (not predicates_set.count(&bound) and predicateRelations->check_if_useful(bound, pa_state)) { return true; }
+            if (not predicateSet.count(&bound) and predicateRelations->check_if_useful(bound)) { return true; }
             continue;
         }
 
@@ -288,8 +197,7 @@ bool PredicatesStructure::propose_split(class BinaryOpExpression& bound, PLAJA::
 
             bound.set_right(PLAJA_EXPRESSION::make_int(candidate));
 
-            if (not predicates_set.count(&bound) and predicateRelations->check_if_useful(bound, pa_state)) { return true; }
-
+            if (not predicateSet.count(&bound) and predicateRelations->check_if_useful(bound)) { return true; }
         }
 
         // coarse-to-fine (with left-to-right as tie-breaking): ([0, 0.5], [0.5, 1]), ([0, 0.25], [0.25, 0.5], [0.5, 0.75], [0.75, 1]), ...
@@ -308,7 +216,7 @@ bool PredicatesStructure::propose_split(class BinaryOpExpression& bound, PLAJA::
 
 #endif
 
-bool PredicatesStructure::propose_split(class BinaryOpExpression& bound, PLAJA::floating lower_bound, PLAJA::floating upper_bound, const ExpressionSet& predicates_set, const PaStateBase* pa_state) const {
+bool PredicatesStructure::propose_split(class BinaryOpExpression& bound, PLAJA::floating lower_bound, PLAJA::floating upper_bound) const {
 
     constexpr auto precision = PREDICATE::predicateSplitPrecision;
     STMT_IF_DEBUG(static_assert(precision / MARABOU_IN_PLAJA::strictnessPrecision >= 10)); // NOLINT(*-avoid-magic-numbers)
@@ -333,8 +241,7 @@ bool PredicatesStructure::propose_split(class BinaryOpExpression& bound, PLAJA::
 
             bound.set_right(PLAJA_EXPRESSION::make_real(candidate));
 
-            if (not predicates_set.count(&bound) and predicateRelations->check_if_useful(bound, pa_state)) { return true; }
-
+            if (not predicateSet.count(&bound) and predicateRelations->check_if_useful(bound)) { return true; }
         }
 
         // coarse-to-fine (with left-to-right as tie-breaking):
@@ -347,9 +254,7 @@ bool PredicatesStructure::propose_split(class BinaryOpExpression& bound, PLAJA::
 
 }
 
-std::unique_ptr<Expression> PredicatesStructure::propose_split(const LValueExpression& var, const ExpressionSet* predicates_set, const PaStateBase* pa_state) const {
-    PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA == static_cast<bool>(predicates_set))
-    PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or not pa_state) // NOLINT(cert-dcl03-c,misc-static-assert)
+std::unique_ptr<Expression> PredicatesStructure::propose_split(const LValueExpression& var) const {
 
     const auto& model_info = modelZ3->get_model_info();
     const auto state_index = var.get_variable_index();
@@ -364,7 +269,7 @@ std::unique_ptr<Expression> PredicatesStructure::propose_split(const LValueExpre
 
         auto bound = BinaryOpExpression::construct_bound(var.deep_copy_lval_exp(), PLAJA_EXPRESSION::make_real(lower_bound), BinaryOpExpression::GE);
 
-        if (propose_split(PLAJA_UTILS::cast_ref<BinaryOpExpression>(*bound), lower_bound, upper_bound, predicates_set ? *predicates_set : predicateSet, pa_state)) {
+        if (propose_split(PLAJA_UTILS::cast_ref<BinaryOpExpression>(*bound), lower_bound, upper_bound)) {
 
             bound->determine_type();
             return bound;
@@ -373,11 +278,11 @@ std::unique_ptr<Expression> PredicatesStructure::propose_split(const LValueExpre
 
             // upper bound
             PLAJA_UTILS::cast_ref<BinaryOpExpression>(*bound).set_right(PLAJA_EXPRESSION::make_real(upper_bound));
-            if (not(predicates_set ? *predicates_set : predicateSet).count(bound.get()) and predicateRelations->check_if_useful(*bound, pa_state)) { return bound; }
+            if (not predicateSet.count(bound.get()) and predicateRelations->check_if_useful(*bound)) { return bound; }
 
             // lower bound
             auto lb_expr = BinaryOpExpression::construct_bound(var.deep_copy_lval_exp(), PLAJA_EXPRESSION::make_real(lower_bound), BinaryOpExpression::GT);
-            if (not(predicates_set ? *predicates_set : predicateSet).count(lb_expr.get()) and predicateRelations->check_if_useful(*lb_expr, pa_state)) { return lb_expr; }
+            if (not predicateSet.count(lb_expr.get()) and predicateRelations->check_if_useful(*lb_expr)) { return lb_expr; }
 
             return nullptr;
 
@@ -393,7 +298,7 @@ std::unique_ptr<Expression> PredicatesStructure::propose_split(const LValueExpre
 
         auto bound = BinaryOpExpression::construct_bound(var.deep_copy_lval_exp(), lower_bound, BinaryOpExpression::GE);
 
-        if (propose_split(PLAJA_UTILS::cast_ref<BinaryOpExpression>(*bound), lower_bound, upper_bound, predicates_set ? *predicates_set : predicateSet, pa_state)) {
+        if (propose_split(PLAJA_UTILS::cast_ref<BinaryOpExpression>(*bound), lower_bound, upper_bound)) {
 
             bound->determine_type();
             return bound;

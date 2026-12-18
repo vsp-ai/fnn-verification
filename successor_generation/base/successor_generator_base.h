@@ -73,8 +73,6 @@ public:
 
     [[nodiscard]] inline const ModelInformation& get_model_information() const { return *modelInformation; }
 
-    [[nodiscard]] inline std::size_t _number_of_enabled_ops() const { return numberOfEnabledOps; }
-
     /* evaluate */
 
 #ifdef ENABLE_TERMINAL_STATE_SUPPORT
@@ -96,32 +94,6 @@ public:
     [[nodiscard]] StateValues compute_successor(const Update& update, const StateValues& source) const;
 
     FCT_IF_DEBUG([[nodiscard]] bool has_transient_variables() const;)
-
-    /******************************************************************************************************************/
-
-    class ActionIdIterator final {
-        friend SuccessorGeneratorBase;
-
-    private:
-        ActionID_type currentAction;
-        const int numActions;
-
-        explicit ActionIdIterator(const SynchronisationInformation* sync_info, bool include_silent);
-    public:
-        ~ActionIdIterator() = default;
-        DELETE_CONSTRUCTOR(ActionIdIterator)
-
-        inline void operator++() { ++currentAction; }
-
-        [[nodiscard]] inline bool end() const { return currentAction >= numActions; }
-
-        [[nodiscard]] ActionID_type get_id() { return currentAction; }
-
-        [[nodiscard]] ActionLabel_type get_label() { return currentAction; }
-
-    };
-
-    [[nodiscard]] inline auto init_action_id_it(bool include_silent) const { return ActionIdIterator(syncInformation, include_silent); }
 
 };
 

@@ -161,8 +161,6 @@ namespace VARIABLE_SELECTION {
 
         /* Getter. */
 
-        [[nodiscard]] inline VariableIndex_type get_var() const { return stateIndex; }
-
         [[nodiscard]] inline bool is_int() const { return isInt; }
 
         [[nodiscard]] inline PLAJA::floating get_current_lb() const { return currentLb; }

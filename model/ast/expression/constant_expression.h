@@ -22,13 +22,7 @@ public:
     ~ConstantExpression() override;
     DELETE_CONSTRUCTOR(ConstantExpression)
 
-    /* Setter. */
-
-    void set_constant(const ConstantDeclaration& const_decl);
-
     /* Getter. */
-
-    [[nodiscard]] const ConstantDeclaration* get_decl() const { return decl; }
 
     [[nodiscard]] inline const std::string& get_name() const {
         PLAJA_ASSERT(decl)

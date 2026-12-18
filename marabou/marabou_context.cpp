@@ -13,48 +13,25 @@
 #include "marabou/utils/options_marabou.h"
 #include "marabou/constraints_in_marabou.h"
 
-namespace PLAJA_OPTION {
-
-    extern const std::string perOpAppDis;
-    extern const std::string marabouDoSlackForLabelSel;
-    extern const std::string marabouOptSlackForLabelSel;
-    extern const std::string marabouPreOptDis;
-
-}
-
-/**********************************************************************************************************************/
-
 unsigned int MARABOU_IN_PLAJA::Context::contextCounter = 0;
 
 MARABOU_IN_PLAJA::Context::Context():
     PLAJA::SmtContext()
     , contextId(contextCounter++)
     , nextVar(0)
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-    , perOpAppDis(not PLAJA_GLOBAL::debug or PLAJA_GLOBAL::optionParser ? PLAJA_GLOBAL::get_bool_option(PLAJA_OPTION::perOpAppDis) : PLAJA_OPTION_DEFAULT::perOpAppDis)
-    , doSlackForLabelSel(not PLAJA_GLOBAL::debug or PLAJA_GLOBAL::optionParser ? PLAJA_GLOBAL::get_bool_option(PLAJA_OPTION::marabouDoSlackForLabelSel) : PLAJA_OPTION_DEFAULT::marabouDoSlackForLabelSel)
-    , optSlackForLabelSel(not PLAJA_GLOBAL::debug or PLAJA_GLOBAL::optionParser ? PLAJA_GLOBAL::get_bool_option(PLAJA_OPTION::marabouOptSlackForLabelSel) : PLAJA_OPTION_DEFAULT::marabouOptSlackForLabelSel)
-    , preOptDis(not PLAJA_GLOBAL::debug or PLAJA_GLOBAL::optionParser ? PLAJA_GLOBAL::get_bool_option(PLAJA_OPTION::marabouPreOptDis) : PLAJA_OPTION_DEFAULT::marabouPreOptDis)
-#endif
 {
     init_grb_env();
 }
 
-MARABOU_IN_PLAJA::Context::Context(const InputQuery& input_query/*, const std::unordered_set<MarabouVarIndex_type>* integer_vars*/):
+MARABOU_IN_PLAJA::Context::Context(const InputQuery& input_query):
     contextId(contextCounter++)
     , nextVar(0)
-#ifdef MARABOU_DIS_BASELINE_SUPPORT
-    , perOpAppDis(not PLAJA_GLOBAL::debug or PLAJA_GLOBAL::optionParser ? PLAJA_GLOBAL::get_bool_option(PLAJA_OPTION::perOpAppDis) : PLAJA_OPTION_DEFAULT::perOpAppDis)
-    , doSlackForLabelSel(not PLAJA_GLOBAL::debug or PLAJA_GLOBAL::optionParser ? PLAJA_GLOBAL::get_bool_option(PLAJA_OPTION::marabouDoSlackForLabelSel) : PLAJA_OPTION_DEFAULT::marabouDoSlackForLabelSel)
-    , optSlackForLabelSel(not PLAJA_GLOBAL::debug or PLAJA_GLOBAL::optionParser ? PLAJA_GLOBAL::get_bool_option(PLAJA_OPTION::marabouOptSlackForLabelSel) : PLAJA_OPTION_DEFAULT::marabouOptSlackForLabelSel)
-    , preOptDis(not PLAJA_GLOBAL::debug or PLAJA_GLOBAL::optionParser ? PLAJA_GLOBAL::get_bool_option(PLAJA_OPTION::marabouPreOptDis) : PLAJA_OPTION_DEFAULT::marabouPreOptDis)
-#endif
 {
     init_grb_env();
 
     for (MarabouVarIndex_type var = 0; var < input_query.getNumberOfVariables(); ++var) {
         add_var(input_query.getLowerBound(var), input_query.getUpperBound(var),
-                input_query.isInteger(var), // integer_vars and integer_vars->count(var),
+                input_query.isInteger(var),
                 input_query._variableToInputIndex.exists(var), input_query._variableToOutputIndex.exists(var));
     }
 }

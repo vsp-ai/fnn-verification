@@ -28,7 +28,7 @@ private:
 
     RNGInternals():
         mtRNG(dev())
-        , probDistro(0.0, 1.0) {} // mtRNG(std::chrono::system_clock::now().time_since_epoch().count())
+        , probDistro(0.0, 1.0) {}
 public:
     ~RNGInternals() = default;
     DELETE_CONSTRUCTOR(RNGInternals)
@@ -51,8 +51,6 @@ RandomNumberGenerator::RandomNumberGenerator(RandomNumberGenerator::ResultType s
 
 RandomNumberGenerator::~RandomNumberGenerator() = default;
 
-RandomNumberGenerator::ResultType RandomNumberGenerator::sample() { return rngInternals->mtRNG(); }
-
 RandomNumberGenerator::ResultType RandomNumberGenerator::sample_unsigned(RandomNumberGenerator::ResultType lower, RandomNumberGenerator::ResultType upper) { return rngInternals->sample(lower, upper); }
 
 RandomNumberGenerator::FloatType RandomNumberGenerator::prob() { return rngInternals->sample_prob(); }
@@ -66,7 +64,5 @@ RandomNumberGenerator::FloatType RandomNumberGenerator::sample_float_inverse(Ran
     PLAJA_ASSERT(lower_ex <= upper_in)
     return upper_in - (upper_in + lower_ex) * prob();
 }
-
-void RandomNumberGenerator::shuffle(std::vector<int>& vec) { rngInternals->shuffle(vec); }
 
 void RandomNumberGenerator::shuffle(std::vector<unsigned int>& vec) { rngInternals->shuffle(vec); }

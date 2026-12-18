@@ -22,8 +22,6 @@ protected:
 
     [[nodiscard]] bool is_split(const Expression& expr) const;
 
-    static bool is_split(const Expression& expr, BinaryOpExpression::BinaryOp op);
-
     explicit SplitOnBinaryOpBase(BinaryOpExpression::BinaryOp op);
 public:
     ~SplitOnBinaryOpBase() override = 0;
@@ -48,11 +46,8 @@ public:
     DELETE_CONSTRUCTOR(SplitOnBinaryOp)
 
     static std::list<std::unique_ptr<Expression>> split(std::unique_ptr<Expression>&& expr, BinaryOpExpression::BinaryOp op);
-    static std::list<std::unique_ptr<Expression>> split(const Expression& expr, BinaryOpExpression::BinaryOp op);
 
     static std::unique_ptr<Expression> to_expr(std::list<std::unique_ptr<Expression>>&& splits, BinaryOpExpression::BinaryOp op);
-    static std::unique_ptr<Expression> to_expr(std::unique_ptr<Expression>&& expr, BinaryOpExpression::BinaryOp op);
-
 };
 
 /**********************************************************************************************************************/

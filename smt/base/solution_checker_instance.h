@@ -65,8 +65,6 @@ public:
 
     [[nodiscard]] inline bool is_invalidated() const { return solutions.empty(); }
 
-    [[nodiscard]] inline const StateValues* get_solution_if(StepIndex_type step) const { return is_invalidated() ? nullptr : get_solution(step); }
-
     /** Save this problem instance. */
     virtual void dump(const std::string& filename) const = 0;
 

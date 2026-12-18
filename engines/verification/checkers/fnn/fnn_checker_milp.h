@@ -17,7 +17,6 @@ public:
     ~FnnCheckerMilp() override = default;
     DELETE_CONSTRUCTOR(FnnCheckerMilp)
 
-    bool check_relaxed() override;
 };
 
 #endif

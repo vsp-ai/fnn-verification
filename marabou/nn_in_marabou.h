@@ -74,11 +74,6 @@ public:
         return get_var(get_num_layers() - 1, neuron);
     }
 
-    [[nodiscard]] inline const std::pair<LayerIndex_type, NeuronIndex_type>& get_neuron(MarabouVarIndex_type var) const {
-        PLAJA_ASSERT(varToNeuron.count(var))
-        return varToNeuron.at(var);
-    }
-
     void add_to_query(MARABOU_IN_PLAJA::MarabouQuery& query) const;
 
     class NeuronIterator {

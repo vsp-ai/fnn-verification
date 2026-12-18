@@ -84,12 +84,12 @@ namespace PLAJA {
     }
 
     void OptionParser::add_flag(const std::string& flag) {
-        PLAJA_ASSERT(/* not knownFlags.count(flag) && */ not knownValueOptions.count(flag) and not strOptions.count(flag) and not intOptions.count(flag) and not doubleOptions.count(flag) and not enumOptions.count(flag)) // May be added by different engines.
+        PLAJA_ASSERT(not knownValueOptions.count(flag) and not strOptions.count(flag) and not intOptions.count(flag) and not doubleOptions.count(flag) and not enumOptions.count(flag)) // May be added by different engines.
         knownFlags.insert(flag);
     }
 
     void OptionParser::add_value_option(const std::string& value_option) {
-        PLAJA_ASSERT(not knownFlags.count(value_option) /* && not knownValueOptions.count(value_option) */ and not strOptions.count(value_option) and not intOptions.count(value_option) and not doubleOptions.count(value_option) and not enumOptions.count(value_option))
+        PLAJA_ASSERT(not knownFlags.count(value_option) and not strOptions.count(value_option) and not intOptions.count(value_option) and not doubleOptions.count(value_option) and not enumOptions.count(value_option))
         knownValueOptions.insert(value_option);
     }
 
@@ -100,7 +100,6 @@ namespace PLAJA {
         // parse options:
         for (int i = 1; i < argc; ++i) {
             commandline.emplace_back(reinterpret_cast<const char*>(argv[i])); // NOLINT(*-pro-type-reinterpret-cast)
-            /* if (commandline.back().empty()) { throw OptionParserException("empty argument"); } */
         }
 
         commandline_to_string(argv[0]);

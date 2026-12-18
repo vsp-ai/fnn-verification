@@ -43,12 +43,6 @@ bool AstOptimization::evaluate_constant(const Expression& expr) {
     return false;
 }
 
-void AstOptimization::optimize_ast(std::unique_ptr<AstElement>& ast_elem) {
-    AstOptimization ast_opt;
-    ast_elem->accept(&ast_opt);
-    if (ast_opt.replace_by_result) { ast_elem = ast_opt.move_result<AstElement>(); }
-}
-
 void AstOptimization::optimize_ast(Model& model) {
     AstOptimization ast_opt;
     model.accept(&ast_opt);
@@ -178,10 +172,6 @@ void AstOptimization::visit(StatesValuesExpression* exp) { if (not evaluate_cons
 /**********************************************************************************************************************/
 
 namespace AST_OPTIMIZATION {
-
-    void optimize_ast(std::unique_ptr<AstElement>& ast_elem) { AstOptimization::optimize_ast(ast_elem); }
-
-    void optimize_ast(std::unique_ptr<Expression>& expr) { PLAJA_VISITOR::visit_cast<Expression, AST_OPTIMIZATION::optimize_ast>(expr); }
 
     void optimize_ast(Model& model) { AstOptimization::optimize_ast(model); }
 

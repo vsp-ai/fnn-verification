@@ -28,17 +28,6 @@ namespace PLAJA_ENUM_STR {
     const std::string enumerate("enumerate"); // NOLINT(*-err58-cpp)
 #endif
 
-#ifdef BUILD_PA
-
-#ifndef PA_ONLY_REACHABILITY
-    const std::string global("global"); // NOLINT(*-err58-cpp)
-    const std::string perSrc("per-src"); // NOLINT(*-err58-cpp)
-    const std::string perLabel("per-label"); // NOLINT(*-err58-cpp)
-    const std::string perOp("per-op"); // NOLINT(*-err58-cpp)
-#endif
-
-#endif
-
 }
 
 namespace PLAJA_OPTION {
@@ -58,17 +47,7 @@ namespace PLAJA_OPTION {
             { &PLAJA_ENUM_STR::marabou, EnumOptionValue::Marabou },
             { &PLAJA_ENUM_STR::relaxed, EnumOptionValue::Relaxed },
             { &PLAJA_ENUM_STR::bb, EnumOptionValue::BranchAndBound },
-            { &PLAJA_ENUM_STR::relaxed, EnumOptionValue::Enumerate },
-#endif
-#ifdef BUILD_PA
-
-#ifndef PA_ONLY_REACHABILITY
-            { &PLAJA_ENUM_STR::global, EnumOptionValue::PaReachabilityGlobal },
-            { &PLAJA_ENUM_STR::perSrc, EnumOptionValue::PaOnlyReachabilityPerSrc },
-            { &PLAJA_ENUM_STR::perLabel, EnumOptionValue::PaOnlyReachabilityPerLabel },
-            { &PLAJA_ENUM_STR::perOp, EnumOptionValue::PaOnlyReachabilityPerOp },
-#endif
-
+            { &PLAJA_ENUM_STR::enumerate, EnumOptionValue::Enumerate },
 #endif
         };
 
@@ -92,16 +71,6 @@ namespace PLAJA_OPTION {
             case EnumOptionValue::Relaxed: { return PLAJA_ENUM_STR::relaxed; }
             case EnumOptionValue::BranchAndBound: { return PLAJA_ENUM_STR::bb; }
             case EnumOptionValue::Enumerate: { return PLAJA_ENUM_STR::enumerate; }
-#endif
-#ifdef BUILD_PA
-
-#ifndef PA_ONLY_REACHABILITY
-            case EnumOptionValue::PaReachabilityGlobal: { return PLAJA_ENUM_STR::global; }
-            case EnumOptionValue::PaOnlyReachabilityPerSrc: { return PLAJA_ENUM_STR::perSrc; }
-            case EnumOptionValue::PaOnlyReachabilityPerLabel: { return PLAJA_ENUM_STR::perLabel; }
-            case EnumOptionValue::PaOnlyReachabilityPerOp: { return PLAJA_ENUM_STR::perOp; }
-#endif
-
 #endif
             default: PLAJA_ABORT
         }

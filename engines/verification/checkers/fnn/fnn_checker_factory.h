@@ -10,8 +10,8 @@ class PolicyChecker;
 namespace FNN_CHECKER {
 
     enum class FnnSatMode {
-        PB_CONSTRAINT,
-        Z3,
+        PSEUDO_BOOLEAN,
+        SMT,
         MILP
     };
 

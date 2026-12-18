@@ -45,8 +45,6 @@ public:
 
     static void set_flags(bool use_copy_assignments, bool add_target_bounds);
 
-    [[nodiscard]] const z3::expr_vector& _assignments() const;
-
     /**
      * Set the location values in the target state according to this update.
      * @param target

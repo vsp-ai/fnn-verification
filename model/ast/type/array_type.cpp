@@ -36,15 +36,6 @@ bool ArrayType::is_assignable_from(const DeclarationType& assigned_type) const {
     } else { return false; }
 }
 
-/*
-bool ArrayType::operator==(const DeclarationType& ref_type) const {
-    if (TypeKind::Array == ref_type.get_kind()) {
-        JANI_ASSERT(elementType and PLAJA_UTILS::cast_ref<ArrayType>(ref_type).elementType)
-        return (*elementType) == (*PLAJA_UTILS::cast_ref<ArrayType>(ref_type).elementType);
-    } else { return false; }
-}
-*/
-
 std::unique_ptr<DeclarationType> ArrayType::infer_common(const DeclarationType& ref_type) const {
     if (TypeKind::Array == ref_type.get_kind()) {
 

@@ -29,11 +29,6 @@ namespace TO_NORMALFORM {
 
     void push_down_negation(std::unique_ptr<Expression>& expr) { PLAJA_VISITOR::visit_cast<Expression, PushDownNeg::push_down_negation>(expr); }
 
-    void negate_and_push_down(std::unique_ptr<Expression>& expr) {
-        TO_NORMALFORM::negate(expr);
-        TO_NORMALFORM::push_down_negation(expr);
-    }
-
     void distribute_or_over_and(std::unique_ptr<Expression>& expr) { PLAJA_VISITOR::visit_cast<Expression, DistributeOver::distribute_or_over_and>(expr); }
 
     void distribute_and_over_or(std::unique_ptr<Expression>& expr) { PLAJA_VISITOR::visit_cast<Expression, DistributeOver::distribute_and_over_or>(expr); }
@@ -50,27 +45,9 @@ namespace TO_NORMALFORM {
         TO_NORMALFORM::distribute_and_over_or(expr);
     }
 
-    void negation_to_cnf(std::unique_ptr<Expression>& expr) {
-        auto* negated_term = expr.release();
-        expr = std::make_unique<UnaryOpExpression>(UnaryOpExpression::NOT);
-        static_cast<UnaryOpExpression*>(expr.get())->set_operand(std::unique_ptr<Expression>(negated_term)); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
-        expr->determine_type();
-        TO_NORMALFORM::to_cnf(expr);
-    }
-
-    void negation_to_dnf(std::unique_ptr<Expression>& expr) {
-        auto* negated_term = expr.release();
-        expr = std::make_unique<UnaryOpExpression>(UnaryOpExpression::NOT);
-        static_cast<UnaryOpExpression*>(expr.get())->set_operand(std::unique_ptr<Expression>(negated_term)); // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
-        expr->determine_type();
-        TO_NORMALFORM::to_dnf(expr);
-    }
-
     /******************************************************************************************************************/
 
     void split_equality(std::unique_ptr<Expression>& expr) { SplitEquality::split_equality(expr, SplitEquality::Both); }
-
-    void split_equality_only(std::unique_ptr<Expression>& expr) { SplitEquality::split_equality(expr, SplitEquality::EqualityOnly); }
 
     void split_inequality_only(std::unique_ptr<Expression>& expr) { SplitEquality::split_equality(expr, SplitEquality::InequalityOnly); }
 
@@ -106,14 +83,10 @@ namespace TO_NORMALFORM {
         return SplitOnBinaryOp::split(std::move(expr), BinaryOpExpression::AND);
     }
 
-    std::list<std::unique_ptr<Expression>> split_conjunction(const Expression& expr, bool nf) { return TO_NORMALFORM::split_conjunction(expr.deepCopy_Exp(), nf); }
-
     std::list<std::unique_ptr<Expression>> split_disjunction(std::unique_ptr<Expression>&& expr, bool nf) {
         if (nf) { TO_NORMALFORM::to_dnf(expr); }
         return SplitOnBinaryOp::split(std::move(expr), BinaryOpExpression::OR);
     }
-
-    std::list<std::unique_ptr<Expression>> split_disjunction(const Expression& expr, bool nf) { return TO_NORMALFORM::split_disjunction(expr.deepCopy_Exp(), nf); }
 
     std::unique_ptr<Expression> construct_conjunction(std::list<std::unique_ptr<Expression>>&& sub_expressions) { return SplitOnBinaryOp::to_expr(std::move(sub_expressions), BinaryOpExpression::AND); }
 
@@ -131,8 +104,6 @@ namespace TO_NORMALFORM {
         normalize(expr_ref);
         return std::move(expr);
     }
-
-    std::unique_ptr<Expression> normalize(const Expression& expr) { return TO_NORMALFORM::normalize(expr.deepCopy_Exp()); }
 
     inline void predicate_to_nf(std::unique_ptr<Expression>& expr) {
 
@@ -172,13 +143,5 @@ namespace TO_NORMALFORM {
     std::list<std::unique_ptr<Expression>> normalize_and_split(const Expression& expr, bool as_predicate) { return TO_NORMALFORM::normalize_and_split(expr.deepCopy_Exp(), as_predicate); }
 
     bool is_states_values(const Expression& expr) { return CheckForStatesValues::is_state_or_states_values(expr); }
-
-    std::unique_ptr<StateConditionExpression> split_on_locations(std::unique_ptr<Expression>&& expr) { return SplitOnLocs::split(std::move(expr)); }
-
-    /******************************************************************************************************************/
-
-    void specialize(std::unique_ptr<Expression>& expr) { AST_SPECIALIZATION::specialize_ast(expr); }
-
-    void standardize(std::unique_ptr<Expression>& expr) { AST_STANDARDIZATION::standardize_ast(expr); }
 
 }

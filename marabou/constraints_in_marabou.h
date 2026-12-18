@@ -84,13 +84,7 @@ public:
 
     inline void add_to_query(MARABOU_IN_PLAJA::QueryConstructable& query) const { constraint->add_to_query(query); }
 
-    inline void move_to_query(MARABOU_IN_PLAJA::QueryConstructable& query) { constraint->move_to_query(query); }
-
     inline void add_negation_to_query(MARABOU_IN_PLAJA::QueryConstructable& query) const { negation->add_to_query(query); }
-
-    [[nodiscard]] inline bool is_bound() const { return constraint->is_bound(); }
-
-    [[nodiscard]] inline bool is_linear() const { return constraint->is_linear(); }
 
     void dump() const;
 };
@@ -154,14 +148,6 @@ public:
 
     [[nodiscard]] static std::unique_ptr<MarabouConstraint> construct_equality_constraint(MARABOU_IN_PLAJA::Context& c, MarabouVarIndex_type var, MarabouFloating_type scalar);
     [[nodiscard]] static std::unique_ptr<MarabouConstraint> construct(MARABOU_IN_PLAJA::Context& c, MarabouVarIndex_type var, Equation::EquationType op, MarabouFloating_type scalar);
-
-    /* getter */
-
-    [[nodiscard]] inline MarabouVarIndex_type get_var() const { return tightening._variable; }
-
-    [[nodiscard]] inline Tightening::BoundType get_type() const { return tightening._type; }
-
-    [[nodiscard]] inline MarabouFloating_type get_value() const { return tightening._value; }
 
     /* */
 
@@ -237,8 +223,6 @@ public:
 
     inline void reserve_for_additional(std::size_t additional_disjuncts) { disjuncts().view_std().reserve(disjuncts().size() + additional_disjuncts); }
 
-    inline void shrink_to_fit() { disjuncts_std_view().shrink_to_fit(); }
-
     inline void add_case_split(const PiecewiseLinearCaseSplit& case_split) { disjuncts().append(case_split); }
 
     inline void add_case_split(PiecewiseLinearCaseSplit&& case_split) { disjuncts().append(std::move(case_split)); }
@@ -298,7 +282,6 @@ public:
 
     /* */
 
-    void add_case_split(const PiecewiseLinearCaseSplit& case_split);
 
     void add_case_split(PiecewiseLinearCaseSplit&& case_split);
 
@@ -317,8 +300,6 @@ public:
     inline void add_disjunction(DisjunctionInMarabou&& disjunction) { disjunctions.push_back(std::move(disjunction)); }
 
     [[nodiscard]] inline bool empty() const { return equations.empty() && bounds.empty() && disjunctions.empty(); }
-
-    [[nodiscard]] inline std::size_t size() const { return equations.size() + bounds.size() + disjunctions.size(); }
 
 };
 

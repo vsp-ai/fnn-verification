@@ -16,14 +16,7 @@ namespace TO_LINEAR_EXP {
 
     bool as_linear_exp(const Expression& expr) { return LinearConstraintsChecker::is_linear_constraint(expr, ToLinearExp::get_specification()) or LinearConstraintsChecker::is_linear_sum(expr, ToLinearExp::get_specification()); }
 
-    bool is_linear_exp(const Expression& expr) { return PLAJA_UTILS::is_dynamic_type<LinearExpression>(expr); }
-
     bool is_linear_sum(const Expression& expr) {
-        const auto* lin_expr = PLAJA_UTILS::cast_ref_if<LinearExpression>(expr);
-        return lin_expr and lin_expr->is_linear_sum();
-    }
-
-    bool is_linear_assignment(const Expression& expr) {
         const auto* lin_expr = PLAJA_UTILS::cast_ref_if<LinearExpression>(expr);
         return lin_expr and lin_expr->is_linear_sum();
     }
@@ -212,8 +205,6 @@ namespace TO_LINEAR_EXP {
     std::unique_ptr<LinearExpression> to_linear_exp(const Expression& expr) { return ToLinearExp::to_linear_exp(expr); }
 
     std::unique_ptr<Expression> to_exp(const Expression& expr) { return ToLinearExp::to_linear_exp(expr); }
-
-    std::unique_ptr<Expression> to_standard(const Expression& expr) { return to_linear_exp(expr)->to_standard(); }
 
     std::unique_ptr<Expression> to_standard_predicate(const Expression& expr) {
         auto lin_expr = to_linear_exp(expr);

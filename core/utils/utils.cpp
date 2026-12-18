@@ -14,14 +14,6 @@
 #include "core/utils/utils.h"
 #include "core/exception/plaja_exception.h"
 
-/*
-#include <unistd.h>
-std::string get_current_dir() {
-    char buf[FILENAME_MAX];
-    return std::string(getcwd(buf, FILENAME_MAX));
-}
-*/
-
 namespace PLAJA_UTILS {
 
     /* Hashes. */
@@ -56,8 +48,6 @@ namespace PLAJA_UTILS {
         const std::ifstream f(file_name);
         return f.good();
     }
-
-    void copy_file(const std::string& path_to_file, const std::string& path_to_copy) { std::filesystem::copy_file(std::filesystem::path(path_to_file), std::filesystem::path(path_to_copy)); }
 
     void write_to_file(const std::string& filename, const std::string& content, bool trunc) { // NOLINT(bugprone-easily-swappable-parameters)
 
@@ -109,13 +99,7 @@ namespace PLAJA_UTILS {
         return to_string_with_precision_aux(value, PLAJA_UTILS::cast_numeric<unsigned int>(-std::floor(std::log10(precision))), trailing_zeros);
     }
 
-    [[maybe_unused]] std::string to_string_with_precision(const float value, const unsigned int precision, bool trailing_zeros) { return to_string_with_precision_aux<float>(value, precision, trailing_zeros); }
-
-    [[maybe_unused]] std::string to_string_with_precision(const float value, const double precision, bool trailing_zeros) { return to_string_with_precision_aux<float>(value, precision, trailing_zeros); }
-
     std::string to_string_with_precision(const double value, const unsigned int precision, bool trailing_zeros) { return to_string_with_precision_aux<double>(value, precision, trailing_zeros); }
-
-    std::string to_string_with_precision(const double value, const double precision, bool trailing_zeros) { return to_string_with_precision_aux<double>(value, precision, trailing_zeros); }
 
     std::string to_red_string(const std::string& str) {
         std::stringstream ss;
@@ -137,19 +121,6 @@ namespace PLAJA_UTILS {
     }
 
     std::string erase_all(std::string str, const std::string& sub_str) { return erase(std::move(str), sub_str, -1); }
-
-    std::string replace(std::string str, const std::string& sub_str_old, const std::string& sub_str_new, int max_number_of_subs) { // NOLINT(bugprone-easily-swappable-parameters)
-        auto sub_str_size = std::min(sub_str_old.size(), sub_str_new.size());
-        std::size_t index; // NOLINT(*-init-variables)
-        while ((index = str.find(sub_str_old)) != std::string::npos) {
-            str.replace(index, sub_str_size, sub_str_new);
-            /* Here, if max_number_of_replace (remaining) is initially negative, we erase arbitrarily often. */
-            if (--max_number_of_subs == 0) { break; }
-        }
-        return str;
-    }
-
-    std::string replace_all(std::string str, const std::string& sub_str_old, const std::string& sub_str_new) { return replace(std::move(str), sub_str_old, sub_str_new, -1); }
 
     std::vector<std::string> split_into(const std::string& str, const std::string& delimiter, int max_number_of_splits) { // NOLINT(bugprone-easily-swappable-parameters)
         std::string str_tmp = str;
@@ -216,19 +187,13 @@ namespace PLAJA_UTILS {
     const std::string tabString("\t"); // NOLINT(cert-err58-cpp)
     const std::string commaString(","); // NOLINT(cert-err58-cpp)
     const std::string dotString("."); // NOLINT(cert-err58-cpp)
-    const std::string semicolonString(";"); // NOLINT(cert-err58-cpp)
     const std::string colonString(":"); // NOLINT(cert-err58-cpp)
-    const std::string slashString("/"); // NOLINT(cert-err58-cpp)
-    const std::string dashString("-"); // NOLINT(cert-err58-cpp)
     const std::string underscoreString("_"); // NOLINT(cert-err58-cpp)
     const std::string quoteString("\""); // NOLINT(cert-err58-cpp)
     const std::string equalString("="); // NOLINT(cert-err58-cpp)
-    const std::string lParenthesisString("("); // NOLINT(cert-err58-cpp)
-    const std::string rParenthesisString(")"); // NOLINT(cert-err58-cpp)
 
     const std::string resetColorStr("\033[0m"); // NOLINT(cert-err58-cpp) // https://stackoverflow.com/questions/9158150/colored-output-in-c [November 2022]
     const std::string redColorStr("\033[31m"); // NOLINT(cert-err58-cpp)
-    const std::string greenColorStr("\033[32m"); // NOLINT(cert-err58-cpp)
 
     /******************************************************************************************************************/
 

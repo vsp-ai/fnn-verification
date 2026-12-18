@@ -138,9 +138,6 @@ private:
         }
     }
 
-    // lookup whether state(-prefix) (from other registry) is contained in this registry, e.g., abstract state extending abstract states stored in this registry
-    StateID_type contains(const PackedStateBin& buffer) const;
-
     inline PackedStateBin get_state_buffer(StateID_type id) {
         PLAJA_ASSERT(has_state(id))
         return PackedStateBin(intDataPool[id], floatDataPool ? (*floatDataPool)[id] : nullptr);

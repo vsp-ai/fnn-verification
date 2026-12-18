@@ -1,16 +1,6 @@
 
 #include "core/state.h"
 
-// static
-
-// std::size_t State::get_state_size(const StateBase* state) { return static_cast<const State*>(state)->get_state_size(); } // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
-
-// integer State::get(const StateBase* state, VariableIndex_type index) { return static_cast<const State*>(state)->get(index); } // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
-
-// void State::set(StateBase* state, VariableIndex_type var, integer val) { static_cast<State*>(state)->set(var, val); } // NOLINT(cppcoreguidelines-pro-type-static-cast-downcast)
-
-//
-
 State::State(StateRegistry::PackedStateBin bin_, StateRegistry* registry, StateID_type id):
     StateBase(registry->get_state_size())
     , bin(bin_)
@@ -30,15 +20,6 @@ State::~State() {
     }
 
 }
-
-/*
-State::State(PackedStateBin* buffer, const IntPacker* state_packer):
-        StateBase(state_packer->get_state_size(), &State::get, &State::set, &State::get_state_size),
-        buffer(buffer),
-        stateRegistry(nullptr), statePacker(state_packer),
-        id(StateID::no_state) {
-}
- */
 
 PLAJA::integer State::get_int(VariableIndex_type var) const {
     PLAJA_ASSERT(var < get_int_state_size())

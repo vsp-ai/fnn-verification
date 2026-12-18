@@ -51,8 +51,6 @@ public:
 
     void set_op_applicability_cache(std::shared_ptr<OpApplicability>& op_app) override;
 
-    [[nodiscard]] const Jani2NNet& _jani_2_nnet() const { return *jani2NNet; }
-
     void increment() override;
 
     void push() override;
@@ -94,8 +92,6 @@ public:
      * @param unknown, value to return in case input query could not be solved.
      * @return
      */
-    bool check_relaxed() override;
-
 
     void print_statistics();
 

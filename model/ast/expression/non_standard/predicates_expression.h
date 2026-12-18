@@ -27,13 +27,6 @@ public:
 
     void add_predicate(std::unique_ptr<Expression>&& predicate);
 
-    /* setter */
-
-    inline void set_predicates(std::unique_ptr<Expression>&& predicate, std::size_t index) {
-        PLAJA_ASSERT(index < predicates.size())
-        predicates[index] = std::move(predicate);
-    }
-
     /* getter */
 
     [[nodiscard]] inline std::size_t get_number_predicates() const { return predicates.size(); }

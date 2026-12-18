@@ -120,15 +120,3 @@ std::unique_ptr<NaryExpression> NaryExpression::move() {
     fresh->subExpressions = std::move(subExpressions);
     return fresh;
 }
-
-std::list<std::unique_ptr<Expression>> NaryExpression::split() const {
-    std::list<std::unique_ptr<Expression>> splits;
-    for (const auto& sub: subExpressions) { splits.push_back(sub->deepCopy_Exp()); }
-    return splits;
-}
-
-std::list<std::unique_ptr<Expression>> NaryExpression::move_to_split() {
-    std::list<std::unique_ptr<Expression>> splits;
-    for (auto& sub: subExpressions) { splits.push_back(std::move(sub)); }
-    return splits;
-}

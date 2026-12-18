@@ -31,8 +31,6 @@ std::unique_ptr<InputFeatureToJANI> InputFeatureToVariable::deep_copy() const { 
 
 const LValueExpression* InputFeatureToVariable::get_expression() const { return var.get(); }
 
-bool InputFeatureToVariable::is_value_variable() const { return true; }
-
 VariableID_type InputFeatureToVariable::get_variable_id() const { return var->get_variable_id(); }
 
 //
@@ -55,8 +53,6 @@ InputFeatureToArray::~InputFeatureToArray() = default;
 std::unique_ptr<InputFeatureToJANI> InputFeatureToArray::deep_copy() const { return std::unique_ptr<InputFeatureToArray>(new InputFeatureToArray(*arrayAccess)); }
 
 const LValueExpression* InputFeatureToArray::get_expression() const { return arrayAccess.get(); }
-
-bool InputFeatureToArray::is_array_variable() const { return true; }
 
 VariableID_type InputFeatureToArray::get_variable_id() const { return arrayAccess->get_variable_id(); }
 

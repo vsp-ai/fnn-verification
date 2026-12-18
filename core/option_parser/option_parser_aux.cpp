@@ -29,22 +29,6 @@ namespace OPTION_PARSER {
 
     void add_enum_option(PLAJA::OptionParser& option_parser, const std::string& option, std::unique_ptr<PLAJA_OPTION::EnumOptionValuesSet>&& value) { option_parser.add_enum_option(option, std::move(value)); }
 
-    bool has_option(const PLAJA::OptionParser& option_parser, const std::string& option) { return option_parser.has_option(option); }
-
-    bool has_int_option(const PLAJA::OptionParser& option_parser, const std::string& option) { return option_parser.has_int_option(option); }
-
-    bool has_bool_option(const PLAJA::OptionParser& option_parser, const std::string& option) { return option_parser.has_bool_option(option); }
-
-    bool has_double_option(const PLAJA::OptionParser& option_parser, const std::string& option) { return option_parser.has_double_option(option); }
-
-    const std::string& get_option(const PLAJA::OptionParser& option_parser, const std::string& option) { return option_parser.get_option(option); }
-
-    int get_int_option(const PLAJA::OptionParser& option_parser, const std::string& option) { return option_parser.get_int_option(option); }
-
-    bool get_bool_option(const PLAJA::OptionParser& option_parser, const std::string& option) { return option_parser.get_bool_option(option); }
-
-    double get_double_option(const PLAJA::OptionParser& option_parser, const std::string& option) { return option_parser.get_double_option(option); }
-
     /* Auxiliaries for option printing. */
 
     const std::string valueStr("<value>"); // NOLINT(cert-err58-cpp)

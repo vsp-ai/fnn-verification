@@ -36,8 +36,6 @@ public:
 
     void set_objective(std::unique_ptr<ObjectiveExpression>&& objective);
 
-    void set_goal_objective(std::unique_ptr<Expression>&& goal_objective);
-
     void set_predicates(std::unique_ptr<PredicatesExpression>&& predicates);
 
     void set_invariants(std::unique_ptr<PredicatesExpression>&& invariants);

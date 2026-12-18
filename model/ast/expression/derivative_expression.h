@@ -19,15 +19,10 @@ public:
     ~DerivativeExpression() override;
     DELETE_CONSTRUCTOR(DerivativeExpression)
 
-    /* Setter. */
-    inline void set_var(const VariableDeclaration& decl) { var.set_var(decl); }
-
     /* Getter. */
     [[nodiscard]] inline const std::string& get_name() const { return var.get_name(); }
 
     [[nodiscard]] inline VariableID_type get_id() const { return var.get_id(); }
-
-    [[nodiscard]] inline VariableIndex_type get_index() const { return var.get_index(); }
 
     /* Override. */
     [[nodiscard]] bool is_constant() const override;

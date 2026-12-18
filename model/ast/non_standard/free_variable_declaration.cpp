@@ -21,7 +21,6 @@ void FreeVariableDeclaration::set_type(std::unique_ptr<DeclarationType>&& decl_t
 
 std::unique_ptr<FreeVariableDeclaration> FreeVariableDeclaration::deepCopy() const {
     std::unique_ptr<FreeVariableDeclaration> copy(new FreeVariableDeclaration(varID));
-    copy->copy_comment(*this);
     copy->set_name(name);
     if (declarationType) { copy->set_type(declarationType->deep_copy_decl_type()); }
     return copy;

@@ -70,8 +70,6 @@ private:
     std::vector<std::vector<std::pair<unsigned int, unsigned int>>> perSyncOpOffsetsAndFactors; // per sync per automaton the EdgeID offset and hash factors (latter is invalid 0 for non-participating) (system/composition index rather than ID, i.a., 0 is *not* non-sync)
 
     // Action operator ID information:
-    // (deprecated, only at construction time) std::vector<unsigned int> edgeRanges; // for each automaton instance the number of edges + 1 (null-edge, i.e., non-participating)
-    // (deprecated) std::vector<std::size_t> opFactors; // for each automaton instance a factor used to compute a unique ID for each possible op.
     unsigned int syncOpFactor; // i.e., 1 + max(operator index) over non-sync and all syncs
     // Update op ID information
     unsigned int updateOpFactor; // i.e., 1 + max(ActionOpID)
@@ -136,10 +134,6 @@ public:
 
     [[nodiscard]] inline PLAJA::floating get_upper_bound(VariableIndex_type state_index) const { if (state_index < upperBoundsInt.size()) { return get_upper_bound_int(state_index); } else { return get_upper_bound_float(state_index); } }
 
-    [[nodiscard]] PLAJA::integer get_initial_value_int(VariableIndex_type state_index) const;
-    [[nodiscard]] PLAJA::floating get_initial_value_float(VariableIndex_type state_index) const;
-    [[nodiscard]] PLAJA::floating get_initial_value(VariableIndex_type state_index) const;
-
     [[nodiscard]] inline VariableID_type get_id(VariableIndex_type state_index) const {
         PLAJA_ASSERT(not is_location(state_index))
         PLAJA_ASSERT(state_index < varIndexToId.size())
@@ -154,10 +148,6 @@ public:
     }
 
     [[nodiscard]] inline bool is_array(VariableID_type var_id) const { return arraySizes.count(var_id); }
-
-    [[nodiscard]] inline std::size_t get_variable_size(VariableID_type var_id) const { return is_array(var_id) ? arraySizes.at(var_id) : 1; }
-
-    [[nodiscard]] inline bool belongs_to_array(VariableIndex_type state_index) const { return is_array(get_id(state_index)); }
 
     [[nodiscard]] inline const std::vector<ConstantIdType>& get_constants() const { return constants; }
 
@@ -234,8 +224,6 @@ public:
 
         [[nodiscard]] inline PLAJA::integer upper_bound_int() const { return modelInfo.get_upper_bound_int(currentIndex); }
 
-        [[nodiscard]] inline PLAJA::integer initial_value_int() const { return modelInfo.get_initial_value_int(currentIndex); }
-
         [[nodiscard]] inline Range_type range() const { return modelInfo.get_range(currentIndex); }
 
         /**/
@@ -246,16 +234,12 @@ public:
 
         [[nodiscard]] inline PLAJA::floating upper_bound_float() const { return modelInfo.get_upper_bound_float(currentIndex); }
 
-        [[nodiscard]] inline PLAJA::floating initial_value_float() const { return modelInfo.get_initial_value_float(currentIndex); }
-
         /**/
 
         [[nodiscard]] inline VariableID_type id() const {
             PLAJA_ASSERT(not is_location())
             return modelInfo.get_id(currentIndex);
         }
-
-        [[nodiscard]] inline bool belongs_to_array() const { return modelInfo.belongs_to_array(currentIndex); }
     };
 
     [[nodiscard]] inline StateIndexIterator stateIndexIterator(bool include_locations = true) const { return StateIndexIterator(*this, include_locations ? 0 : get_number_automata_instances(), get_state_size()); }
@@ -265,18 +249,6 @@ public:
     [[nodiscard]] inline StateIndexIterator stateIndexIteratorInt(bool include_locations = true) const { return StateIndexIterator(*this, include_locations ? 0 : get_number_automata_instances(), get_int_state_size()); }
 
     [[nodiscard]] inline StateIndexIterator stateIndexIteratorFloat() const { return StateIndexIterator(*this, get_int_state_size(), get_state_size()); }
-
-    [[nodiscard]] inline std::size_t compute_state_space_size_discrete() const { return hashFactorsInt[hashFactorsInt.size() - 1] * rangesInt[rangesInt.size() - 1]; }
-
-    [[nodiscard]] inline std::size_t compute_location_space_size() const { return hashFactorsInt[get_number_automata_instances() - 1] * rangesInt[get_number_automata_instances() - 1]; }
-
-    /**
-    * Computes a hash code [1] that is unique for the given state in the state space of the underlying modules file.
-    * Limitation: Unique if the state size is less or equal 2^31-1.
-    * @param state
-    * @return
-    */
-    [[nodiscard]] [[deprecated("Hashing per StateRegistry")]] std::size_t perfect_hash(const StateValues& state) const;
 
     [[nodiscard]] bool is_valid(VariableIndex_type state_index, PLAJA::integer value) const;
     [[nodiscard]] bool is_valid(VariableIndex_type state_index, PLAJA::floating value) const;
@@ -317,80 +289,6 @@ public:
         return offset_and_factor.second * (edge_id - offset_and_factor.first);
     }
 
-    /**
-     * Compute the action operator index given an action operator structure.
-     * @param action_op_structure, i.e., the sync ID and the participating automaton index/edge ID pairs.
-     * @return
-     */
-    [[nodiscard]] ActionOpIndex_type compute_action_op_index(const ActionOpStructure& action_op_structure) const {
-        // non sync
-        if (action_op_structure.syncID == SYNCHRONISATION::nonSyncID) {
-            PLAJA_ASSERT(action_op_structure.participatingEdges.size() == 1)
-            const auto& auto_edge = action_op_structure.participatingEdges.front();
-            return compute_action_op_index_non_sync(auto_edge.first, auto_edge.second);
-        } else { // sync op:
-            ActionOpIndex_type action_op_index = 0;
-            SyncIndex_type sync_index = sync_id_to_index(action_op_structure.syncID);
-            for (const auto& automaton_V_edge: action_op_structure.participatingEdges) {
-                action_op_index += compute_action_op_index_sync_additive(sync_index, automaton_V_edge.first, automaton_V_edge.second);
-            }
-            return action_op_index;
-        }
-    }
-
-    /**
-    * Compute the action op structure for a non-sync action operator given a corresponding operator index.
-    * @param action_op_index
-    * @return
-    */
-    [[nodiscard]] ActionOpStructure compute_action_op_structure_non_sync(ActionOpIndex_type action_op_index) const {
-        ActionOpStructure action_op_structure;
-        action_op_structure.syncID = SYNCHRONISATION::nonSyncID;
-        for (AutomatonIndex_type automaton_index = 0; automaton_index < syncInformation.num_automata_instances; ++automaton_index) {
-            if (action_op_index < nonSyncOffsets[automaton_index]) {
-                PLAJA_ASSERT(automaton_index - 1 > 0 && action_op_index - nonSyncOffsets[automaton_index] != EDGE::nullEdge)
-                action_op_structure.participatingEdges.emplace_front(automaton_index - 1, action_op_index - nonSyncOffsets[automaton_index]);
-            }
-        }
-        PLAJA_ABORT
-    }
-
-    /**
-     * Compute the action op structure given a sync index and a corresponding operator index.
-     * @param sync_index
-     * @param action_op_index
-     * @return
-     */
-    [[nodiscard]] ActionOpStructure compute_action_op_structure_sync(SyncIndex_type sync_index, ActionOpIndex_type action_op_index) const {
-        ActionOpStructure action_op_structure;
-        action_op_structure.syncID = sync_index_to_id(sync_index);
-        auto& participating_edges = action_op_structure.participatingEdges;
-        PLAJA_ASSERT(syncInformation.num_automata_instances <= std::numeric_limits<signed long>::max())
-        for (signed long automata_index = syncInformation.num_automata_instances - 1; automata_index >= 0; --automata_index) { // NOLINT(cppcoreguidelines-narrowing-conversions)
-            const auto& offset_and_factor = perSyncOpOffsetsAndFactors[sync_index][automata_index];
-            if (offset_and_factor.second == 0) { continue; } // non-participating automaton
-            EdgeID_type edge_id = (action_op_index / offset_and_factor.second) + offset_and_factor.first;
-            participating_edges.emplace_front(automata_index, edge_id);
-            action_op_index = action_op_index % offset_and_factor.second;
-        }
-        PLAJA_ASSERT(action_op_index == 0)
-        return action_op_structure;
-    }
-
-    /**
-     * Compute the action op structure given sync ID and a corresponding action operator index.
-     * @param sync_id
-     * @param action_op_index
-     * @return
-     */
-    [[nodiscard]] ActionOpStructure compute_action_op_structure(SyncID_type sync_id, ActionOpIndex_type action_op_index) const {
-        if (sync_id == SYNCHRONISATION::nonSyncID) {
-            return compute_action_op_structure_non_sync(action_op_index);
-        } else {
-            return compute_action_op_structure_sync(sync_id_to_index(sync_id), action_op_index);
-        }
-    }
-
     /******************************************************************************************************************/
 
     /**
@@ -400,34 +298,6 @@ public:
      */
     [[nodiscard]] inline ActionOpID_type compute_action_op_id_additive(SyncID_type sync_id) const {
         return syncOpFactor * sync_id;
-    }
-
-    /**
-     * Compute the action operator ID given a sync ID and corresponding operator index.
-     * @param sync_id
-     * @param action_op_index
-     * @return
-     */
-    [[nodiscard]] inline ActionOpID_type compute_action_op_id(SyncID_type sync_id, ActionOpIndex_type action_op_index) const {
-        return action_op_index + compute_action_op_id_additive(sync_id);
-    }
-
-    /**
-     * Compute the action operator ID given the operator ID structure.
-     * @param action_op_id_structure
-     * @return
-     */
-    [[nodiscard]] inline ActionOpID_type compute_action_op_id(const ActionOpIDStructure& action_op_id_structure) const {
-        return compute_action_op_id(action_op_id_structure.syncID, action_op_id_structure.actionOpIndex);
-    }
-
-    /**
-    * Compute the action operator ID given an action op structure.
-    * @param action_op_structure, i.e., the sync ID and the participating automaton index/edge ID pairs.
-    * @return
-    */
-    [[nodiscard]] inline ActionOpID_type compute_action_op_id(const ActionOpStructure& action_op_structure) const {
-        return compute_action_op_id(action_op_structure.syncID, compute_action_op_index(action_op_structure));
     }
 
     /**
@@ -461,26 +331,12 @@ public:
         return ActionOpIDStructure(action_op_id / syncOpFactor, action_op_id % syncOpFactor); // NOLINT(modernize-return-braced-init-list)
     }
 
-    /**
-     * Compute the action operator structure given an action operator ID.
-     * @param action_op_id
-     * @return
-     */
-    [[nodiscard]] inline ActionOpStructure compute_action_op_structure(ActionOpID_type action_op_id) const {
-        PLAJA_ASSERT(action_op_id != ACTION::noneOp)
-        return compute_action_op_structure(action_op_id / syncOpFactor, action_op_id % syncOpFactor);
-    }
-
     /******************************************************************************************************************/
 
     [[nodiscard]] inline UpdateOpID_type compute_update_op_id(ActionOpID_type action_op_id, UpdateIndex_type update_index) const {
         PLAJA_ASSERT(action_op_id != ACTION::noneOp)
         PLAJA_ASSERT(update_index != ACTION::noneUpdate)
         return updateOpFactor * update_index + action_op_id;
-    }
-
-    [[nodiscard]] inline UpdateOpID_type compute_update_op_id(const UpdateOpStructure& update_op) const {
-        return compute_update_op_id(update_op.actionOpID, update_op.updateIndex);
     }
 
     [[nodiscard]] inline UpdateOpStructure compute_update_op_structure(UpdateOpID_type update_op_id) const {

@@ -21,30 +21,12 @@ RestrictionsSMTChecker::RestrictionsSMTChecker() = default;
 
 RestrictionsSMTChecker::~RestrictionsSMTChecker() = default;
 
-bool RestrictionsSMTChecker::check_restrictions(const AstElement* ast_element, bool catch_exception) {
-    RestrictionsSMTChecker restrictions_checker;
-
-    if (catch_exception) { // branch outside of try-catch to keep copy constructor of exception deleted
-        try { ast_element->accept(&restrictions_checker); }
-        catch (NotSupportedException& e) {
-            PLAJA_LOG(e.what())
-            return false;
-        }
-    } else { ast_element->accept(&restrictions_checker); }
-
-    return true;
-}
-
 void RestrictionsSMTChecker::visit(const Assignment* assignment) {
     if (assignment->get_index() > 0) { throw NotSupportedException(assignment->to_string(), JANI::INDEX); }
     AstVisitorConst::visit(assignment);
 }
 
 void RestrictionsSMTChecker::visit(const VariableDeclaration* var_decl) {
-    /* const std::string& var_name = var_decl->get_name();
-    for (const auto* str: std::vector<const std::string*>{}) {
-        if (PLAJA_UTILS::contains(var_name, *str)) { throw NotSupportedException(var_decl->to_string(), "Z3 reserved substring"); }
-    } */
     if (var_decl->is_transient()) { throw NotSupportedException(var_decl->to_string(), JANI::TRANSIENT); }
 }
 

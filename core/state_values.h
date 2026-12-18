@@ -49,10 +49,6 @@ public:
 
     [[nodiscard]] inline std::unique_ptr<StateValues> to_ptr() const { return std::make_unique<StateValues>(*this); }
 
-    [[nodiscard]] std::unique_ptr<const State> to_state() const;
-
-
-
 };
 
 #endif //PLAJA_STATE_VALUES_H

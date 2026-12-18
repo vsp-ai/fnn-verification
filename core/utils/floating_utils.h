@@ -29,27 +29,6 @@ namespace PLAJA_FLOATS {
         return std::numeric_limits<floating>::infinity();
     }
 
-    template<typename floating=double>
-    inline floating negative_infinity() {
-        PLAJA_ASSERT(std::numeric_limits<floating>::is_iec559);
-        return -std::numeric_limits<floating>::infinity();
-    }
-
-    template<typename floating=double>
-    inline static floating max_value() { return std::numeric_limits<floating>::max(); }
-
-    template<typename floating=double>
-    inline floating min_positive_value() {
-        static_assert(std::numeric_limits<floating>::min() > 0);
-        return std::numeric_limits<floating>::min();
-    }
-
-    template<typename floating=double>
-    inline floating min_absolute_value() {
-        static_assert(std::numeric_limits<floating>::lowest() < 0);
-        return std::numeric_limits<floating>::lowest();
-    }
-
     // NOTE: *tolerance* is here the tolerance towards zero respectively towards equality.
 
     template<typename floating=double>

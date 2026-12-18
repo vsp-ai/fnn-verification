@@ -140,8 +140,6 @@ namespace SEARCH_SPACE_PA {
 
         [[nodiscard]] inline bool is_excluded(ExclusionInfo_t successor) const { return excludedSuccessors.count(successor); }
 
-        [[nodiscard]] inline const std::unordered_set<ExclusionInfo_t>& get_excluded_successors() const { return excludedSuccessors; }
-
     };
 
     template<typename ExclusionInfo_t>

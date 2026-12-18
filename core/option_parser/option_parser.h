@@ -150,8 +150,6 @@ namespace PLAJA {
             return intOptions.at(option);
         }
 
-        [[nodiscard]] inline bool has_bool_option(const std::string& option) const { return has_int_option(option); }
-
         [[nodiscard]] inline bool get_bool_option(const std::string& option) const { return get_int_option(option); }
 
         [[nodiscard]] inline bool has_double_option(const std::string& option) const { return doubleOptions.count(option); }
@@ -210,37 +208,17 @@ namespace PLAJA_GLOBAL {
     template<typename T>
     inline T get_option_value(const std::unordered_map<std::string, T>& option_mapping, const std::string& option, T default_opt) { return PLAJA_GLOBAL::optionParser ? PLAJA_GLOBAL::optionParser->template get_option_value(option_mapping, option, default_opt) : default_opt; }
 
-    [[nodiscard]] inline bool has_constant(const std::string& name) { return PLAJA_GLOBAL::optionParser and PLAJA_GLOBAL::optionParser->has_constant(name); }
-
-    [[nodiscard]] inline bool has_option(const std::string& option) { return PLAJA_GLOBAL::optionParser and PLAJA_GLOBAL::optionParser->has_option(option); }
-
-    [[nodiscard]] inline const std::string& get_option(const std::string& option) {
-        PLAJA_ASSERT(PLAJA_GLOBAL::optionParser)
-        return PLAJA_GLOBAL::optionParser->get_option(option);
-    }
-
     template<typename T> inline T get_option(const std::unordered_map<std::string, T>& option_mapping, const std::string& option) {
         PLAJA_ASSERT(PLAJA_GLOBAL::optionParser)
         return PLAJA_GLOBAL::optionParser->template get_option(option_mapping, option);
     }
-
-    [[nodiscard]] inline bool has_int_option(const std::string& option) { return PLAJA_GLOBAL::optionParser and PLAJA_GLOBAL::optionParser->has_int_option(option); }
 
     [[nodiscard]] inline int get_int_option(const std::string& option) {
         PLAJA_ASSERT(PLAJA_GLOBAL::optionParser)
         return PLAJA_GLOBAL::optionParser->get_int_option(option);
     }
 
-    [[nodiscard]] inline bool has_bool_option(const std::string& option) { return PLAJA_GLOBAL::optionParser and PLAJA_GLOBAL::optionParser->has_bool_option(option); }
-
     [[nodiscard]] inline bool get_bool_option(const std::string& option) { return get_int_option(option); }
-
-    [[nodiscard]] inline bool has_double_option(const std::string& option) { return PLAJA_GLOBAL::optionParser and PLAJA_GLOBAL::optionParser->has_double_option(option); }
-
-    [[nodiscard]] inline double get_double_option(const std::string& option) {
-        PLAJA_ASSERT(PLAJA_GLOBAL::optionParser)
-        return PLAJA_GLOBAL::optionParser->get_double_option(option);
-    }
 
 }
 

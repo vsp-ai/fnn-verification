@@ -57,13 +57,9 @@ public:
      */
     [[nodiscard]] virtual std::vector<PLAJA::integer> evaluateIntegerArray(const StateBase* state) const;
 
-    [[nodiscard]] inline std::vector<PLAJA::integer> evaluate_integer_array(const StateBase& state) const { return evaluateIntegerArray(&state); }
-
     [[nodiscard]] inline std::vector<PLAJA::integer> evaluate_integer_array_const() const { return evaluateIntegerArray(nullptr); }
 
     [[nodiscard]] virtual std::vector<PLAJA::floating> evaluateFloatingArray(const StateBase* state) const;
-
-    [[nodiscard]] inline std::vector<PLAJA::floating> evaluate_floating_array(const StateBase& state) const { return evaluateFloatingArray(&state); }
 
     [[nodiscard]] inline std::vector<PLAJA::floating> evaluate_floating_array_const() const { return evaluateFloatingArray(nullptr); }
 
@@ -74,7 +70,6 @@ public:
      * @return
     */
     [[nodiscard]] std::unique_ptr<ConstantValueExpression> evaluate(const StateBase* state) const;
-    [[nodiscard]] std::unique_ptr<ConstantValueExpression> evaluate(const StateBase& state) const;
     [[nodiscard]] std::unique_ptr<ConstantValueExpression> evaluate_const() const;
 
     /**
@@ -84,8 +79,6 @@ public:
      * @param value : any integer if not specified.
      */
     [[nodiscard]] bool evaluates_integer(const StateBase* state, const PLAJA::integer* value = nullptr) const;
-
-    [[nodiscard]] inline bool evaluates_integer(const StateBase* state, PLAJA::integer value) const { return evaluates_integer(state, &value); }
 
     [[nodiscard]] inline bool evaluates_integer_const(const PLAJA::integer* value = nullptr) const { return evaluates_integer(nullptr, value); }
 

@@ -40,12 +40,6 @@ public:
 
     [[nodiscard]] inline MARABOU_IN_PLAJA::Context& get_context() const { return *context; }
 
-    /* base information */
-
-    [[nodiscard]] inline const std::unordered_map<VariableIndex_type, MarabouVarIndex_type>& _state_index_to_marabou() const { return stateIndexToMarabou; }
-
-    [[nodiscard]] inline bool empty() const { return stateIndexToMarabou.empty(); }
-
     /* retrieve information */
 
     [[nodiscard]] inline bool exists(VariableIndex_type state_index) const { return stateIndexToMarabou.count(state_index); }
@@ -68,51 +62,12 @@ public:
 
     void set(VariableIndex_type state_index, MarabouVarIndex_type marabou_var);
 
-    FCT_IF_DEBUG(MarabouVarIndex_type add(VariableIndex_type state_index, MarabouFloating_type lb, MarabouFloating_type ub, bool is_integer, bool is_input, bool is_output);)
 
     /* */
 
     void extract_solution(const MARABOU_IN_PLAJA::Solution& solution, StateValues& solution_state, VariableIndex_type state_index) const;
     void extract_solution(const MARABOU_IN_PLAJA::Solution& solution, StateValues& solution_state, bool include_locs) const;
-    [[nodiscard]] std::unique_ptr<MarabouConstraint> encode_solution(const MARABOU_IN_PLAJA::Solution& solution) const;
     [[nodiscard]] std::unique_ptr<MarabouConstraint> encode_state(const StateValues& state) const;
-
-    /* */
-
-    void compute_substitution(std::unordered_map<MarabouVarIndex_type, MarabouVarIndex_type>& substitution, const StateIndexesInMarabou& other) const;
-    [[nodiscard]] std::unordered_map<MarabouVarIndex_type, MarabouVarIndex_type> compute_substitution(const StateIndexesInMarabou& other) const;
-
-    /* */
-
-    FCT_IF_DEBUG(void init(bool do_locs, bool mark_input);)
-
-    /******************************************************************************************************************/
-
-    class Iterator {
-        friend StateIndexesInMarabou;
-    protected:
-        const StateIndexesInMarabou* stateIndexes;
-        std::unordered_map<VariableIndex_type, MarabouVarIndex_type>::const_iterator it;
-        const std::unordered_map<VariableIndex_type, MarabouVarIndex_type>::const_iterator itEnd;
-
-        explicit Iterator(const StateIndexesInMarabou& state_indexes):
-            stateIndexes(&state_indexes)
-            , it(state_indexes._state_index_to_marabou().cbegin())
-            , itEnd(state_indexes._state_index_to_marabou().cend()) {}
-
-    public:
-        ~Iterator() = default;
-        DELETE_CONSTRUCTOR(Iterator)
-
-        inline void operator++() { ++it; }
-
-        [[nodiscard]] inline bool end() const { return it == itEnd; } // stop *after* max step
-        [[nodiscard]] inline VariableIndex_type state_index() const { return it->first; }
-
-        [[nodiscard]] inline MarabouVarIndex_type marabou_var() const { return it->second; }
-    };
-
-    [[nodiscard]] inline Iterator iterator() const { return Iterator(*this); }
 
 };
 

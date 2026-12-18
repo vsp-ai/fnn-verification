@@ -28,11 +28,6 @@ PAExpression::~PAExpression() = default;
 
 void PAExpression::set_objective(std::unique_ptr<ObjectiveExpression>&& objective_r) { objective = std::move(objective_r); }
 
-void PAExpression::set_goal_objective(std::unique_ptr<Expression>&& goal_objective) {
-    objective = std::make_unique<ObjectiveExpression>();
-    objective->set_goal(std::move(goal_objective));
-}
-
 void PAExpression::set_predicates(std::unique_ptr<PredicatesExpression>&& predicates_r) { predicates = std::move(predicates_r); }
 
 void PAExpression::set_invariants(std::unique_ptr<PredicatesExpression>&& invariants_r) { invariants = std::move(invariants_r); }

@@ -37,11 +37,7 @@ public:
 
     /* Short-cut. */
 
-    [[nodiscard]] const std::string& get_name() const;
-
     [[nodiscard]] ConstantIdType get_id() const;
-
-    [[nodiscard]] const Expression* get_array_value() const;
 
     [[nodiscard]] std::size_t get_array_size() const;
 

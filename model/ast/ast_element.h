@@ -24,7 +24,6 @@ public:
     virtual void accept(AstVisitor* ast_visitor) = 0;
     virtual void accept(AstVisitorConst* ast_visitor) const = 0;
     [[nodiscard]] virtual std::unique_ptr<AstElement> deep_copy_ast() const;
-    [[nodiscard]] virtual std::unique_ptr<AstElement> move_ast();
 
     [[nodiscard]] std::string to_string(bool readable = false) const;
     void dump(bool readable = false) const;

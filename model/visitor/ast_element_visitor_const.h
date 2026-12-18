@@ -27,7 +27,6 @@ public:
     void visit(const Destination* destination) override;
     void visit(const Edge* edge) override;
     void visit(const Location* loc) override;
-    void visit(const Metadata* metadata) override;
     void visit(const Model* model) override;
     void visit(const Property* property) override;
     void visit(const PropertyInterval* property_interval) override;

@@ -83,23 +83,17 @@ PathExistenceChecker::~PathExistenceChecker() = default;
 
 //
 
-void PathExistenceChecker::set_interface(const class Jani2Interface* interface) { modelZ3->set_interface(interface); }
-
 const Expression* PathExistenceChecker::get_start() const { return modelZ3->get_start(); }
 
 const Expression* PathExistenceChecker::get_reach() const { return modelZ3->get_reach(); }
 
 const class Jani2Interface* PathExistenceChecker::get_interface() const { return modelZ3->get_interface(); }
 
-bool PathExistenceChecker::has_interface() const { return modelZ3->has_interface(); }
-
 bool PathExistenceChecker::has_nn() const { return modelZ3->has_nn(); }
 
 bool PathExistenceChecker::has_fnn() const { return modelZ3->has_fnn(); }
 
 const Expression* PathExistenceChecker::get_non_terminal() const { return modelZ3->get_non_terminal(); }
-
-Z3_IN_PLAJA::Context& PathExistenceChecker::get_context() const { return modelZ3->get_context(); }
 
 inline bool PathExistenceChecker::do_locs() const { return not modelZ3->ignore_locs(); }
 
@@ -249,8 +243,7 @@ void PathExistenceChecker::add_predicates_aux(SpuriousnessResult& result, StepIn
     if (result.do_exclude_entailment()) { // Add non-entailed predicate (values) only.
 
         for (auto pred_it = abstract_state.init_pred_state_iterator(); !pred_it.end(); ++pred_it) {
-            PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or pred_it.is_set())
-            if constexpr (PLAJA_GLOBAL::lazyPA) { if (not pred_it.is_set()) { continue; } }
+            PLAJA_ASSERT(pred_it.is_set())
 
             if (pred_it.predicate_value()) {
 
@@ -271,8 +264,7 @@ void PathExistenceChecker::add_predicates_aux(SpuriousnessResult& result, StepIn
     } else {
 
         for (auto pred_it = abstract_state.init_pred_state_iterator(); !pred_it.end(); ++pred_it) {
-            PLAJA_ASSERT(PLAJA_GLOBAL::lazyPA or pred_it.is_set())
-            if constexpr (PLAJA_GLOBAL::lazyPA) { if (not pred_it.is_set()) { continue; } }
+            PLAJA_ASSERT(pred_it.is_set())
             result.add_refinement_predicate(pred_it.predicate_index(), step);
         }
 

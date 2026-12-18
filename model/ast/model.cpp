@@ -21,7 +21,6 @@
 #include "model/ast/composition.h"
 #include "model/ast/constant_declaration.h"
 #include "model/ast/edge.h"
-#include "model/ast/metadata.h"
 #include "model/ast/property.h"
 #include "model/ast/variable_declaration.h"
 
@@ -34,12 +33,10 @@ Model::Model(ModelType model_type):
     , constants()
     , variables()
     , restrictInitialExpression()
-    CONSTRUCT_IF_COMMENT_PARSING(restrictInitialComment(PLAJA_UTILS::emptyString))
     , properties()
     , system()
     , automata()
-    , automataInstances()
-CONSTRUCT_IF_COMMENT_PARSING(metaData()) {
+    , automataInstances() {
 }
 
 Model::~Model() = default;
@@ -112,44 +109,9 @@ void Model::add_automatonInstance(std::unique_ptr<Automaton>&& automaton_instanc
 
 // setter:
 
-[[maybe_unused]] void Model::set_action(std::unique_ptr<Action>&& action, std::size_t index) {
-    PLAJA_ASSERT(index < actions.size())
-    actions[index] = std::move(action);
-}
-
-[[maybe_unused]] std::unique_ptr<ConstantDeclaration> Model::set_constant(std::unique_ptr<ConstantDeclaration>&& constant, std::size_t index) {
-    PLAJA_ASSERT(index < constants.size())
-    std::swap(constants[index], constant);
-    return std::move(constant);
-}
-
-std::unique_ptr<VariableDeclaration> Model::set_variable(std::unique_ptr<VariableDeclaration>&& var, std::size_t index) {
-    PLAJA_ASSERT(index < variables.size())
-    std::swap(variables[index], var);
-    return std::move(var);
-}
-
 void Model::set_restrict_initial_expression(std::unique_ptr<Expression>&& restrict_init_exp) { restrictInitialExpression = std::move(restrict_init_exp); }
 
-[[maybe_unused]] void Model::set_property(std::unique_ptr<Property>&& prop, std::size_t index) {
-    PLAJA_ASSERT(index < properties.size())
-    properties[index] = std::move(prop);
-}
-
 void Model::set_system(std::unique_ptr<Composition>&& sys) { system = std::move(sys); }
-
-[[maybe_unused]] void Model::set_automaton(AutomatonIndex_type instance, std::size_t index) {
-    PLAJA_ASSERT(index < automata.size())
-    automata[index] = instance;
-}
-
-[[maybe_unused]] void Model::set_automatonInstance(std::unique_ptr<Automaton>&& automaton_instance, AutomatonIndex_type instance_index) {
-    PLAJA_ASSERT(automaton_instance->get_index() == instance_index)
-    PLAJA_ASSERT(instance_index < automataInstances.size())
-    automataInstances[instance_index] = std::move(automaton_instance);
-}
-
-void Model::set_metadata(std::unique_ptr<Metadata>&& meta_data) { SET_IF_COMMENT_PARSING(metaData, std::move(meta_data)) }
 
 /* getter */
 
@@ -174,45 +136,6 @@ const Automaton* Model::get_automaton_by_name(const std::string& automaton_name)
 //
 
 void Model::compute_model_information() { modelInformation = std::make_unique<ModelInformation>(*this); }
-
-std::unique_ptr<Model> Model::deep_copy() const {
-    PLAJA_LOG_DEBUG(PLAJA_UTILS::to_red_string("Warning: Deep copy model might invalidate child-to-parent references."))
-    PLAJA_ABORT_IF(not PLAJA_GLOBAL::debug) // Probably not used anyway. Crash for now.
-
-    std::unique_ptr<Model> copy(new Model(modelType));
-    copy->janiVersion = janiVersion;
-    copy->name = name;
-    copy->modelFeatures = modelFeatures;
-
-    copy->actions.reserve(actions.size());
-    for (const auto& action: actions) { copy->actions.emplace_back(action->deepCopy()); }
-
-    copy->constants.reserve(constants.size());
-    for (const auto& constant: constants) { copy->constants.emplace_back(constant->deep_copy()); }
-
-    copy->variables.reserve(variables.size());
-    for (const auto& var: variables) { copy->variables.emplace_back(var->deep_copy()); }
-
-    if (restrictInitialExpression) { copy->restrictInitialExpression = restrictInitialExpression->deepCopy_Exp(); }
-    COPY_IF_COMMENT_PARSING(copy, restrictInitialComment)
-
-    copy->properties.reserve(properties.size());
-    for (const auto& prop: properties) { copy->properties.emplace_back(prop->deepCopy()); }
-    copy->policyInputs = policyInputs;
-    copy->policyLabels = policyLabels;
-
-    if (system) { copy->system = system->deepCopy(); }
-
-    copy->automata.reserve(automata.size());
-    for (const AutomatonIndex_type automaton: automata) { copy->automata.push_back(automaton); }
-
-    copy->automataInstances.reserve(automataInstances.size());
-    for (const auto& automaton: automataInstances) { copy->automataInstances.emplace_back(automaton->deepCopy()); }
-
-    COPY_IF_COMMENT_PARSING(copy, metaData->deepCopy())
-
-    return copy;
-}
 
 /* override */
 
@@ -302,31 +225,8 @@ const VariableDeclaration& Model::get_variable_by_name(const std::string& var_na
     throw PlajaException("No variable with name: " + var_name);
 }
 
-VariableID_type Model::get_variable_id_by_name(const std::string& var_name) const {
-    return get_variable_by_name(var_name).get_id();
-}
-
 VariableID_type Model::get_variable_index_by_name(const std::string& var_name) const {
     return get_variable_by_name(var_name).get_index();
-}
-
-#endif
-
-#ifdef RUNTIME_CHECKS
-
-const VariableDeclaration& Model::get_variable_by_index(VariableIndex_type var_index) const {
-    PLAJA_ASSERT(modelInformation)
-    return *get_variable_by_id(modelInformation->get_id(var_index));
-}
-
-std::string Model::gen_state_index_str(VariableIndex_type index) const {
-    if (index < get_number_automataInstances()) {
-        return get_automatonInstance(PLAJA_UTILS::cast_numeric<AutomatonIndex_type>(index))->get_name();
-    } else {
-        const auto& var_decl = get_variable_by_index(index);
-        if (var_decl.is_array()) { return var_decl.get_name() + " (" + std::to_string(index - var_decl.get_index()) + " )"; }
-        else { return var_decl.get_name(); }
-    }
 }
 
 #endif

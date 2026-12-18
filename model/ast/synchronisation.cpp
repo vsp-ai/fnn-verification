@@ -19,20 +19,7 @@ Synchronisation::~Synchronisation() = default;
 
 // construction:
 
-void Synchronisation::reserve(std::size_t sync_cap) { synchronise.reserve(sync_cap); }
-
 void Synchronisation::add_sync(const std::string& sync_action, ActionID_type sync_action_id) { synchronise.emplace_back(sync_action, sync_action_id); }
-
-//
-
-std::unique_ptr<Synchronisation> Synchronisation::deepCopy() const {
-    std::unique_ptr<Synchronisation> copy(new Synchronisation());
-    copy->copy_comment(*this);
-    copy->synchronise = synchronise;
-    copy->resultAction = resultAction;
-    copy->syncID = syncID;
-    return copy;
-}
 
 // override:
 

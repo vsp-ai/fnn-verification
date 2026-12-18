@@ -28,7 +28,6 @@ public:
     [[nodiscard]] inline const std::unordered_set<VariableID_type>& get_non_constant_vars() const { return nonConstantVars; }
 
     [[nodiscard]] bool is_constant(VariableID_type var_id) const;
-    static bool is_constant(VariableID_type var_id, const Model& model);
 };
 
 namespace SET_CONSTS {

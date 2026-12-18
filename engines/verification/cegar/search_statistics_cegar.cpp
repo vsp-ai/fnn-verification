@@ -33,7 +33,6 @@ void PA_CEGAR::add_stats(PLAJA::StatsBase& stats) {
     );
 
     stats.add_unsigned_stats(PLAJA::StatsUnsigned::GLOBAL_PREDICATES_ADDED, "GlobalPredicatesAdded", 0);
-    if constexpr (PLAJA_GLOBAL::lazyPA) { stats.add_unsigned_stats(PLAJA::StatsUnsigned::LOCAL_PREDICATES_ADDED, "LocalPredicatesAdded", 0); }
     stats.add_unsigned_stats(PLAJA::StatsUnsigned::PREDICATES_FOR_ACTION_SEL_REF, "PredicatesForActionSelRef", 0);
 
     stats.add_double_stats(

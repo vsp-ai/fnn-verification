@@ -84,11 +84,6 @@ namespace MARABOU_IN_PLAJA {
     class OutputConstraintsAppFilter final: public OutputConstraints {
 
     private:
-        /* Cache for step=0. */
-        // std::vector<std::vector<std::unique_ptr<PiecewiseLinearCaseSplit>>> maxConstraintsPerLabelPair; // o >= o'
-        // std::vector<std::vector<std::unique_ptr<Equation>>> maxConstraintsNegPerLabelPair; // not (o >= o')
-        // std::vector<std::vector<std::unique_ptr<Equation>>> maxConstraintsOtherPerLabelPair; // o' >= o
-
         mutable QueryConstructable* queryConstruct; // Hack to enable optimizations.
         mutable const OpApplicability* opApp; // Quick fix to share operator applicability. See MARABOU_IN_PLAJA::QueryConstructable.
 
