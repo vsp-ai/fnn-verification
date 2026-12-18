@@ -3,11 +3,12 @@
 // See README.md in the top-level directory for licensing information.
 //
 
-#include "engines/verification/cegar/policy_interpolation.h"
+#include "engines/verification/cegar/policy_refinement/interpolation_refinement.h"
+#include "engines/verification/cegar/policy_refinement/split_refinement.h"
 #include <algorithm>
 #include "core/search_engine.h"
 #include "engines/verification/cegar/path_existence_checker.h"
-#include "engines/verification/cegar/policy_interpolation_aux.h"
+#include "engines/verification/cegar/policy_refinement/interpolation_refinement_aux.h"
 #include "engines/verification/cegar/spuriousness_result.h"
 #include "engines/verification/pa_states/abstract_path.h"
 #include "engines/verification/pa_states/abstract_state.h"
@@ -29,8 +30,9 @@ namespace POLICY_INTERPOLATION {
 
 /**********************************************************************************************************************/
 
-PolicyInterpolation::PolicyInterpolation(const PathExistenceChecker& checker):
-    checker(&checker) {
+InterpolationRefinement::InterpolationRefinement(const PLAJA::Configuration& config, const PathExistenceChecker& checker):
+    checker(&checker)
+    , fallback(std::make_unique<SplitRefinement>(config, *checker.get_interface())) {
     PLAJA_ASSERT(checker.has_fnn())
     const auto& model = checker.get_model_z3().get_model();
     for (std::size_t i = 0; i < model.get_number_variables(); ++i) {
@@ -39,11 +41,17 @@ PolicyInterpolation::PolicyInterpolation(const PathExistenceChecker& checker):
     }
 }
 
-PolicyInterpolation::~PolicyInterpolation() = default;
+InterpolationRefinement::~InterpolationRefinement() = default;
+
+bool InterpolationRefinement::needs_witness() const { return fallback->needs_witness(); }
+
+void InterpolationRefinement::add_refinement_preds(SpuriousnessResult& result, ActionLabel_type action, const StateBase* witness, const StateBase* concretization) const {
+    if (not refine(result, action)) { fallback->add_refinement_preds(result, action, witness, concretization); }
+}
 
 /**********************************************************************************************************************/
 
-z3::expr_vector PolicyInterpolation::encode_prefix(const AbstractPath& path, StepIndex_type step) const {
+z3::expr_vector InterpolationRefinement::encode_prefix(const AbstractPath& path, StepIndex_type step) const {
     const auto& model_z3 = checker->get_model_z3();
     const bool do_locs = not model_z3.ignore_locs();
     Z3_IN_PLAJA::SMTSolver collector(model_z3.share_context());
@@ -59,7 +67,7 @@ z3::expr_vector PolicyInterpolation::encode_prefix(const AbstractPath& path, Ste
     return collector.collect_assertions();
 }
 
-z3::expr_vector PolicyInterpolation::encode_selection(const AbstractPath& path, StepIndex_type step, ActionLabel_type label) const {
+z3::expr_vector InterpolationRefinement::encode_selection(const AbstractPath& path, StepIndex_type step, ActionLabel_type label) const {
     const auto& model_z3 = checker->get_model_z3();
     Z3_IN_PLAJA::SMTSolver collector(model_z3.share_context());
     model_z3.add_bounds(collector, step, model_z3.ignore_locs());
@@ -69,7 +77,7 @@ z3::expr_vector PolicyInterpolation::encode_selection(const AbstractPath& path, 
     return collector.collect_assertions();
 }
 
-std::unique_ptr<Expression> PolicyInterpolation::to_expression(const std::vector<long long>& coefficients, long long threshold) const {
+std::unique_ptr<Expression> InterpolationRefinement::to_expression(const std::vector<long long>& coefficients, long long threshold) const {
     const auto make_binary = [](BinaryOpExpression::BinaryOp op, std::unique_ptr<Expression>&& left, std::unique_ptr<Expression>&& right) {
         auto expr = std::make_unique<BinaryOpExpression>(op);
         expr->set_left(std::move(left));
@@ -90,7 +98,7 @@ std::unique_ptr<Expression> PolicyInterpolation::to_expression(const std::vector
 
 /**********************************************************************************************************************/
 
-std::unique_ptr<Expression> PolicyInterpolation::compute_interpolant(const AbstractPath& path, StepIndex_type step, ActionLabel_type label) const {
+std::unique_ptr<Expression> InterpolationRefinement::compute_interpolant(const AbstractPath& path, StepIndex_type step, ActionLabel_type label) const {
 
     const auto& model_z3 = checker->get_model_z3();
     auto& context = model_z3.get_context_z3();
@@ -132,7 +140,7 @@ std::unique_ptr<Expression> PolicyInterpolation::compute_interpolant(const Abstr
     return to_expression(separator.w, min_selection - 1);
 }
 
-bool PolicyInterpolation::refine(SpuriousnessResult& result, ActionLabel_type label) const {
+bool InterpolationRefinement::refine(SpuriousnessResult& result, ActionLabel_type label) const {
 
     const auto& path = result.get_path();
     const StepIndex_type step = result.get_spurious_prefix_length();

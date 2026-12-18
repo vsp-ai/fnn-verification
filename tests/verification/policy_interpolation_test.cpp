@@ -3,11 +3,11 @@
 // See README.md in the top-level directory for licensing information.
 //
 
-/* Unit test of engines/verification/cegar/policy_interpolation_aux.h. Only needs z3. Exit code 0 iff all checks pass. */
+/* Unit test of engines/verification/cegar/policy_refinement/interpolation_refinement_aux.h. Only needs z3. Exit code 0 iff all checks pass. */
 
 #include <iostream>
 #include <string>
-#include "engines/verification/cegar/policy_interpolation_aux.h"
+#include "engines/verification/cegar/policy_refinement/interpolation_refinement_aux.h"
 
 using namespace POLICY_INTERPOLATION;
 

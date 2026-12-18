@@ -63,10 +63,13 @@ namespace PLAJA {
         void add_value_option(const std::string& value_option);
 
         void load_commandline(int argc, char** argv);
+        /** Translate --policy "nn(file=...)", "fnn(file=...)" or "expert(name=...)" into --nn, --fnn or --expert-policy. */
+        void expand_policy();
         void pre_load_engine();
         void parse_options();
 
         [[nodiscard]] inline const std::string& get_commandline() const { return commandlineStr; }
+        std::list<std::string>& access_commandline() { return commandline; }
 
         [[nodiscard]] const std::string& get_filename() const;
         [[nodiscard]] bool is_flag_set(const std::string& flag) const;

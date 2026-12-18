@@ -96,7 +96,6 @@ void PolicyEvaluationFactory::print_options() const {
     OPTION_PARSER::print_double_option(PLAJA_OPTION::terminal_reward, PLAJA_OPTION_DEFAULT::terminalReward, "Reward for reaching a terminal (dead-end) state.");
     OPTION_PARSER::print_option(PLAJA_OPTION::store_traces, OPTION_PARSER::fileStr, "Append the visited states and chosen actions (training data) to <file>.");
     OPTION_PARSER::print_option(PLAJA_OPTION::store_traces_mode, "classification|regression", "Store the chosen action label (classification, default) or the policy's action values (regression).");
-    OPTION_PARSER::print_option(PLAJA_OPTION::expert_policy, OPTION_PARSER::valueStr, "Use a built-in expert policy instead of a learned one: Transport, Transport_Feat, OneWayLinePark or TwoWayLinePark.");
     OPTION_PARSER::print_options_footline();
 }
 

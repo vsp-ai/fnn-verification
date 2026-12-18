@@ -11,6 +11,9 @@ list(APPEND VERIFICATION_SOURCES ${PA_STATES_SOURCES})
 # Transition structure:
 list(APPEND VERIFICATION_SOURCES ${CMAKE_CURRENT_LIST_DIR}/pa_transition_structure.cpp ${CMAKE_CURRENT_LIST_DIR}/pa_transition_structure.h)
 
+# Options grouped by PPA step:
+list(APPEND VERIFICATION_SOURCES ${CMAKE_CURRENT_LIST_DIR}/pa_modules.cpp ${CMAKE_CURRENT_LIST_DIR}/pa_modules.h)
+
 # Solution checker:
 list(APPEND VERIFICATION_SOURCES ${CMAKE_CURRENT_LIST_DIR}/solution_checker_pa.cpp ${CMAKE_CURRENT_LIST_DIR}/solution_checker_pa.h)
 list(APPEND VERIFICATION_SOURCES ${CMAKE_CURRENT_LIST_DIR}/solution_checker_instance_pa.cpp ${CMAKE_CURRENT_LIST_DIR}/solution_checker_instance_pa.h)

@@ -17,7 +17,7 @@ private:
     std::unique_ptr<Expression> reach; // Representation of states for which to check reachability, e.g., unsafety condition.
     std::unique_ptr<ObjectiveExpression> objective; // Representation of secondary "reach", e.g., the learning objective for policy learning.
     std::unique_ptr<PredicatesExpression> predicates;
-    std::unique_ptr<PredicatesExpression> invariants; // State invariants, i.e., they hold in every reachable state (used with --state-invariants, never as predicates).
+    std::unique_ptr<PredicatesExpression> invariants; // State invariants, i.e., they hold in every reachable state (used with invariants=true in --expansion, never as predicates).
 
 public:
     explicit PAExpression();

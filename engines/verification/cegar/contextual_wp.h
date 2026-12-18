@@ -16,7 +16,7 @@
 #include "model/ast/expression/forward_expression.h"
 
 /**
- * Contextual weakest precondition (--contextual-wp).
+ * Contextual weakest precondition (--weakest-precondition "contextual()").
  * A wp predicate generated at a step of an abstract path is simplified in the abstract state of that step:
  * variables that have a unique value in the abstract state are replaced by this value.
  */

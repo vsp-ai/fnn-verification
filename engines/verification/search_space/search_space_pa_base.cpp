@@ -30,7 +30,7 @@ SearchSpacePABase::SearchSpacePABase(const PLAJA::Configuration& config, const M
     , initialStatesEnumerator(nullptr)
     , initialState(STATE::none)
     , numPreds(modelZ3->get_number_predicates())
-    , useIncSearch(config.get_bool_option(PLAJA_OPTION::incremental_search))
+    , useIncSearch(PLAJA_FIXED::incremental_search)
     , cacheWitnesses(config.is_flag_set(PLAJA_OPTION::cacheWitnesses))
     , statsHeuristic(config.get_sharable_ptr<PLAJA::StatsBase>(PLAJA::SharableKey::STATS_HEURISTIC))
     , currentStep(1)

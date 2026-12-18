@@ -118,13 +118,13 @@ std::unique_ptr<PropertyInformation> PropertyInformation::analyse_property(const
             prop_info->set_predicates(pa_exp->get_predicates());
 
             if (config.is_flag_set(PLAJA_OPTION::pa_objective) and pa_exp->get_objective() and pa_exp->get_objective_goal()) {
-                PLAJA_ASSERT(not PLAJA_GLOBAL::enableTerminalStateSupport or not config.get_bool_option(PLAJA_OPTION::set_pa_goal_objective_terminal))
+                PLAJA_ASSERT(not PLAJA_GLOBAL::enableTerminalStateSupport or not PLAJA_FIXED::set_pa_goal_objective_terminal)
                 prop_info->set_reach(pa_exp->get_objective()->get_goal());
             } else {
                 prop_info->set_reach(pa_exp->get_reach());
                 prop_info->set_learning_objective(pa_exp->get_objective());
 
-                if (pa_exp->get_objective() and PLAJA_GLOBAL::enableTerminalStateSupport and config.get_bool_option(PLAJA_OPTION::set_pa_goal_objective_terminal)) {
+                if (pa_exp->get_objective() and PLAJA_GLOBAL::enableTerminalStateSupport and PLAJA_FIXED::set_pa_goal_objective_terminal) {
                     prop_info->set_terminal(pa_exp->get_objective_goal());
                 }
 

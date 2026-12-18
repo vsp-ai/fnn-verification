@@ -37,7 +37,7 @@ ExpansionPABase::ExpansionPABase(const SearchEngineConfigPA& config, bool goal_p
     , solverOwn(new Z3_IN_PLAJA::SMTSolver(modelZ3->share_context(), sharedStats))
     , solver(solverOwn.get())
     , reachChecker(new StateConditionCheckerPa(config, *modelZ3, not PLAJA_GLOBAL::enableTerminalStateSupport or PLAJA_GLOBAL::reachMayBeTerminal or not modelZ3->get_terminal() ? modelZ3->get_reach() : modelZ3->get_reach_non_terminal()))
-    , terminalChecker(PLAJA_GLOBAL::enableTerminalStateSupport and config.get_bool_option(PLAJA_OPTION::check_for_pa_terminal_states) and modelZ3->get_terminal() ? new StateConditionCheckerPa(config, *modelZ3, modelZ3->get_terminal()) : nullptr)
+    , terminalChecker(PLAJA_GLOBAL::enableTerminalStateSupport and PLAJA_FIXED::check_for_pa_terminal_states and modelZ3->get_terminal() ? new StateConditionCheckerPa(config, *modelZ3, modelZ3->get_terminal()) : nullptr)
     , predicateRelations(nullptr)
     , successorGenerator(nullptr)
     , opApp(PLAJA_GLOBAL::enableApplicabilityCache ? OpApplicability::construct(config) : nullptr)
@@ -68,7 +68,7 @@ ExpansionPABase::ExpansionPABase(const SearchEngineConfigPA& config, bool goal_p
     if constexpr (PLAJA_GLOBAL::enableApplicabilityCache) { if (opApp) { modelZ3->share_op_applicability(opApp); } }
 
     // Optimizations:
-    if (config.get_bool_option(PLAJA_OPTION::predicate_relations)) {
+    if (PLAJA_FIXED::predicate_relations) {
 
         if (config.has_sharable(PLAJA::SharableKey::PREDICATE_RELATIONS)) {
             predicateRelations = config.get_sharable<PredicateRelations>(PLAJA::SharableKey::PREDICATE_RELATIONS);

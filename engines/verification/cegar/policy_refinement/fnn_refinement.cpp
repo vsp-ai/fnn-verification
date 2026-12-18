@@ -3,7 +3,8 @@
 // See README.md in the top-level directory for licensing information.
 //
 
-#include "engines/verification/cegar/fnn_refinement.h"
+#include "engines/verification/cegar/policy_refinement/fnn_refinement.h"
+#include "engines/verification/cegar/policy_refinement/split_refinement.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -190,9 +191,10 @@ namespace FNN_REFINEMENT {
 
 /**********************************************************************************************************************/
 
-FnnRefinement::FnnRefinement(const PathExistenceChecker& checker, const Jani2FNN& interface):
+FnnRefinement::FnnRefinement(const PLAJA::Configuration& config, const PathExistenceChecker& checker, const Jani2FNN& interface):
     checker(&checker)
-    , interface(&interface) {
+    , interface(&interface)
+    , fallback(std::make_unique<SplitRefinement>(config, interface)) {
 
     std::unordered_map<VariableIndex_type, const LValueExpression*> var_of_index;
     for (auto it = interface.init_input_feature_iterator(true); !it.end(); ++it) { var_of_index.emplace(it.get_input_feature_index(), it.get_input_feature_expression()); }
@@ -200,7 +202,7 @@ FnnRefinement::FnnRefinement(const PathExistenceChecker& checker, const Jani2FNN
     for (const auto& atom: interface.load_fnn().get_bin_features()) {
         atoms.push_back(FNN_REFINEMENT::to_predicate(atom, var_of_index));
         if (not atoms.back()) {
-            PLAJA_LOG("Warning: FNN atoms are not linear over integer variables, using the standard refinement.")
+            PLAJA_LOG("Warning: FNN atoms are not linear over integer variables, using split().")
             atoms.clear();
             return;
         }
@@ -208,6 +210,12 @@ FnnRefinement::FnnRefinement(const PathExistenceChecker& checker, const Jani2FNN
 }
 
 FnnRefinement::~FnnRefinement() = default;
+
+bool FnnRefinement::needs_witness() const { return fallback->needs_witness(); }
+
+void FnnRefinement::add_refinement_preds(SpuriousnessResult& result, ActionLabel_type action, const StateBase* witness, const StateBase* concretization) const {
+    if (not witness or not refine(result, action, *witness, *concretization)) { fallback->add_refinement_preds(result, action, witness, concretization); }
+}
 
 /**********************************************************************************************************************/
 

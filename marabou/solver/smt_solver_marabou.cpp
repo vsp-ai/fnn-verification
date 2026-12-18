@@ -76,14 +76,10 @@ namespace PLAJA_OPTION {
 
         extern void print_options() {
             OPTION_PARSER::print_enum_option(PLAJA_OPTION::marabou_mode, *PLAJA_OPTION::SMT_SOLVER_MARABOU::construct_default_configs_enum(), "Mode to check Marabou queries.");
-            OPTION_PARSER::print_option(PLAJA_OPTION::marabou_solver, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULT::marabou_solver, "Internal solver used by Marabou.", true);
-            OPTION_PARSER::print_additional_specification(PLAJA::OptionParser::print_supported_options(OPTIONS_MARABOU::stringToSolverType));
             OPTION_PARSER::print_option(PLAJA_OPTION::marabou_options, OPTION_PARSER::valueStr, "Marabou options (default: \"--verbosity 0\").");
             OPTION_PARSER::print_flag(PLAJA_OPTION::learn_conflicts, "Learn and cache conflicts for piecewise-linear splits in incremental Marabou queries.");
 
             if constexpr (PLAJA_GLOBAL::supportGurobi) {
-                OPTION_PARSER::print_option(PLAJA_OPTION::nn_tightening, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULT::nn_tightening, "Initial NN tightening:", true);
-                OPTION_PARSER::print_additional_specification(PLAJA_OPTION::SMT_SOLVER_MARABOU::print_supported_bound_tightening());
                 OPTION_PARSER::print_option(PLAJA_OPTION::nn_tightening_per_label, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULT::nn_tightening_per_label, "Initial NN tightening per label:", true);
                 OPTION_PARSER::print_additional_specification(PLAJA_OPTION::SMT_SOLVER_MARABOU::print_supported_bound_tightening());
             }

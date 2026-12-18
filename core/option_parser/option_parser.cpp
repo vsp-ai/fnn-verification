@@ -78,7 +78,6 @@ namespace PLAJA {
         // Parsing
         add_flag(PLAJA_OPTION::ignore_unexpected_json);
         add_flag(PLAJA_OPTION::pa_objective);
-        if constexpr (PLAJA_GLOBAL::enableTerminalStateSupport) { add_int_option(PLAJA_OPTION::set_pa_goal_objective_terminal, PLAJA_OPTION_DEFAULT::set_pa_goal_objective_terminal); }
         // MISC
         add_value_option(PLAJA_OPTION::seed);
     }
@@ -104,6 +103,32 @@ namespace PLAJA {
 
         commandline_to_string(argv[0]);
         std::cout << PLAJA_UTILS::tabString << get_commandline() << std::endl;
+        expand_policy();
+    }
+
+    void OptionParser::expand_policy() {
+        // class -> parameter, single option
+        static const std::unordered_map<std::string, std::pair<std::string, std::string>> classes { // NOLINT(cert-err58-cpp)
+            { "nn", { "file", PLAJA_OPTION::nn } },
+            { "fnn", { "file", PLAJA_OPTION::fnn } },
+            { "expert", { "name", PLAJA_OPTION::expert_policy } },
+        };
+        for (auto it = commandline.begin(); it != commandline.end(); ++it) {
+            if (not is_option(*it)) { continue; }
+            const auto option = extract_option(*it);
+            if (option == PLAJA_OPTION::nn or option == PLAJA_OPTION::fnn or option == PLAJA_OPTION::expert_policy) { throw OptionParserException(option, "is set by --policy"); }
+            if (option != PLAJA_OPTION::policy) { continue; }
+            const auto value = std::next(it);
+            if (value == commandline.end()) { throw OptionParserException(option, "value option without value"); }
+            const auto name = value->substr(0, value->find('('));
+            const auto cls = classes.find(name);
+            if (cls == classes.end()) { throw OptionParserException(option, "unknown class " + name + ", use nn, fnn or expert"); }
+            const auto prefix = name + "(" + cls->second.first + "=";
+            if (value->rfind(prefix, 0) != 0 or value->back() != ')') { throw OptionParserException(option, "expected " + prefix + "...) instead of " + *value); }
+            *it = "--" + cls->second.second;
+            *value = value->substr(prefix.size(), value->size() - prefix.size() - 1);
+            it = value;
+        }
     }
 
     void OptionParser::pre_load_engine() {
@@ -382,11 +407,10 @@ namespace PLAJA {
         OPTION_PARSER::print_additional_specification("Can also be provided as the first positional argument.");
         OPTION_PARSER::print_option(PLAJA_OPTION::prop, value_str, "Only check the property of the given index.");
 
-        OPTION_PARSER::print_option(PLAJA_OPTION::nn, file_str, "Path to the neural network (in nnet format).");
+        OPTION_PARSER::print_option(PLAJA_OPTION::policy, "\"nn(file=<file>)\" | \"fnn(file=<file>)\" | \"expert(name=<name>)\"", "The policy: an NN (NNet format), an FNN (JSON format), or a built-in expert policy (POLICY_EVALUATION only).");
         if constexpr (PLAJA_GLOBAL::enableApplicabilityFiltering) {
             OPTION_PARSER::print_int_option(PLAJA_OPTION::applicability_filtering, PLAJA_OPTION_DEFAULT::applicability_filtering, "Positive -> applicability filtering enabled.");
         }
-        OPTION_PARSER::print_option(PLAJA_OPTION::fnn, file_str, "Path to the FNN (in JSON format).");
 
         OPTION_PARSER::print_options_footline();
 
@@ -413,7 +437,6 @@ namespace PLAJA {
         OPTION_PARSER::print_options_headline("Parsing");
         OPTION_PARSER::print_flag(PLAJA_OPTION::ignore_unexpected_json, "Flag to indicate that unknown elements in a json object shall be ignored.");
         OPTION_PARSER::print_flag(PLAJA_OPTION::pa_objective, "Flag to indicate that objective expression in PA expressions is to be considered as goal rather than reach expression.");
-        if constexpr (PLAJA_GLOBAL::enableTerminalStateSupport) { OPTION_PARSER::print_bool_option(PLAJA_OPTION::set_pa_goal_objective_terminal, PLAJA_OPTION_DEFAULT::set_pa_goal_objective_terminal, "Set goal objective states to be terminal."); }
         OPTION_PARSER::print_options_footline();
 
         // Misc

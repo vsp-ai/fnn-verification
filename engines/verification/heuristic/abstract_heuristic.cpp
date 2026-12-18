@@ -49,8 +49,6 @@ namespace PLAJA_OPTION {
         }
 
         void print_options() {
-            OPTION_PARSER::print_option(PLAJA_OPTION::heuristic_search, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULTS::heuristic_search, "Perform PA search greedy with respect to a heuristic.", true);
-            OPTION_PARSER::print_additional_specification(PLAJA::OptionParser::print_supported_options(stringToHeuristic));
             OPTION_PARSER::print_flag(PLAJA_OPTION::randomize_tie_breaking, "Randomize tie-breaking for abstract states with same heuristic value.");
             OPTION_PARSER::print_option(PLAJA_OPTION::max_num_preds_heu, "Maximal number of predicates used for the PA heuristic.", OPTION_PARSER::valueStr);
             OPTION_PARSER::print_option(PLAJA_OPTION::max_time_heu, "Maximal time spend computing the PA heuristic.", OPTION_PARSER::valueStr);

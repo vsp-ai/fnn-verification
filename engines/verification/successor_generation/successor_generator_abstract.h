@@ -47,7 +47,7 @@ private:
     //
     Z3_IN_PLAJA::SMTSolver* cachedSolver;
     const AbstractState* cachedState; // Abstract state under exploration, for the applicability cache.
-    std::unique_ptr<ApplicabilityCache> applicabilityCache; // Null if disabled (--pa-app-cache false).
+    std::unique_ptr<ApplicabilityCache> applicabilityCache; // Null if disabled (app_cache=false in --expansion).
 
     // action op construction/exploration time sub-routines:
     void compute_enabled_synchronisations(); // compute number of enabled action ops per sync

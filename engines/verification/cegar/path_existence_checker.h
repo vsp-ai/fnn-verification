@@ -70,8 +70,8 @@ private:
     bool add_terminal(SpuriousnessResult& result, StepIndex_type step, Z3_IN_PLAJA::SMTSolver& solver);
     static void add_guards(SpuriousnessResult& result, StepIndex_type step, ToZ3ExprSplits& splits, Z3_IN_PLAJA::SMTSolver& solver);
 
-    [[nodiscard]] std::unique_ptr<SpuriousnessResult> check_policy_incrementally_fnn(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const class SelectionRefinement& selection_refinement);
-    [[nodiscard]] std::unique_ptr<SpuriousnessResult> check_policy_incrementally_nn(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const class SelectionRefinement& selection_refinement);
+    [[nodiscard]] std::unique_ptr<SpuriousnessResult> check_policy_incrementally_fnn(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const class PolicyRefinement& policy_refinement);
+    [[nodiscard]] std::unique_ptr<SpuriousnessResult> check_policy_incrementally_nn(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const class PolicyRefinement& policy_refinement);
 
 public:
     /** Result of check_refined_prefix. */
@@ -115,7 +115,7 @@ public:
     static void set_timeout(z3::solver& solver, double timeout_ms);
 
     /* Applicable if path is non-spuriousness under standard PA. */
-    [[nodiscard]] std::unique_ptr<SpuriousnessResult> check_policy_incrementally(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const class SelectionRefinement& selection_refinement);
+    [[nodiscard]] std::unique_ptr<SpuriousnessResult> check_policy_incrementally(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const class PolicyRefinement& policy_refinement);
 
     FCT_IF_DEBUG(void dump_solution(std::unique_ptr<SolutionCheckerInstance>&& solution_checker_instance) const;)
 

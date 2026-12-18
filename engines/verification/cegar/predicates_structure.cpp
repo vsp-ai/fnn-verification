@@ -49,9 +49,8 @@ PredicatesStructure::PredicatesStructure(const PLAJA::Configuration& config, Pre
 
     PLAJA_ASSERT(predicateRelations->has_empty_ground_truth())
 
-    if (contextualWp and not computeWp) { throw ConstructorException("--contextual-wp requires --compute-wp"); }
-    if (contextualWp and not config.get_bool_option(PLAJA_OPTION::pa_state_aware) and not config.get_bool_option(PLAJA_OPTION::policy_interpolation) and not config.get_bool_option(PLAJA_OPTION::fnn_wp)) {
-        throw ConstructorException("--contextual-wp requires --pa-state-aware, --policy-interpolation or --fnn-wp");
+    if (contextualWp and not config.get_bool_option(PLAJA_OPTION::pa_state_aware) and not config.get_bool_option(PLAJA_OPTION::interpolation_refinement) and not config.get_bool_option(PLAJA_OPTION::fnn_refinement)) {
+        throw ConstructorException("--weakest-precondition \"contextual()\" needs state_aware=true in --concretization, or --policy-refinement \"interpolation()\" or \"fnn()\"");
     }
 
 }

@@ -4,8 +4,8 @@
 // See README.md in the top-level directory for licensing information.
 //
 
-#ifndef PLAJA_SELECTION_REFINEMENT_H
-#define PLAJA_SELECTION_REFINEMENT_H
+#ifndef PLAJA_SPLIT_REFINEMENT_H
+#define PLAJA_SPLIT_REFINEMENT_H
 
 #include <list>
 #include <memory>
@@ -19,12 +19,14 @@
 #include "core/forward_states.h"
 #include "engines/verification/pa_states/forward_pa_states.h"
 #include "engines/verification/cegar/forward_cegar.h"
+#include "engines/verification/cegar/policy_refinement/policy_refinement.h"
 #include "include/ct_config_const.h"
 
-namespace SELECTION_REFINEMENT { struct SplitVarsSelection; }
+namespace SPLIT_REFINEMENT { struct SplitVarsSelection; }
 
-class SelectionRefinement {
-    friend SELECTION_REFINEMENT::SplitVarsSelection;
+/** Refinement by splitting the domains of policy input variables (--policy-refinement "split(vars=..., at=..., entailed=...)"). */
+class SplitRefinement final: public PolicyRefinement {
+    friend SPLIT_REFINEMENT::SplitVarsSelection;
 
 public:
     enum Mode {
@@ -111,20 +113,15 @@ private:
 
     void perform_non_ws_refinement(SpuriousnessResult& result, const StateBase& concretization) const;
 
-    /* Optional refinements for FNN policies, tried before the standard refinement. */
-    std::unique_ptr<class PolicyInterpolation> policyInterpolation;
-    std::unique_ptr<class FnnRefinement> fnnRefinement;
 
 public:
-    explicit SelectionRefinement(const PLAJA::Configuration& config, const Jani2Interface& policy_interface);
-    ~SelectionRefinement();
-    DELETE_CONSTRUCTOR(SelectionRefinement)
+    explicit SplitRefinement(const PLAJA::Configuration& config, const Jani2Interface& policy_interface);
+    ~SplitRefinement() override;
+    DELETE_CONSTRUCTOR(SplitRefinement)
 
-    /** Set up the optional refinements (--policy-interpolation, --fnn-wp). */
-    void init_fnn_refinements(const PLAJA::Configuration& config, const PathExistenceChecker& checker);
 
-    [[nodiscard]] bool needs_witness() const;
-    void add_refinement_preds(SpuriousnessResult& result, ActionLabel_type action, const StateBase* witness, const StateBase* concretization) const;
+    [[nodiscard]] bool needs_witness() const override;
+    void add_refinement_preds(SpuriousnessResult& result, ActionLabel_type action, const StateBase* witness, const StateBase* concretization) const override;
 
 };
 
@@ -132,9 +129,9 @@ public:
 
 namespace PLAJA { class OptionParser; }
 
-namespace PLAJA_OPTION::SELECTION_REFINEMENT {
+namespace PLAJA_OPTION::SPLIT_REFINEMENT {
     extern void add_options(PLAJA::OptionParser& option_parser);
     extern void print_options();
 }
 
-#endif //PLAJA_SELECTION_REFINEMENT_H
+#endif //PLAJA_SPLIT_REFINEMENT_H

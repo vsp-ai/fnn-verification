@@ -3,10 +3,10 @@
 // See README.md in the top-level directory for licensing information.
 //
 
-/* Solver-level parts of policy_interpolation.cpp, which only depend on z3 (unit test: tests/verification/policy_interpolation_test.cpp). */
+/* Solver-level parts of interpolation_refinement.cpp, which only depend on z3 (unit test: tests/verification/policy_interpolation_test.cpp). */
 
-#ifndef PLAJA_POLICY_INTERPOLATION_AUX_H
-#define PLAJA_POLICY_INTERPOLATION_AUX_H
+#ifndef PLAJA_INTERPOLATION_REFINEMENT_AUX_H
+#define PLAJA_INTERPOLATION_REFINEMENT_AUX_H
 
 #include <algorithm>
 #include <functional>
@@ -197,4 +197,4 @@ namespace POLICY_INTERPOLATION {
 
 }
 
-#endif //PLAJA_POLICY_INTERPOLATION_AUX_H
+#endif //PLAJA_INTERPOLATION_REFINEMENT_AUX_H

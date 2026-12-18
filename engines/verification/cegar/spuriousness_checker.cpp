@@ -31,8 +31,7 @@ SpuriousnessChecker::SpuriousnessChecker(const PLAJA::Configuration& configurati
 
     if (pathExistenceChecker->has_nn() || pathExistenceChecker->has_fnn()) {
         PLAJA_ASSERT(pathExistenceChecker->get_interface())
-        selectionRefinement = std::make_unique<SelectionRefinement>(configuration, *pathExistenceChecker->get_interface());
-        selectionRefinement->init_fnn_refinements(configuration, *pathExistenceChecker);
+        policyRefinement = PolicyRefinement::construct(configuration, *pathExistenceChecker);
     } else {
     }
 
@@ -240,7 +239,7 @@ std::unique_ptr<SpuriousnessResult> SpuriousnessChecker::check_path_nn(std::uniq
                 static_cast<double>(solution_checker.policy_selection_delta()),
                 solution_checker.policy_chosen_with_tolerance() ? 1 : 0));
 
-                selectionRefinement->add_refinement_preds(*result, action_op._action_label(), path_it.get_witness().get(), current);
+                policyRefinement->add_refinement_preds(*result, action_op._action_label(), path_it.get_witness().get(), current);
             return result;
         }
         PLAJA_LOG_DEBUG_IF(debug_log, "Policy selection good.")
@@ -316,7 +315,7 @@ std::unique_ptr<SpuriousnessResult> SpuriousnessChecker::check_path(const Abstra
 
                     instance = result_initial_state->retrieve_path_instance();
                     instance->set_policy_target(path.get_target_step());
-                    result_initial_state = pathExistenceChecker->check_policy_incrementally(std::move(instance), *selectionRefinement);
+                    result_initial_state = pathExistenceChecker->check_policy_incrementally(std::move(instance), *policyRefinement);
 
                 }
 
@@ -352,7 +351,7 @@ std::unique_ptr<SpuriousnessResult> SpuriousnessChecker::check_path(const Abstra
             /* (option) Refine with respect to longest (policy-aware) concretization possible. */
             auto instance = result->retrieve_path_instance();
             instance->set_policy_target(path.get_target_step());
-            auto result_policy = pathExistenceChecker->check_policy_incrementally(std::move(instance), *selectionRefinement);
+            auto result_policy = pathExistenceChecker->check_policy_incrementally(std::move(instance), *policyRefinement);
             PLAJA_LOG_IF(result_policy->is_spurious(), "Spurious under policy.")
 
             return result_policy;

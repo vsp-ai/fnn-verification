@@ -76,8 +76,8 @@ PACegar::PACegar(const SearchEngineConfigPA& config):
             get_pa_expression()->set_invariants(property_exp->get_invariants()->deepCopy());
             propInfoSub->set_invariants(get_pa_expression()->get_invariants());
             PLAJA_LOG(PLAJA_UTILS::string_f("Using %zu proven state invariant(s).", property_exp->get_invariants()->get_number_predicates()))
-        } else { PLAJA_LOG("Ignoring the state invariants of the property, see --state-invariants.") }
-    } else if (config.get_bool_option(PLAJA_OPTION::state_invariants)) { PLAJA_LOG("Warning: --state-invariants is set, but the property has no invariants.") }
+        } else { PLAJA_LOG("Ignoring the state invariants of the property, see invariants=true in --expansion.") }
+    } else if (config.get_bool_option(PLAJA_OPTION::state_invariants)) { PLAJA_LOG("Warning: invariants=true is set, but the property has no invariants.") }
 
     PLAJA_ASSERT_EXPECT(config.size_sharable() == 1)
     PLAJA_ASSERT_EXPECT(config.size_sharable_ptr() == 1) // stats
