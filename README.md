@@ -83,13 +83,13 @@ Each PlaJA branch has a matching branch of the benchmarks repository.
 Runs that show what the dev refinements change, on three problems of `dev-new-instances`: seed 0, at most 1200 s
 (Autobahn) and 1800 s (TWL-batch), with `per_branch()` and `pb(state=binary)` (the former options
 `--query-per-branch true --pb-int-encoding binary`). Measured with development builds before the options were merged,
-so the times are indicative. Times in seconds.
+so the times are indicative. The number of an FNN is the size of its rule layer. Times in seconds.
 
 | Problem | Policy | `split()` | `contextual()` | `contextual()` + `interpolation()` |
 |---|---|---|---|---|
-| `autobahn_ice_D100_G80` | [FNN 64x128](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/autobahn_ice_D100_G80/fnn/fnn-real64_128.json) | timeout | not run | unsafe 82 |
-| `autobahn_react_D10_G8` | [FNN 64x128](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/autobahn_react_D10_G8/fnn/fnn-real64_128.json) | timeout | safe 441 | not run |
-| `twl_batch_noice_B5_N15` | [FNN wide](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/twl_batch_noice_B5_N15/fnn/fnn-wide.json) | timeout | not run | safe 1140 |
+| `autobahn_ice_D100_G80` | [FNN 128](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/autobahn_ice_D100_G80/fnn/fnn-real64_128.json) | timeout | not run | unsafe 82 |
+| `autobahn_react_D10_G8` | [FNN 128](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/autobahn_react_D10_G8/fnn/fnn-real64_128.json) | timeout | safe 441 | not run |
+| `twl_batch_noice_B5_N15` | [FNN 128](https://github.com/vsp-ai/fnn-benchmarks/blob/cd31e97/twl_batch_noice_B5_N15/fnn/fnn-wide.json) | timeout | not run | safe 1140 |
 
 `contextual()` is `--weakest-precondition "contextual()"`, `interpolation()` is `--policy-refinement "interpolation()"`.
 
