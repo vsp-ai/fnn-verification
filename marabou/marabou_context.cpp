@@ -72,7 +72,7 @@ void MARABOU_IN_PLAJA::Context::init_grb_env() {
         grbEnv->start();
     } catch (const GRBException& e) {
         throw PlajaException("Marabou needs Gurobi (" + requirement + ") but Gurobi could not be started (code " + std::to_string(e.getErrorCode()) + "): " + e.getMessage()
-                             + " Provide a Gurobi license, or run Marabou without Gurobi: --marabou-options \"--lp-solver native\" --marabou-solver reluplex, without NN bound tightening.");
+                             + " Provide a Gurobi license, or run Marabou without Gurobi: --policy-solver \"marabou(solver=reluplex, lp=native)\", without NN bound tightening.");
     }
     GlobalConfiguration::GRB_ENV = grbEnv.get(); // Share as default;
 }

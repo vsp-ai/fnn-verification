@@ -30,7 +30,7 @@ SearchPABase::SearchPABase(const SearchEngineConfigPA& config, bool goal_path_se
     , statsHeuristic(config.get_sharable_ptr<PLAJA::StatsBase>(PLAJA::SharableKey::STATS_HEURISTIC))
     , searchSpace(nullptr)
     , expansionPa(nullptr)
-    , cachedStartStates(config.get_bool_option(PLAJA_OPTION::search_per_start) ? new std::list<StateID_type>() : nullptr)
+    , cachedStartStates(PLAJA_FIXED::search_per_start ? new std::list<StateID_type>() : nullptr)
     , pathLength(-1)
     , goalPathSearch(goal_path_search)
     , optimalSearch(optimal_search) {

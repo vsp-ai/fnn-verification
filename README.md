@@ -5,6 +5,44 @@ Repository of the ***PlaJA*** (*Planning in JANI*) code base.
 This is a copy of the [original PlaJA code base](https://gitlab.cs.uni-saarland.de/fai/code/plaja),
 reduced to what is needed to verify and evaluate FNN and NN policies (fnn2026).
 
+## Usage
+
+After [building](#building), `build/PlaJA` verifies a policy (`PA_CEGAR`) or simulates it (`POLICY_EVALUATION`):
+
+```
+# verify an FNN policy with Z3
+./PlaJA --engine PA_CEGAR --model-file model.jani --policy "fnn(file=policy.json)"
+
+# verify an NN policy with Marabou
+./PlaJA --engine PA_CEGAR --model-file model.jani --policy "nn(file=policy.nnet)"
+
+# verify an NN policy with Marabou, without a Gurobi license
+./PlaJA --engine PA_CEGAR --model-file model.jani --policy "nn(file=policy.nnet)" --policy-solver "marabou(solver=reluplex, lp=native)"
+
+# split the variable where witness and path state differ most, near the witness value
+./PlaJA --engine PA_CEGAR --model-file model.jani --policy "fnn(file=policy.json)" --policy-refinement "split(vars=ws-max-abs, at=near-witness)"
+
+# simulate the policy
+./PlaJA --engine POLICY_EVALUATION --model-file model.jani --policy "fnn(file=policy.json)" --num-episodes 10000
+```
+
+The options of `PA_CEGAR` follow the steps of policy predicate abstraction (PPA). Each takes a class with its
+parameters, in quotes; options that are not given come from `--config`.
+
+| Option | PPA step | Classes |
+|---|---|---|
+| `--policy` | – | `nn(file=...)`, `fnn(file=...)`, or `expert(name=...)` for `POLICY_EVALUATION`. The solver must fit: `marabou()` for NNs, the others for FNNs. |
+| `--config` | all | Settings of a version: `socs26` (default `socs26`). |
+| `--search` | 1. Search for an abstract path to an unsafe state | `hamming()`, `none()`, `constant()`, `pa()`: the heuristic of the search. |
+| `--expansion` | 2. Successors of an abstract state | `per_state()`: the solver checks complete successor states. |
+| `--policy-solver` | 3. Queries with the policy | `smt()` (Z3) for FNNs, `marabou(...)` for NNs. |
+| `--concretization` | 4. Check of an abstract path in the model | `witness()` checks the policy on the concrete states found, `solver()` also searches a concrete path with a solver. `state_aware`: states must stay in their abstract states. |
+| `--weakest-precondition` | 5. Carry new predicates back along the path | `standard()` or `off()`. |
+| `--policy-refinement` | 5. New predicates where the policy picks another action | `split(vars, at, entailed)`: which variables are split, and where. |
+
+[OPTIONS.md](OPTIONS.md) explains every class and parameter, and lists the former options.
+`./PlaJA --help --engine PA_CEGAR` lists all options.
+
 ## Input 
 
 Models are to be provided in the automata-based input langauge [JANI](https://jani-spec.org).\
@@ -28,26 +66,29 @@ Each PlaJA branch has a matching branch of the benchmarks repository.
 |---|---|---|
 | `SOCS26-fnn-verification` | `socs26` | Version of the SOCS26 paper: verification of FNN policies. |
 | `ICAPS27-effective-fnn-verification` | `icaps27` | SOCS26 plus the ICAPS27 work: PB encoding with quantized integer outputs, applicability cache, code cleanup. The regression tests use the FNN policies of `socs26`. |
-| `dev-pred-refinement` | `dev-new-instances`, or `icaps27` | Development on top of ICAPS27: predicate refinement options (`--state-invariants`, `--contextual-wp`, `--policy-interpolation`, `--fnn-wp`, `--query-per-branch`). |
+| `dev-pred-refinement` | `dev-new-instances`, or `icaps27` | Development on top of ICAPS27: predicate refinement options (`invariants`, `contextual()`, `interpolation()`, `fnn()`, see `OPTIONS.md`). |
 
 
 ## Reference results
 
-A few runs of the SOCS26 paper (all are in `reference.csv` of the benchmarks): one instance per domain, its best
-verified FNN with Z3 and its best NN with Marabou. Config: the engines of `tests/regression/run.py`.
+Runs of the SOCS26 paper (cluster, 12 h per run; all are in `reference.csv` of the benchmarks), on three problems:
+the two NNs with Marabou and the verified FNNs with Z3. "FNN 64x64" is learned from the NN 64x64, so it is a different
+policy and can have another verdict. Times in seconds.
 
-| Config | Policy | Outcome | Time (s) |
+| Problem | Policy | Marabou | Z3 |
 |---|---|---|---|
-| z3 | [beluga_5_2_2/fnn/fnn-nn-64_64-ce.json](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/fnn/fnn-nn-64_64-ce.json) | unsafe | 36311 |
-| marabou | [beluga_5_2_2/nn-64_64.nnet](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/nn-64_64.nnet) | timeout | – |
-| z3 | [blocksworld_ci_5_4/fnn/fnn-nn-64_64-mse.json](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/fnn/fnn-nn-64_64-mse.json) | safe | 1978 |
-| marabou | [blocksworld_ci_5_4/nn-32_32.nnet](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/nn-32_32.nnet) | safe | 1679 |
-| z3 | [transport_10_8/fnn/fnn-Transport-mse.json](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/transport_10_8/fnn/fnn-Transport-mse.json) | safe | 1 |
-| marabou | [transport_10_8/cls-nn-32_32-s1998-lr0.001.nnet](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/transport_10_8/cls-nn-32_32-s1998-lr0.001.nnet) | safe | 29477 |
-| z3 | [owl_icy-fixed_nop_10_8/fnn/fnn-nn-32_32-ce.json](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/owl_icy-fixed_nop_10_8/fnn/fnn-nn-32_32-ce.json) | timeout | – |
-| marabou | [owl_icy-fixed_nop_10_8/nn-32_32.nnet](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/owl_icy-fixed_nop_10_8/nn-32_32.nnet) | timeout | – |
-| z3 | [twl_icy-fixed_park_10_8/fnn/fnn-TwoWayLinePark-ce.json](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/fnn/fnn-TwoWayLinePark-ce.json) | timeout | – |
-| marabou | [twl_icy-fixed_park_10_8/cls-nn-32_32-s1998-lr0.001.nnet](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/cls-nn-32_32-s1998-lr0.001.nnet) | timeout | – |
+| `beluga_5_2_2` | [NN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/nn-32_32.nnet) | safe 16733 | |
+|  | [NN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/nn-64_64.nnet) | timeout | |
+| | [FNN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/fnn/fnn-nn-64_64-ce.json) | | unsafe 36311 |
+| `blocksworld_ci_5_4` | [NN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/nn-32_32.nnet) | safe 1679 | |
+|  | [NN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/nn-64_64.nnet) | safe 4804 | |
+| | [FNN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/fnn/fnn-nn-32_32-kl.json) | | timeout |
+| | [FNN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/fnn/fnn-nn-64_64-mse.json) | | safe 1978 |
+| `twl_icy-fixed_park_10_8` | [NN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/nn-32_32.nnet) | unsafe 13057 | |
+|  | [NN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/nn-64_64.nnet) | timeout | |
+| | [FNN from the expert](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/fnn/fnn-TwoWayLinePark-ce.json) | | timeout |
+
+Settings: `--config socs26`, with `--policy-solver "marabou()"` or `"smt()"`.
 
 ## Dependencies
 
@@ -100,9 +141,11 @@ PlaJA provides two engines: `PA_CEGAR` verifies the safety of a policy (NN or FN
 with counterexample-guided refinement, and `POLICY_EVALUATION` simulates a policy (NN, FNN or a built-in expert policy).
 For instance,
 ```
-./PlaJA --model-file model.jani --engine PA_CEGAR --fnn policy.json
+./PlaJA --model-file model.jani --engine PA_CEGAR --policy "fnn(file=policy.json)"
 ```
 runs PA_CEGAR for each property of the model, and `--prop 1` picks the property with index 1.
+
+The options are explained in [Usage](#usage) and [OPTIONS.md](OPTIONS.md).
 
 `--stats-file <file>` appends the main statistics of each run to a CSV file; with `--stats-verbose` it writes all statistics.
 

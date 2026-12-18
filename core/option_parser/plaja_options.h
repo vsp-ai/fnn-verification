@@ -24,6 +24,7 @@ namespace PLAJA_OPTION {
     extern const std::string prop;
     extern const std::string nn;
     extern const std::string expert_policy;
+    extern const std::string policy;
     extern const std::string applicability_filtering;
 
 
@@ -44,12 +45,10 @@ namespace PLAJA_OPTION {
     // Parsing
     extern const std::string ignore_unexpected_json;
     extern const std::string pa_objective;
-    extern const std::string set_pa_goal_objective_terminal;
 
     // Search
     extern const std::string initial_state_enum;
     extern const std::string additional_initial_states;
-    extern const std::string search_per_start;
 
     // Misc
     extern const std::string seed;
@@ -65,9 +64,6 @@ namespace PLAJA_OPTION_DEFAULT {
 
     constexpr bool const_vars_to_consts(false); // Only apply on-demand since usually variables would not be constant ...
 
-    constexpr bool set_pa_goal_objective_terminal(false);
-
-    constexpr bool search_per_start(false);
 
 }
 
@@ -76,7 +72,14 @@ namespace PLAJA_OPTION {
     extern void add_initial_state_enum(PLAJA::OptionParser& option_parser);
     extern void print_initial_state_enum();
 
-    extern void print_search_per_start();
+
+}
+
+/* Fixed settings. They were options, but all versions use the same value, so they are fixed for simplicity. */
+namespace PLAJA_FIXED {
+
+    constexpr bool set_pa_goal_objective_terminal(false); // Goal (objective) states of a PA property are terminal.
+    constexpr bool search_per_start(false); // Run the PA search per start state.
 
 }
 

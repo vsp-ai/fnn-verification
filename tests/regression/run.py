@@ -28,23 +28,22 @@ HERE = Path(__file__).resolve().parent
 IMAGE = os.environ.get("PLAJA_IMAGE", "faisaarlab/fnn2026-deps:v1")
 GUROBI_LICENSE = Path(os.environ.get("GRB_LICENSE_FILE", Path.home() / "gurobi.lic"))
 JOBS = 4  # cases run in parallel; a full run peaks at about 220 MB in the container
-TIMEOUT = 3600  # seconds per case; the longest (z3-unsafe) takes about 20 minutes
+TIMEOUT = 3600  # seconds per case; the longest (smt-unsafe) takes about 20 minutes
 
 EVALUATE = ["--engine", "POLICY_EVALUATION", "--initial-state-enum", "sample",
             "--applicability-filtering", "1", "--num-episodes", "3000", "--seed", "42"]
 
-VERIFY = ["--engine", "PA_CEGAR", "--applicability-filtering", "1", "--heuristic-search", "hamming",
-          "--check-for-pa-terminal-states", "true", "--set-pa-goal-objective-terminal", "false",
-          "--pa-state-aware", "true", "--split-point", "bs", "--selection-refinement", "all",
-          "--entailment-mode", "entailment-only", "--check-policy-spuriousness", "false",
-          "--incremental-search", "true", "--seed", "42"]
+VERIFY = ["--engine", "PA_CEGAR", "--applicability-filtering", "1", "--config", "socs26", "--seed", "42"]
 
 ENGINES = {
     "eval": EVALUATE,
-    "z3": VERIFY + ["--fnn-sat", "smt"],
+    "smt": VERIFY + ["--policy-solver", "smt()"],
     "marabou": VERIFY,
-    "marabou-native": VERIFY + ["--marabou-solver", "reluplex", "--marabou-options", "--lp-solver native"],
+    "marabou-native": VERIFY + ["--policy-solver", "marabou(solver=reluplex, lp=native)"],
 }
+
+# A PPA step given in the options of a case replaces the same step of the engine.
+STEPS = {"--search", "--expansion", "--policy-solver", "--concretization", "--weakest-precondition", "--policy-refinement"}
 
 # Not compared: times, memory, and what only names the inputs.
 IGNORED = {"property", "commandline", "memory_peak"}
@@ -67,12 +66,17 @@ def command(bench, case):
 
     arguments = ENGINES[case["engine"]] + ["--model-file", path(f"{instance}.jani")]
     if policy.endswith(".nnet"):
-        arguments += ["--nn", path(policy)]
+        arguments += ["--policy", f"nn(file={path(policy)})"]
     elif policy.endswith(".json"):
-        arguments += ["--fnn", path(policy)]
+        arguments += ["--policy", f"fnn(file={path(policy)})"]
     else:
-        arguments += ["--expert-policy", policy]
-    return arguments + shlex.split(case["options"])
+        arguments += ["--policy", f"expert(name={policy})"]
+    options = shlex.split(case["options"])
+    for option in options:
+        if option in STEPS and option in arguments:
+            i = arguments.index(option)
+            del arguments[i:i + 2]
+    return arguments + options
 
 
 def read_stats(path):

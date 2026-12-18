@@ -24,10 +24,7 @@ namespace PLAJA_OPTION {
             OPTION_PARSER::add_option(option_parser, PLAJA_OPTION::fnn_sat, PLAJA_OPTION_DEFAULT::fnn_sat);
         }
 
-        void print_options() {
-            OPTION_PARSER::print_option(PLAJA_OPTION::fnn_sat, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULT::fnn_sat, "Set mode for FNN-satisfiability check to compute (relaxed) PPA):", true);
-            OPTION_PARSER::print_additional_specification(FNN_CHECKER_PA::print_supported_fnn_sat_modes());
-        }
+        void print_options() {} // The options are set by --policy-solver.
 
         const std::unordered_map<std::string, FNN_CHECKER::FnnSatMode> stringToFnnSatMode { // NOLINT(cert-err58-cpp)
             { "smt", FNN_CHECKER::FnnSatMode::SMT },

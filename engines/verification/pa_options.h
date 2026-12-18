@@ -16,10 +16,6 @@ namespace PLAJA_OPTION {
     extern const std::string explicit_initial_state_enum;
     extern const std::string pa_state_reachability;
     extern const std::string inc_op_app_test;
-    extern const std::string predicate_relations;
-    extern const std::string predicate_entailments;
-    extern const std::string incremental_search;
-    extern const std::string check_for_pa_terminal_states;
     extern const std::string lazyNonTerminalPush;
     extern const std::string lazyPolicyInterfacePush;
 
@@ -48,10 +44,6 @@ namespace PLAJA_OPTION {
 namespace PLAJA_OPTION_DEFAULT {
 
     constexpr bool inc_op_app_test(not PLAJA_GLOBAL::marabouDisBaselineSupport);
-    constexpr bool predicate_relations(true);
-    constexpr bool predicate_entailments(true);
-    constexpr bool incremental_search(true);
-    constexpr bool check_for_pa_terminal_states(PLAJA_GLOBAL::enableTerminalStateSupport);
     constexpr bool lazyNonTerminalPush(true);
     constexpr bool lazyPolicyInterfacePush(false);
 
@@ -66,6 +58,16 @@ namespace PLAJA_OPTION_DEFAULT {
     FIELD_IF_LAZY_PA(constexpr bool lazy_pa_sel(PLAJA_GLOBAL::lazyPA);)
     FIELD_IF_LAZY_PA(constexpr bool lazy_pa_target(false);)
     constexpr bool exclude_entailments(true);
+}
+
+/* Fixed settings. They were options, but all versions use the same value, so they are fixed for simplicity. */
+namespace PLAJA_FIXED {
+
+    constexpr bool incremental_search(true); // Reuse the search space between CEGAR iterations.
+    constexpr bool predicate_relations(true); // Use implications between predicates (x <= 3 implies x <= 5) when enumerating states.
+    constexpr bool predicate_entailments(true); // Take predicate values that the operator and the source state entail without a solver call.
+    constexpr bool check_for_pa_terminal_states(PLAJA_GLOBAL::enableTerminalStateSupport); // Drop abstract states that are terminal.
+
 }
 
 #endif //PLAJA_PA_OPTIONS_H

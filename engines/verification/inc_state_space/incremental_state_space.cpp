@@ -39,7 +39,7 @@ SEARCH_SPACE_PA::IncStateSpace::IncStateSpace(const PLAJA::Configuration& config
     , cachedSrc(nullptr)
     , cachedUpdateOp(nullptr)
     CONSTRUCT_IF_DEBUG(predicatesSize(0))
-    , useIncSearch(config.get_bool_option(PLAJA_OPTION::incremental_search))
+    , useIncSearch(PLAJA_FIXED::incremental_search)
     CONSTRUCT_IF_DEBUG(cacheWitnesses(config.is_flag_set(PLAJA_OPTION::cacheWitnesses)))
     CONSTRUCT_IF_DEBUG(incStateSpaceRef(nullptr)) {
 

@@ -1,8 +1,8 @@
 name,engine,instance,policy,options,quick
-z3-unsafe,z3,owl_det_8_8,fnn/fnn-nn-64_64-mse.json,,
+smt-unsafe,smt,owl_det_8_8,fnn/fnn-nn-64_64-mse.json,,
 marabou-native-safe,marabou-native,blocksworld_ci_4_3,nn-32_32.nnet,,yes
-z3-safe-blocksworld,z3,blocksworld_ca_4_3,fnn/fnn-nn-64_64-mse.json,,
-z3-safe-twl,z3,twl_icy-fixed_nop_10_8,fnn/fnn-nn-32_32-kl.json,,yes
+smt-safe-blocksworld,smt,blocksworld_ca_4_3,fnn/fnn-nn-64_64-mse.json,,
+smt-safe-twl,smt,twl_icy-fixed_nop_10_8,fnn/fnn-nn-32_32-kl.json,,yes
 marabou-safe,marabou,blocksworld_ci_4_3,nn-32_32.nnet,,yes
 eval-fnn-max-length,eval,twl_icy-fixed_nop_8_8,fnn/fnn-nn-32_32-mse.json,,
 eval-nn-max-length,eval,twl_icy-fixed_park_8_8,nn-32_32.nnet,,

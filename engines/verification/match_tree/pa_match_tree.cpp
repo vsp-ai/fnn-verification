@@ -86,7 +86,7 @@ PAMatchTree::PAMatchTree(const PLAJA::Configuration& config, const PredicatesExp
     , predicateRelations(nullptr)
     , root(new Node()) {
 
-    if (config.get_bool_option(PLAJA_OPTION::predicate_relations)) {
+    if (PLAJA_FIXED::predicate_relations) {
 
         if (not config.has_sharable(PLAJA::SharableKey::PREDICATE_RELATIONS)) {
             config.set_sharable(PLAJA::SharableKey::PREDICATE_RELATIONS, std::shared_ptr<PredicateRelations>(PredicateRelations::construct(config, nullptr).release()));

@@ -13,7 +13,9 @@ class PathExistenceChecker;
 
 struct PredicatesStructure;
 
-class SelectionRefinement;
+class PolicyRefinement;
+
+class SplitRefinement;
 
 class SpuriousnessChecker;
 

@@ -15,10 +15,6 @@ namespace PLAJA_OPTION {
     const std::string pa_state_reachability("pa-state-reachability"); // NOLINT(cert-err58-cpp)
 #endif
     const std::string inc_op_app_test("inc-op-app-test"); // NOLINT(cert-err58-cpp)
-    const std::string predicate_relations("predicate-relations"); // NOLINT(cert-err58-cpp)
-    const std::string predicate_entailments("predicate-entailments"); // NOLINT(cert-err58-cpp)
-    const std::string incremental_search("incremental-search"); // NOLINT(cert-err58-cpp)
-    const std::string check_for_pa_terminal_states("check-for-pa-terminal-states"); // NOLINT(cert-err58-cpp)
     const std::string lazyNonTerminalPush("lazy-non-terminal-push"); // NOLINT(cert-err58-cpp)
     const std::string lazyPolicyInterfacePush("lazy-policy-interface-push"); // NOLINT(cert-err58-cpp)
 
