@@ -75,23 +75,24 @@ Each PlaJA branch has a matching branch of the benchmarks repository.
 ## Reference results
 
 Runs of the ICAPS27 experiments (cluster, 12 h and 16 GB per run), on three problems: the two NNs with Marabou, and
-for each NN size the FNN with the highest fidelity (12-bit integer outputs) with each FNN solver. "FNN 32x32" is
-learned from the NN 32x32, so it is a different policy and can have another verdict. Times in seconds.
+for each NN size the FNN with the highest fidelity (12-bit integer outputs) with each FNN solver.
+The number of an FNN is the size of its rule layer. An FNN is a different
+policy than the NNs, so it can have another verdict. Times in seconds.
 
 | Problem | Policy | Marabou | Z3 | Gurobi | RoundingSat std | RoundingSat inc |
 |---|---|---|---|---|---|---|
 | `beluga_5_2_2` | [NN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/beluga_5_2_2/nn-32_32.nnet) | safe 13192 | | | | |
 |  | [NN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/beluga_5_2_2/nn-64_64.nnet) | timeout | | | | |
-| | [FNN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/beluga_5_2_2/fnn/fnn-nn-32_32-s2020-onehot-128-ce.json) | | unsafe 2734 | unsafe 2559 | unsafe 276 | unsafe 102 |
-| | [FNN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/beluga_5_2_2/fnn/fnn-nn-64_64-s2026-onehot-32-ce.json) | | unsafe 547 | unsafe 585 | unsafe 133 | unsafe 51 |
+| | [FNN 128](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/beluga_5_2_2/fnn/fnn-nn-32_32-s2020-onehot-128-ce.json) | | unsafe 2734 | unsafe 2559 | unsafe 276 | unsafe 102 |
+| | [FNN 32](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/beluga_5_2_2/fnn/fnn-nn-64_64-s2026-onehot-32-ce.json) | | unsafe 547 | unsafe 585 | unsafe 133 | unsafe 51 |
 | `blocksworld_ci_5_4` | [NN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/blocksworld_ci_5_4/nn-32_32.nnet) | safe 1434 | | | | |
 |  | [NN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/blocksworld_ci_5_4/nn-64_64.nnet) | safe 4596 | | | | |
-| | [FNN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/blocksworld_ci_5_4/fnn/fnn-nn-32_32-s2020-onehot-32-ce.json) | | unsafe 6271 | unsafe 7159 | unsafe 5286 | unsafe 1635 |
-| | [FNN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/blocksworld_ci_5_4/fnn/fnn-nn-64_64-s1998-onehot-32-ce.json) | | unsafe 3155 | unsafe 3048 | unsafe 1813 | unsafe 674 |
+| | [FNN 32](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/blocksworld_ci_5_4/fnn/fnn-nn-32_32-s2020-onehot-32-ce.json) | | unsafe 6271 | unsafe 7159 | unsafe 5286 | unsafe 1635 |
+| | [FNN 32](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/blocksworld_ci_5_4/fnn/fnn-nn-64_64-s1998-onehot-32-ce.json) | | unsafe 3155 | unsafe 3048 | unsafe 1813 | unsafe 674 |
 | `twl_icy-fixed_park_10_8` | [NN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/twl_icy-fixed_park_10_8/nn-32_32.nnet) | unsafe 10903 | | | | |
 |  | [NN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/twl_icy-fixed_park_10_8/nn-64_64.nnet) | timeout | | | | |
-| | [FNN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/twl_icy-fixed_park_10_8/fnn/fnn-nn-32_32-s1998-onehot-32-ce.json) | | unsafe 487 | unsafe 414 | unsafe 185 | unsafe 59 |
-| | [FNN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/twl_icy-fixed_park_10_8/fnn/fnn-nn-64_64-s2020-predicates-64-ce.json) | | unsafe 6519 | unsafe 5950 | unsafe 2376 | unsafe 638 |
+| | [FNN 32](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/twl_icy-fixed_park_10_8/fnn/fnn-nn-32_32-s1998-onehot-32-ce.json) | | unsafe 487 | unsafe 414 | unsafe 185 | unsafe 59 |
+| | [FNN 64](https://github.com/vsp-ai/fnn-benchmarks/blob/ca40e8f/twl_icy-fixed_park_10_8/fnn/fnn-nn-64_64-s2020-predicates-64-ce.json) | | unsafe 6519 | unsafe 5950 | unsafe 2376 | unsafe 638 |
 
 Settings: `--config icaps27`, with `--policy-solver` `"marabou()"`, `"smt()"` (Z3), `"milp()"` (Gurobi),
 `"pb(incremental=off)"` (RoundingSat std) and `"pb(incremental=label)"` (RoundingSat inc). The FNN files name the NN size, seed,
