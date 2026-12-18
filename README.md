@@ -33,7 +33,7 @@ parameters, in quotes; options that are not given come from `--config`.
 |---|---|---|
 | `--policy` | – | `nn(file=...)`, `fnn(file=...)`, or `expert(name=...)` for `POLICY_EVALUATION`. The solver must fit: `marabou()` for NNs, the others for FNNs. |
 | `--config` | all | Settings of a version: `socs26` (default `socs26`). |
-| `--search` | 1. Search for an abstract path to an unsafe state | `hamming()`, `none()`, `constant()`, `pa()`: the heuristic of the search. |
+| `--heuristic` | 1. Search for an abstract path to an unsafe state | `hamming()`, `none()`, `constant()`, `pa()`: the heuristic of the search. |
 | `--expansion` | 2. Successors of an abstract state | `per_state()`: the solver checks complete successor states. |
 | `--policy-solver` | 3. Queries with the policy | `smt()` (Z3) for FNNs, `marabou(...)` for NNs. |
 | `--concretization` | 4. Check of an abstract path in the model | `witness()` checks the policy on the concrete states found, `solver()` also searches a concrete path with a solver. `state_aware`: states must stay in their abstract states. |
@@ -71,22 +71,14 @@ Each PlaJA branch has a matching branch of the benchmarks repository.
 
 ## Reference results
 
-Runs of the SOCS26 paper (cluster, 12 h per run; all are in `reference.csv` of the benchmarks), on three problems:
-the two NNs with Marabou and the verified FNNs with Z3. The number of an FNN is the size of its rule layer. An FNN is a different
-policy than the NNs, so it can have another verdict. Times in seconds.
+Runs of the SOCS26 paper (cluster, 12 h per run; all are in `reference.csv` of the benchmarks). For each problem:
+an NN verified with Marabou, and an FNN learned from it verified with Z3. Times in seconds.
 
-| Problem | Policy | Marabou | Z3 |
+| Problem | Marabou (NN) | Z3 (FNN) | Links |
 |---|---|---|---|
-| `beluga_5_2_2` | [NN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/nn-32_32.nnet) | safe 16733 | |
-|  | [NN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/nn-64_64.nnet) | timeout | |
-| | [FNN 128](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/fnn/fnn-nn-64_64-ce.json) | | unsafe 36311 |
-| `blocksworld_ci_5_4` | [NN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/nn-32_32.nnet) | safe 1679 | |
-|  | [NN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/nn-64_64.nnet) | safe 4804 | |
-| | [FNN 32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/fnn/fnn-nn-32_32-kl.json) | | timeout |
-| | [FNN 128](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/fnn/fnn-nn-64_64-mse.json) | | safe 1978 |
-| `twl_icy-fixed_park_10_8` | [NN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/nn-32_32.nnet) | unsafe 13057 | |
-|  | [NN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/nn-64_64.nnet) | timeout | |
-| | [FNN 32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/fnn/fnn-TwoWayLinePark-ce.json) | | timeout |
+| `beluga_4_2_2` | timeout | safe 3675 | [FNN](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_4_2_2/fnn/fnn-nn-64_64-ce.json) [NN](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_4_2_2/nn-64_64.nnet) |
+| `owl_det_8_8` | unsafe 12068 | unsafe 3629 | [FNN](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/owl_det_8_8/fnn/fnn-nn-32_32-kl.json) [NN](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/owl_det_8_8/nn-32_32.nnet) |
+| `blocksworld_ca_4_3` | timeout | safe 118 | [FNN](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ca_4_3/fnn/fnn-nn-64_64-mse.json) [NN](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ca_4_3/nn-64_64.nnet) |
 
 Settings: `--config socs26`, with `--policy-solver "marabou()"` or `"smt()"`.
 
