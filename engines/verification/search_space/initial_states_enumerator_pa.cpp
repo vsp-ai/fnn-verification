@@ -60,9 +60,9 @@ InitialStatesEnumeratorPa::InitialStatesEnumeratorPa(const PLAJA::Configuration&
 
     /* Set predicate relations (with ground truth). */
     if constexpr (true) {
-        if (config.get_bool_option(PLAJA_OPTION::predicate_relations)) { predicateRelations = std::make_unique<PredicateRelations>(*modelZ3, *solver); }
+        if (PLAJA_FIXED::predicate_relations) { predicateRelations = std::make_unique<PredicateRelations>(*modelZ3, *solver); }
     } else {
-        if (config.get_bool_option(PLAJA_OPTION::predicate_relations)) { predicateRelations = std::make_unique<PredicateRelations>(modelZ3, stateCondition); }
+        if (PLAJA_FIXED::predicate_relations) { predicateRelations = std::make_unique<PredicateRelations>(modelZ3, stateCondition); }
     }
 
 }

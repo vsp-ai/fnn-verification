@@ -202,7 +202,7 @@ UpdatePA::UpdatePA(const Update& parent, const ModelZ3PA& model_z3, Z3_IN_PLAJA:
 UpdatePA::~UpdatePA() = default;
 
 void UpdatePA::set_flags() {
-    predicateEntailmentsFlag = PLAJA_GLOBAL::optionParser->get_bool_option(PLAJA_OPTION::predicate_entailments);
+    predicateEntailmentsFlag = PLAJA_FIXED::predicate_entailments;
     UpdateAbstract::set_flags(false, true);
 }
 

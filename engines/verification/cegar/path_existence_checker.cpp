@@ -27,7 +27,7 @@
 #include "engines/verification/solution_checker_instance_pa.h"
 #include "engines/verification/smt/model_z3_pa.h"
 #include "engines/verification/cegar/spuriousness_result.h"
-#include "engines/verification/cegar/selection_refinement.h"
+#include "engines/verification/cegar/policy_refinement/policy_refinement.h"
 
 
 PathExistenceChecker::PathExistenceChecker(const PLAJA::Configuration& configuration, const PredicatesStructure& predicates):
@@ -461,14 +461,14 @@ std::unique_ptr<SpuriousnessResult> PathExistenceChecker::check_incrementally(st
 
 }
 
-std::unique_ptr<SpuriousnessResult> PathExistenceChecker::check_policy_incrementally(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const SelectionRefinement& selection_refinement) {
+std::unique_ptr<SpuriousnessResult> PathExistenceChecker::check_policy_incrementally(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const PolicyRefinement& policy_refinement) {
     PLAJA_ASSERT(not do_locs()) // not properly supported
     PLAJA_ASSERT(has_nn() || has_fnn())
-    if (modelZ3->has_fnn()) { return check_policy_incrementally_fnn(std::move(problem), selection_refinement); }
-    return check_policy_incrementally_nn(std::move(problem), selection_refinement);
+    if (modelZ3->has_fnn()) { return check_policy_incrementally_fnn(std::move(problem), policy_refinement); }
+    return check_policy_incrementally_nn(std::move(problem), policy_refinement);
 }
 
-std::unique_ptr<SpuriousnessResult> PathExistenceChecker::check_policy_incrementally_fnn(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const SelectionRefinement& selection_refinement) {
+std::unique_ptr<SpuriousnessResult> PathExistenceChecker::check_policy_incrementally_fnn(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const PolicyRefinement& policy_refinement) {
     PLAJA_ASSERT(modelZ3->has_fnn())
     const auto& path = problem->get_path();
     PLAJA_ASSERT(problem->get_target_step() == path.get_size()) // StepIndex is state path length - 1
@@ -526,7 +526,7 @@ std::unique_ptr<SpuriousnessResult> PathExistenceChecker::check_policy_increment
 
         if (not rlt) {
             result->set_spurious(SpuriousnessResult::ActionSel);
-            selection_refinement.add_refinement_preds(*result, label, path_it.get_witness().get(), solution_checker_instance->get_solution(step));
+            policy_refinement.add_refinement_preds(*result, label, path_it.get_witness().get(), solution_checker_instance->get_solution(step));
             return result;
         }
 
@@ -549,7 +549,7 @@ std::unique_ptr<SpuriousnessResult> PathExistenceChecker::check_policy_increment
     return result;
 }
 
-std::unique_ptr<SpuriousnessResult> PathExistenceChecker::check_policy_incrementally_nn(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const SelectionRefinement& selection_refinement) {
+std::unique_ptr<SpuriousnessResult> PathExistenceChecker::check_policy_incrementally_nn(std::unique_ptr<SolutionCheckerInstancePaPath>&& problem, const PolicyRefinement& policy_refinement) {
     PLAJA_ASSERT(modelZ3->has_nn())
 
     const auto& path = problem->get_path();
@@ -640,7 +640,7 @@ std::unique_ptr<SpuriousnessResult> PathExistenceChecker::check_policy_increment
 
             PLAJA_ASSERT(not solution_checker_instance->is_invalidated())
             PLAJA_ASSERT(not get_interface()->is_chosen(*solution_checker_instance->get_solution(path_it.get_step()), path_it.retrieve_label()))
-            selection_refinement.add_refinement_preds(*result, path_it.retrieve_label(), path_it.get_witness().get(), solution_checker_instance->get_solution(path_it.get_step()));
+            policy_refinement.add_refinement_preds(*result, path_it.retrieve_label(), path_it.get_witness().get(), solution_checker_instance->get_solution(path_it.get_step()));
 
             solver_marabou.unset_solution_checker();
             return result;

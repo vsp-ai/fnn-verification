@@ -18,7 +18,7 @@
 #include "engines/verification/pa_states/forward_pa_states.h"
 #include "engines/verification/forward_pa.h"
 #include "engines/verification/cegar/forward_cegar.h"
-#include "engines/verification/cegar/selection_refinement.h"
+#include "engines/verification/cegar/policy_refinement/policy_refinement.h"
 
 
 class SpuriousnessChecker {
@@ -26,7 +26,7 @@ class SpuriousnessChecker {
 private:
     const PredicatesStructure* predicates;
     std::unique_ptr<PathExistenceChecker> pathExistenceChecker;
-    std::unique_ptr<SelectionRefinement> selectionRefinement;
+    std::unique_ptr<PolicyRefinement> policyRefinement;
     bool paStateAware;
     bool checkPolicySpuriousness;
     mutable bool encounteredNonDetUpdate; // Under non-det. updates, we always need SMT to guarantee completeness.

@@ -12,6 +12,7 @@
 #include "engines/verification/cegar/pa_cegar.h"
 #include "engines/verification/cegar/restrictions_checker_cegar.h"
 #include "core/configuration.h"
+#include "engines/verification/pa_modules.h"
 #include "engines/verification/pa_options.h"
 #include "engines/verification/search_engine_config_pa.h"
 
@@ -40,7 +41,7 @@ namespace PLAJA_OPTION {
         extern void print_options();
     }
 
-    namespace SELECTION_REFINEMENT {
+    namespace SPLIT_REFINEMENT {
         extern void add_options(PLAJA::OptionParser& option_parser);
         extern void print_options();
     }
@@ -69,13 +70,8 @@ void PACegarFactory::add_options(PLAJA::OptionParser& option_parser) const {
     // PA general
     OPTION_PARSER::add_flag(option_parser, PLAJA_OPTION::explicit_initial_state_enum);
     PLAJA_OPTION::add_initial_state_enum(option_parser);
-    OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::search_per_start, PLAJA_OPTION_DEFAULT::search_per_start);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::inc_op_app_test, PLAJA_OPTION_DEFAULT::inc_op_app_test);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::pa_app_cache, PLAJA_OPTION_DEFAULT::pa_app_cache);
-    OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::predicate_relations, PLAJA_OPTION_DEFAULT::predicate_relations);
-    OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::predicate_entailments, PLAJA_OPTION_DEFAULT::predicate_entailments);
-    OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::incremental_search, PLAJA_OPTION_DEFAULT::incremental_search);
-    if constexpr (PLAJA_GLOBAL::enableTerminalStateSupport) { OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::check_for_pa_terminal_states, PLAJA_OPTION_DEFAULT::check_for_pa_terminal_states); }
     if constexpr (PLAJA_GLOBAL::enableTerminalStateSupport) { OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::lazyNonTerminalPush, PLAJA_OPTION_DEFAULT::lazyNonTerminalPush); }
     if constexpr (PLAJA_GLOBAL::enableApplicabilityFiltering) { OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::lazyPolicyInterfacePush, PLAJA_OPTION_DEFAULT::lazyPolicyInterfacePush); }
     if constexpr (PLAJA_GLOBAL::enableApplicabilityFiltering) { PLAJA_OPTION::OP_APPLICABILITY::add_options(option_parser); }
@@ -90,7 +86,7 @@ void PACegarFactory::add_options(PLAJA::OptionParser& option_parser) const {
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::pa_state_aware, PLAJA_OPTION_DEFAULT::pa_state_aware);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::check_policy_spuriousness, PLAJA_OPTION_DEFAULT::check_policy_spuriousness);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::compute_wp, PLAJA_OPTION_DEFAULT::compute_wp);
-    PLAJA_OPTION::SELECTION_REFINEMENT::add_options(option_parser);
+    PLAJA_OPTION::SPLIT_REFINEMENT::add_options(option_parser);
     OPTION_PARSER::add_flag(option_parser, PLAJA_OPTION::add_guards);
     OPTION_PARSER::add_flag(option_parser, PLAJA_OPTION::add_predicates);
     OPTION_PARSER::add_bool_option(option_parser, PLAJA_OPTION::exclude_entailments, PLAJA_OPTION_DEFAULT::exclude_entailments);
@@ -98,21 +94,17 @@ void PACegarFactory::add_options(PLAJA::OptionParser& option_parser) const {
     OPTION_PARSER::add_value_option(option_parser, PLAJA_OPTION::predicates_file);
     OPTION_PARSER::add_flag(option_parser, PLAJA_OPTION::save_intermediate_predicates);
     OPTION_PARSER::add_flag(option_parser, PLAJA_OPTION::local_backup);
+    PA_MODULES::expand(option_parser);
 }
 
 void PACegarFactory::print_options() const {
+    PA_MODULES::print_options();
     // Predicate Abstraction
     OPTION_PARSER::print_options_headline("Predicate Abstraction");
     OPTION_PARSER::print_flag(PLAJA_OPTION::explicit_initial_state_enum, "Use explicit state enumeration to compute abstract initial states (if compactly represented).");
     PLAJA_OPTION::print_initial_state_enum();
-    PLAJA_OPTION::print_search_per_start();
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::inc_op_app_test, PLAJA_OPTION_DEFAULT::inc_op_app_test, "Apply operator applicability tests incrementally, i.e, per-operator expansion.", true);
     OPTION_PARSER::print_additional_specification("For selection tests or applicability filtering, it may improve performance to check applicability for all operators per-abstract-source-state expansion at once.");
-    OPTION_PARSER::print_bool_option(PLAJA_OPTION::pa_app_cache, PLAJA_OPTION_DEFAULT::pa_app_cache, "Cache operator applicability tests per CEGAR iteration, keyed by the operator, the locations and the predicates connected to its guard.", true);
-    OPTION_PARSER::print_bool_option(PLAJA_OPTION::predicate_relations, PLAJA_OPTION_DEFAULT::predicate_relations, "PA state expansion (and PA start state enumeration) reflect binary predicate relations.");
-    OPTION_PARSER::print_bool_option(PLAJA_OPTION::predicate_entailments, PLAJA_OPTION_DEFAULT::predicate_entailments, "PA state expansion computes predicate truth values entailed by the action operator and the abstract source state.");
-    OPTION_PARSER::print_bool_option(PLAJA_OPTION::incremental_search, PLAJA_OPTION_DEFAULT::incremental_search, "Run search in CEGAR loop incrementally.");
-    if constexpr (PLAJA_GLOBAL::enableTerminalStateSupport) { OPTION_PARSER::print_bool_option(PLAJA_OPTION::check_for_pa_terminal_states, PLAJA_OPTION_DEFAULT::check_for_pa_terminal_states, "Check for pa states that fulfill terminal state condition."); }
     // TODO might add information on lazyNonTerminalPush and PLAJA_OPTION::lazyPolicyInterfacePush.
     if constexpr (PLAJA_GLOBAL::enableApplicabilityFiltering) { PLAJA_OPTION::OP_APPLICABILITY::print_options(); }
     if constexpr (PLAJA_GLOBAL::enableHeuristicSearchPA) { PLAJA_OPTION::ABSTRACT_HEURISTIC::print_options(); }
@@ -123,7 +115,7 @@ void PACegarFactory::print_options() const {
     PLAJA_OPTION::NN_CHECKER_PA::print_options();
 
     // FNN-SAT
-    OPTION_PARSER::print_options_headline("FNN-SAT (PA)");
+    OPTION_PARSER::print_options_headline("Solvers");
     PLAJA_OPTION::FNN_CHECKER_PA::print_options();
 
 #ifdef USE_Z3
@@ -138,10 +130,7 @@ void PACegarFactory::print_options() const {
     OPTION_PARSER::print_int_option(PLAJA_OPTION::max_num_preds, PLAJA_OPTION_DEFAULT::max_num_preds, "Maximal number of predicates.");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::guards_as_preds, PLAJA_OPTION_DEFAULT::guards_as_preds, "Add transition guards to the initial predicate set.");
     if constexpr (PLAJA_GLOBAL::enableTerminalStateSupport) { OPTION_PARSER::print_bool_option(PLAJA_OPTION::terminal_as_preds, PLAJA_OPTION_DEFAULT::terminal_as_preds, "Add terminal state condition to the initial predicate set."); }
-    OPTION_PARSER::print_bool_option(PLAJA_OPTION::pa_state_aware, PLAJA_OPTION_DEFAULT::pa_state_aware, "Spuriousness check is aware of abstract state path.");
-    OPTION_PARSER::print_bool_option(PLAJA_OPTION::check_policy_spuriousness, PLAJA_OPTION_DEFAULT::check_policy_spuriousness, "Check policy-spuriousness exactly (experimental).");
-    OPTION_PARSER::print_bool_option(PLAJA_OPTION::compute_wp, PLAJA_OPTION_DEFAULT::compute_wp, "Apply weakest precondition for refinement. Required for completeness if pa-state-aware is not set.");
-    PLAJA_OPTION::SELECTION_REFINEMENT::print_options();
+    PLAJA_OPTION::SPLIT_REFINEMENT::print_options();
     OPTION_PARSER::print_flag(PLAJA_OPTION::add_guards, "Add (wp of) guards of spurious paths.");
     OPTION_PARSER::print_flag(PLAJA_OPTION::add_predicates, "Add (path wp of) predicates (already present).");
     OPTION_PARSER::print_bool_option(PLAJA_OPTION::exclude_entailments, PLAJA_OPTION_DEFAULT::exclude_entailments, "Do not add sub-predicates entailed on the spurious paths.");

@@ -5,7 +5,7 @@
 //
 
 #include <cmath>
-#include "engines/verification/cegar/selection_refinement.h"
+#include "engines/verification/cegar/policy_refinement/split_refinement.h"
 #include "core/exception/constructor_exception.h"
 #include "core/option_parser/option_parser_aux.h"
 #include "model/ast/expression/binary_op_expression.h"
@@ -40,43 +40,43 @@ namespace PLAJA_OPTION {
     const std::string split_point("split-point"); // NOLINT(cert-err58-cpp)
     const std::string entailment_mode("entailment-mode"); // NOLINT(cert-err58-cpp)
 
-    namespace SELECTION_REFINEMENT {
+    namespace SPLIT_REFINEMENT {
 
-        const std::unordered_map<std::string, SelectionRefinement::Mode> stringToSelectionRefinement { // NOLINT(cert-err58-cpp)
-            { "concretization-exclusion", SelectionRefinement::ConcretizationExclusion },
-            { "ws-all",                   SelectionRefinement::WsAll },
-            { "ws-max-abs",               SelectionRefinement::WsMaxAbs },
-            { "ws-max-rel",               SelectionRefinement::WsMaxRel },
-            { "ws-min-abs",               SelectionRefinement::WsMinAbs },
-            { "ws-min-rel",               SelectionRefinement::WsMinRel },
-            { "ws-var-sel",               SelectionRefinement::WsVarSel },
-            { "ws-sensitive",             SelectionRefinement::WsSensitiveOne },
-            { "ws-search-smt-c",          SelectionRefinement::WsSmtSearchC },
-            { "ws-search-smt-pa",         SelectionRefinement::WsSmtSearchPa },
-            { "ws-search-smt",            SelectionRefinement::WsSmtSearch },
-            { "ws-random-one",            SelectionRefinement::WsRandomOne },
-            { "ws-random",                SelectionRefinement::WsRandom },
-            { "all",                      SelectionRefinement::All },
-            { "ws-interval",              SelectionRefinement::WsInterval},
-            { "interval-exclusion",       SelectionRefinement::IntervalExclusion},
+        const std::unordered_map<std::string, SplitRefinement::Mode> stringToSelectionRefinement { // NOLINT(cert-err58-cpp)
+            { "concretization-exclusion", SplitRefinement::ConcretizationExclusion },
+            { "ws-all",                   SplitRefinement::WsAll },
+            { "ws-max-abs",               SplitRefinement::WsMaxAbs },
+            { "ws-max-rel",               SplitRefinement::WsMaxRel },
+            { "ws-min-abs",               SplitRefinement::WsMinAbs },
+            { "ws-min-rel",               SplitRefinement::WsMinRel },
+            { "ws-var-sel",               SplitRefinement::WsVarSel },
+            { "ws-sensitive",             SplitRefinement::WsSensitiveOne },
+            { "ws-search-smt-c",          SplitRefinement::WsSmtSearchC },
+            { "ws-search-smt-pa",         SplitRefinement::WsSmtSearchPa },
+            { "ws-search-smt",            SplitRefinement::WsSmtSearch },
+            { "ws-random-one",            SplitRefinement::WsRandomOne },
+            { "ws-random",                SplitRefinement::WsRandom },
+            { "all",                      SplitRefinement::All },
+            { "ws-interval",              SplitRefinement::WsInterval},
+            { "interval-exclusion",       SplitRefinement::IntervalExclusion},
         };
 
-        const std::unordered_map<std::string, SelectionRefinement::SplitPoint> stringToSplitPosition { // NOLINT(cert-err58-cpp)
-            { "near-concretization",   SelectionRefinement::NearConcretization },
-            { "near-witness",          SelectionRefinement::NearWitness },
-            { "middle",                SelectionRefinement::Middle },
-            { "random",                SelectionRefinement::Random },
-            { "ws-search",             SelectionRefinement::WsSearch },
-            { "var-sel-eps",           SelectionRefinement::VarSelEps },
-            { "global-split-ws",       SelectionRefinement::GlobalSplitWs },
-            { "global-split-pa-state", SelectionRefinement::GlobalSplitPaState },
-            { "bs",                    SelectionRefinement::BinarySplit },
+        const std::unordered_map<std::string, SplitRefinement::SplitPoint> stringToSplitPosition { // NOLINT(cert-err58-cpp)
+            { "near-concretization",   SplitRefinement::NearConcretization },
+            { "near-witness",          SplitRefinement::NearWitness },
+            { "middle",                SplitRefinement::Middle },
+            { "random",                SplitRefinement::Random },
+            { "ws-search",             SplitRefinement::WsSearch },
+            { "var-sel-eps",           SplitRefinement::VarSelEps },
+            { "global-split-ws",       SplitRefinement::GlobalSplitWs },
+            { "global-split-pa-state", SplitRefinement::GlobalSplitPaState },
+            { "bs",                    SplitRefinement::BinarySplit },
         };
 
-        const std::unordered_map<std::string, SelectionRefinement::EntailmentMode> stringToEntailmentMode { // NOLINT(cert-err58-cpp)
-            { "none",            SelectionRefinement::EntailmentMode::None },
-            { "use-entailment",  SelectionRefinement::EntailmentMode::UseEntailment },
-            { "entailment-only", SelectionRefinement::EntailmentMode::EntailmentOnly },
+        const std::unordered_map<std::string, SplitRefinement::EntailmentMode> stringToEntailmentMode { // NOLINT(cert-err58-cpp)
+            { "none",            SplitRefinement::EntailmentMode::None },
+            { "use-entailment",  SplitRefinement::EntailmentMode::UseEntailment },
+            { "entailment-only", SplitRefinement::EntailmentMode::EntailmentOnly },
         };
 
         void add_options(PLAJA::OptionParser& option_parser) {
@@ -87,12 +87,6 @@ namespace PLAJA_OPTION {
         }
 
         void print_options() {
-            OPTION_PARSER::print_option(PLAJA_OPTION::selection_refinement, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULTS::selection_refinement, "How to refine selection related spuriousness.", true);
-            OPTION_PARSER::print_additional_specification(PLAJA::OptionParser::print_supported_options(stringToSelectionRefinement), false);
-            OPTION_PARSER::print_option(PLAJA_OPTION::split_point, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULTS::split_point, "Split point for witness-based splitting.", true);
-            OPTION_PARSER::print_additional_specification(PLAJA::OptionParser::print_supported_options(stringToSplitPosition), false);
-            OPTION_PARSER::print_option(PLAJA_OPTION::entailment_mode, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULTS::entailment_mode, "How to proceed for entailed state-variable-values during witness splitting.", true);
-            OPTION_PARSER::print_additional_specification(PLAJA::OptionParser::print_supported_options(PLAJA_OPTION::SELECTION_REFINEMENT::stringToEntailmentMode), false);
             PLAJA_OPTION::VARIABLE_SELECTION::print_options();
         }
 
@@ -102,7 +96,7 @@ namespace PLAJA_OPTION {
 
 /**********************************************************************************************************************/
 
-namespace SELECTION_REFINEMENT {
+namespace SPLIT_REFINEMENT {
 
     struct SplitVarsSelection {
 
@@ -115,7 +109,7 @@ namespace SELECTION_REFINEMENT {
         }
 
         template<bool max, bool relative>
-        inline static void witness_split_priority(SpuriousnessResult& result, const SelectionRefinement& parent, ActionLabel_type action, const StateBase& witness, const StateBase& concretization) {
+        inline static void witness_split_priority(SpuriousnessResult& result, const SplitRefinement& parent, ActionLabel_type action, const StateBase& witness, const StateBase& concretization) {
             auto candidates = parent.witness_split_candidates(witness, concretization);
             PLAJA_ASSERT(not candidates.empty())
 
@@ -223,28 +217,28 @@ namespace SELECTION_REFINEMENT {
 
 /**********************************************************************************************************************/
 
-SelectionRefinement::SelectionRefinement(const PLAJA::Configuration& config, const Jani2Interface& policy_interface):
+SplitRefinement::SplitRefinement(const PLAJA::Configuration& config, const Jani2Interface& policy_interface):
     policyInterface(&policy_interface)
     , policy(&policyInterface->load_policy(config))
-    , mode(config.get_option(PLAJA_OPTION::SELECTION_REFINEMENT::stringToSelectionRefinement, PLAJA_OPTION::selection_refinement))
-    , splitPoint(config.get_option(PLAJA_OPTION::SELECTION_REFINEMENT::stringToSplitPosition, PLAJA_OPTION::split_point))
-    , entailmentMode(config.get_option(PLAJA_OPTION::SELECTION_REFINEMENT::stringToEntailmentMode, PLAJA_OPTION::entailment_mode))
+    , mode(config.get_option(PLAJA_OPTION::SPLIT_REFINEMENT::stringToSelectionRefinement, PLAJA_OPTION::selection_refinement))
+    , splitPoint(config.get_option(PLAJA_OPTION::SPLIT_REFINEMENT::stringToSplitPosition, PLAJA_OPTION::split_point))
+    , entailmentMode(config.get_option(PLAJA_OPTION::SPLIT_REFINEMENT::stringToEntailmentMode, PLAJA_OPTION::entailment_mode))
     , varSelection()
     , rng(has_random_mode() or has_random_split_point() ? PLAJA_GLOBAL::rng.get() : nullptr)
     , stats(config.get_sharable_ptr<PLAJA::StatsBase>(PLAJA::SharableKey::STATS))
     , accumulatedDistanceWsStates(0)
     , wsStatsCounter(0) {
 
-    if (std::unordered_set<SelectionRefinement::Mode> { Mode::WsVarSel, Mode::WsSensitiveOne, Mode::WsSmtSearchC, Mode::WsSmtSearchPa, Mode::WsSmtSearch }.count(mode)) { varSelection = std::make_unique<VariableSelection>(config); }
+    if (std::unordered_set<SplitRefinement::Mode> { Mode::WsVarSel, Mode::WsSensitiveOne, Mode::WsSmtSearchC, Mode::WsSmtSearchPa, Mode::WsSmtSearch }.count(mode)) { varSelection = std::make_unique<VariableSelection>(config); }
 
-    if (std::unordered_set<SelectionRefinement::Mode> { Mode::WsSmtSearchC, Mode::WsSmtSearchPa, Mode::WsSmtSearch }.count(mode)) {
+    if (std::unordered_set<SplitRefinement::Mode> { Mode::WsSmtSearchC, Mode::WsSmtSearchPa, Mode::WsSmtSearch }.count(mode)) {
         PLAJA_LOG_IF(splitPoint != SplitPoint::VarSelEps, PLAJA_UTILS::string_f("Warning: Split point is fixed for ws-search-smt mode(s)."))
         splitPoint = SplitPoint::VarSelEps;
     }
 
-    if (splitPoint == SelectionRefinement::VarSelEps and not std::unordered_set<SelectionRefinement::Mode> { Mode::WsVarSel, Mode::WsSmtSearchC, Mode::WsSmtSearchPa, Mode::WsSmtSearch }.count(mode)) { throw ConstructorException(__PRETTY_FUNCTION__, "var-sel-eps split only for var-sel or ws-search-smt modes."); }
+    if (splitPoint == SplitRefinement::VarSelEps and not std::unordered_set<SplitRefinement::Mode> { Mode::WsVarSel, Mode::WsSmtSearchC, Mode::WsSmtSearchPa, Mode::WsSmtSearch }.count(mode)) { throw ConstructorException(__PRETTY_FUNCTION__, "var-sel-eps split only for var-sel or ws-search-smt modes."); }
 
-    if (std::unordered_set<SelectionRefinement::Mode> { Mode::WsSmtSearchC, Mode::WsSmtSearchPa, Mode::WsSmtSearch }.count(mode)) {
+    if (std::unordered_set<SplitRefinement::Mode> { Mode::WsSmtSearchC, Mode::WsSmtSearchPa, Mode::WsSmtSearch }.count(mode)) {
         if (entailmentMode == UseEntailment) { throw ConstructorException(__PRETTY_FUNCTION__, "When using ws-search-smt use-entailment mode is not supported."); }
     }
 
@@ -262,15 +256,15 @@ SelectionRefinement::SelectionRefinement(const PLAJA::Configuration& config, con
 
 }
 
-SelectionRefinement::~SelectionRefinement() = default;
+SplitRefinement::~SplitRefinement() = default;
 
-bool SelectionRefinement::needs_witness() const {
-    return mode != SelectionRefinement::ConcretizationExclusion and mode != SelectionRefinement::All;
+bool SplitRefinement::needs_witness() const {
+    return mode != SplitRefinement::ConcretizationExclusion and mode != SplitRefinement::All;
 }
 
 /**********************************************************************************************************************/
 
-void SelectionRefinement::update_ws_stats(const StateBase& witness, const StateBase& concretization) const { // NOLINT(*-easily-swappable-parameters)
+void SplitRefinement::update_ws_stats(const StateBase& witness, const StateBase& concretization) const { // NOLINT(*-easily-swappable-parameters)
 
     wsStatsCounter += 1;
 
@@ -315,7 +309,7 @@ void SelectionRefinement::update_ws_stats(const StateBase& witness, const StateB
 
 /**********************************************************************************************************************/
 
-std::list<const LValueExpression*> SelectionRefinement::witness_split_candidates(const StateBase& witness, const StateBase& concretization) const {
+std::list<const LValueExpression*> SplitRefinement::witness_split_candidates(const StateBase& witness, const StateBase& concretization) const {
     std::list<const LValueExpression*> candidates;
 
     PLAJA_ASSERT(concretization != witness and concretization.size() == witness.size())
@@ -335,7 +329,7 @@ std::list<const LValueExpression*> SelectionRefinement::witness_split_candidates
     return candidates;
 }
 
-void SelectionRefinement::add_refinement_preds(SpuriousnessResult& result, const std::list<const LValueExpression*>& split_vars, ActionLabel_type action, const StateBase& witness, const StateBase& concretization) const {
+void SplitRefinement::add_refinement_preds(SpuriousnessResult& result, const std::list<const LValueExpression*>& split_vars, ActionLabel_type action, const StateBase& witness, const StateBase& concretization) const {
     const auto entailed_vars = entailmentMode != EntailmentMode::None ? result.compute_entailments_set(concretization, false) : std::unordered_set<VariableID_type> {};
 
     // first add entailed splits:
@@ -391,7 +385,7 @@ void SelectionRefinement::add_refinement_preds(SpuriousnessResult& result, const
     }
 }
 
-std::unique_ptr<Expression> SelectionRefinement::create_split(const LValueExpression& var, ActionLabel_type action, const StateBase& witness, const StateBase& concretization) const {
+std::unique_ptr<Expression> SplitRefinement::create_split(const LValueExpression& var, ActionLabel_type action, const StateBase& witness, const StateBase& concretization) const {
 
     const VariableIndex_type state_index = var.get_variable_index();
     PLAJA_ASSERT(witness.non_equal(concretization, state_index))
@@ -434,7 +428,7 @@ std::unique_ptr<Expression> SelectionRefinement::create_split(const LValueExpres
             }
 
             case SplitPoint::WsSearch: {
-                auto ws_search = SELECTION_REFINEMENT::SplitBinarySearch<false>(*policy, var, action, witness, value_concrete_float);
+                auto ws_search = SPLIT_REFINEMENT::SplitBinarySearch<false>(*policy, var, action, witness, value_concrete_float);
                 split_point = ws_search.search_split();
                 break;
             }
@@ -483,7 +477,7 @@ std::unique_ptr<Expression> SelectionRefinement::create_split(const LValueExpres
             }
 
             case SplitPoint::WsSearch: {
-                auto ws_search = SELECTION_REFINEMENT::SplitBinarySearch<true>(*policy, var, action, witness, value_concrete_float);
+                auto ws_search = SPLIT_REFINEMENT::SplitBinarySearch<true>(*policy, var, action, witness, value_concrete_float);
                 split_point = ws_search.search_split();
                 break;
             }
@@ -508,7 +502,7 @@ std::unique_ptr<Expression> SelectionRefinement::create_split(const LValueExpres
 
 /**********************************************************************************************************************/
 
-void SelectionRefinement::add_entailed_refinement_preds(SpuriousnessResult& result, const LValueExpression& var, const StateBase& concretization) const {
+void SplitRefinement::add_entailed_refinement_preds(SpuriousnessResult& result, const LValueExpression& var, const StateBase& concretization) const {
     if (stats) { stats->inc_attr_unsigned(PLAJA::StatsUnsigned::EntailedSplits); }
     // var <= val
     std::unique_ptr<BinaryOpExpression> split(new BinaryOpExpression(BinaryOpExpression::LE));
@@ -521,7 +515,7 @@ void SelectionRefinement::add_entailed_refinement_preds(SpuriousnessResult& resu
     result.add_refinement_predicate_wp(std::move(split));
 }
 
-void SelectionRefinement::add_entailed_refinement_preds(SpuriousnessResult& result, const LValueExpression& var, const StateBase& concretization, const StateBase& witness) const {
+void SplitRefinement::add_entailed_refinement_preds(SpuriousnessResult& result, const LValueExpression& var, const StateBase& concretization, const StateBase& witness) const {
     if (stats) { stats->inc_attr_unsigned(PLAJA::StatsUnsigned::EntailedSplits); }
     const auto state_index = var.get_variable_index();
     PLAJA_ASSERT(concretization.non_equal(witness, state_index))
@@ -543,7 +537,7 @@ void SelectionRefinement::add_entailed_refinement_preds(SpuriousnessResult& resu
     }
 }
 
-std::pair<bool, std::unordered_set<VariableIndex_type>> SelectionRefinement::add_entailed_refinement_preds(SpuriousnessResult& result, const StateBase& concretization) const {
+std::pair<bool, std::unordered_set<VariableIndex_type>> SplitRefinement::add_entailed_refinement_preds(SpuriousnessResult& result, const StateBase& concretization) const {
 
     if (entailmentMode == EntailmentMode::None) { return { false, {} }; }
 
@@ -561,7 +555,7 @@ std::pair<bool, std::unordered_set<VariableIndex_type>> SelectionRefinement::add
 
 /**********************************************************************************************************************/
 
-void SelectionRefinement::witness_split_random_one(SpuriousnessResult& result, ActionLabel_type action, const StateBase& witness, const StateBase& concretization) const {
+void SplitRefinement::witness_split_random_one(SpuriousnessResult& result, ActionLabel_type action, const StateBase& witness, const StateBase& concretization) const {
     auto candidates = witness_split_candidates(witness, concretization);
     // add exactly one candidate
     auto index = rng->index(candidates.size());
@@ -575,7 +569,7 @@ void SelectionRefinement::witness_split_random_one(SpuriousnessResult& result, A
     PLAJA_ABORT
 }
 
-void SelectionRefinement::witness_split_random(SpuriousnessResult& result, ActionLabel_type action, const StateBase& witness, const StateBase& concretization) const {
+void SplitRefinement::witness_split_random(SpuriousnessResult& result, ActionLabel_type action, const StateBase& witness, const StateBase& concretization) const {
     auto candidates = witness_split_candidates(witness, concretization);
 
     if (candidates.size() > 1) { // nothing to be done if there is only a single candidate
@@ -599,7 +593,7 @@ void SelectionRefinement::witness_split_random(SpuriousnessResult& result, Actio
     add_refinement_preds(result, candidates, action, witness, concretization);
 }
 
-void SelectionRefinement::perform_non_ws_refinement(SpuriousnessResult& result, const StateBase& concretization) const {
+void SplitRefinement::perform_non_ws_refinement(SpuriousnessResult& result, const StateBase& concretization) const {
 
     const auto finished_entails = add_entailed_refinement_preds(result, concretization);
     if (finished_entails.first) { return; }
@@ -648,7 +642,7 @@ void SelectionRefinement::perform_non_ws_refinement(SpuriousnessResult& result, 
 
 /**********************************************************************************************************************/
 
-void SelectionRefinement::add_refinement_preds(class SpuriousnessResult& result, ActionLabel_type action, const StateBase* witness, const StateBase* concretization) const {
+void SplitRefinement::add_refinement_preds(class SpuriousnessResult& result, ActionLabel_type action, const StateBase* witness, const StateBase* concretization) const {
 
     PLAJA_ASSERT(concretization) // We can always obtain a concretization from z3.
     PLAJA_ASSERT(not concretization or not policy->is_chosen(*concretization, action, PLAJA_NN::argMaxPrecision))
@@ -678,19 +672,19 @@ void SelectionRefinement::add_refinement_preds(class SpuriousnessResult& result,
             return;
         }
         case WsMaxAbs: {
-            SELECTION_REFINEMENT::SplitVarsSelection::witness_split_priority<true, false>(result, *this, action, *witness, *concretization);
+            SPLIT_REFINEMENT::SplitVarsSelection::witness_split_priority<true, false>(result, *this, action, *witness, *concretization);
             return;
         }
         case WsMaxRel: {
-            SELECTION_REFINEMENT::SplitVarsSelection::witness_split_priority<true, true>(result, *this, action, *witness, *concretization);
+            SPLIT_REFINEMENT::SplitVarsSelection::witness_split_priority<true, true>(result, *this, action, *witness, *concretization);
             return;
         }
         case WsMinAbs: {
-            SELECTION_REFINEMENT::SplitVarsSelection::witness_split_priority<false, false>(result, *this, action, *witness, *concretization);
+            SPLIT_REFINEMENT::SplitVarsSelection::witness_split_priority<false, false>(result, *this, action, *witness, *concretization);
             return;
         }
         case WsMinRel: {
-            SELECTION_REFINEMENT::SplitVarsSelection::witness_split_priority<false, true>(result, *this, action, *witness, *concretization);
+            SPLIT_REFINEMENT::SplitVarsSelection::witness_split_priority<false, true>(result, *this, action, *witness, *concretization);
             return;
         }
         case WsVarSel: {

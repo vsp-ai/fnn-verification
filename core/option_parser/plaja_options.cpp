@@ -19,6 +19,7 @@ namespace PLAJA_OPTION {
     const std::string prop("prop"); // NOLINT(cert-err58-cpp)
     const std::string nn("nn"); // NOLINT(cert-err58-cpp)
     const std::string expert_policy("expert-policy"); // NOLINT(cert-err58-cpp)
+    const std::string policy("policy"); // NOLINT(cert-err58-cpp)
     const std::string applicability_filtering("applicability-filtering"); // NOLINT(cert-err58-cpp)
 
 
@@ -37,11 +38,9 @@ namespace PLAJA_OPTION {
     // Parsing
     const std::string ignore_unexpected_json("ignore-unexpected-json"); // NOLINT(cert-err58-cpp)
     const std::string pa_objective("pa-objective"); // NOLINT(cert-err58-cpp)
-    const std::string set_pa_goal_objective_terminal("set-pa-goal-objective-terminal"); // NOLINT(cert-err58-cpp)
     // Search
     const std::string initial_state_enum("initial-state-enum"); // NOLINT(cert-err58-cpp)
     const std::string additional_initial_states("additional-initial-states"); // NOLINT(cert-err58-cpp)
-    const std::string search_per_start("search-per-start"); // NOLINT(cert-err58-cpp)
     // Misc
     const std::string seed("seed"); // NOLINT(cert-err58-cpp)
     const std::string local_backup("local-backup"); // NOLINT(cert-err58-cpp)
@@ -61,10 +60,6 @@ namespace PLAJA_OPTION {
     void print_initial_state_enum() {
         OPTION_PARSER::print_enum_option(PLAJA_OPTION::initial_state_enum, *PLAJA_OPTION::SOLUTION_ENUMERATION::construct_default_configs_enum(), "Type for initial state enumeration.");
         OPTION_PARSER::print_option(PLAJA_OPTION::additional_initial_states, "<index>|<start_index>:<end_index>, ..., <index>|<start_index>:<end_index>", "Restrict additional initial states to a subset.");
-    }
-
-    void print_search_per_start() {
-        OPTION_PARSER::print_bool_option(PLAJA_OPTION::search_per_start, PLAJA_OPTION_DEFAULT::search_per_start, "Run search per start state -- e.g., used to reduce fluctuation in PA runtime when scaling start state sets.");
     }
 
 }

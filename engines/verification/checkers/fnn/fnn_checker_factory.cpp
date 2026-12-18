@@ -36,13 +36,7 @@ namespace PLAJA_OPTION {
             OPTION_PARSER::add_option(option_parser, PLAJA_OPTION::pb_int_encoding, PLAJA_OPTION_DEFAULT::pb_int_encoding);
         }
 
-        void print_options() {
-            OPTION_PARSER::print_option(PLAJA_OPTION::fnn_sat, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULT::fnn_sat, "Set mode for FNN-satisfiability check to compute (relaxed) PPA):", true);
-            OPTION_PARSER::print_additional_specification(FNN_CHECKER_PA::print_supported_fnn_sat_modes());
-            OPTION_PARSER::print_bool_option(PLAJA_OPTION::use_incremental_pb, PLAJA_OPTION_DEFAULT::use_incremental_pb, "Reuse precompiled PB TSAT formulas through IPASIR assumptions. Only complete transition queries are supported.");
-            OPTION_PARSER::print_option(PLAJA_OPTION::incremental_pb_granularity, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULT::incremental_pb_granularity, "Set incremental PB formula granularity to label or operator.");
-            OPTION_PARSER::print_option(PLAJA_OPTION::pb_int_encoding, OPTION_PARSER::valueStr, PLAJA_OPTION_DEFAULT::pb_int_encoding, "Set how PB encodes integer state variables: binary (bits of x - lb), thermometer ([x >= v]) or onehot ([x = v]).");
-        }
+        void print_options() {} // The options are set by --policy-solver.
 
         const std::unordered_map<std::string, FNN_CHECKER::FnnSatMode> stringToFnnSatMode { // NOLINT(cert-err58-cpp)
             { "pseudo_boolean", FNN_CHECKER::FnnSatMode::PSEUDO_BOOLEAN },
@@ -68,21 +62,10 @@ std::unique_ptr<PolicyChecker> FNN_CHECKER::construct_checker(const Jani2FNN& ja
     const auto fnn_sat_mode = config.get_option(PLAJA_OPTION::FNN_CHECKER_PA::stringToFnnSatMode, PLAJA_OPTION::fnn_sat);
 
     const bool use_incremental_pb = config.get_bool_option(PLAJA_OPTION::use_incremental_pb);
-    const auto& incremental_pb_granularity = config.get_option(PLAJA_OPTION::incremental_pb_granularity);
-    if (incremental_pb_granularity != "label" and incremental_pb_granularity != "operator") {
-        throw ConstructorException("--incremental-pb-granularity must be label or operator");
-    }
-    const auto& pb_int_encoding = config.get_option(PLAJA_OPTION::pb_int_encoding);
-    if (pb_int_encoding != "binary" and pb_int_encoding != "thermometer" and pb_int_encoding != "onehot") {
-        throw ConstructorException("--pb-int-encoding must be binary, thermometer or onehot");
-    }
-    if (use_incremental_pb and fnn_sat_mode != FNN_CHECKER::FnnSatMode::PSEUDO_BOOLEAN) {
-        throw ConstructorException("--use-incremental-pb requires --fnn-sat pseudo_boolean");
-    }
     if (use_incremental_pb) { // The incremental formula fixes the source location for the successor copy.
         const auto& model_info = config.get_sharable<ModelZ3>(PLAJA::SharableKey::MODEL_Z3)->get_model_info();
         for (auto loc_it = model_info.locationIndexIterator(); !loc_it.end(); ++loc_it) {
-            if (loc_it.range() > 1) { throw ConstructorException("incremental PB supports models with one location per automaton only; use --use-incremental-pb false"); }
+            if (loc_it.range() > 1) { throw ConstructorException("incremental PB supports models with one location per automaton only; use pb(incremental=off)"); }
         }
     }
 
