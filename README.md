@@ -72,21 +72,21 @@ Each PlaJA branch has a matching branch of the benchmarks repository.
 ## Reference results
 
 Runs of the SOCS26 paper (cluster, 12 h per run; all are in `reference.csv` of the benchmarks), on three problems:
-the two NNs with Marabou and the verified FNNs with Z3. "FNN 64x64" is learned from the NN 64x64, so it is a different
-policy and can have another verdict. Times in seconds.
+the two NNs with Marabou and the verified FNNs with Z3. The number of an FNN is the size of its rule layer. An FNN is a different
+policy than the NNs, so it can have another verdict. Times in seconds.
 
 | Problem | Policy | Marabou | Z3 |
 |---|---|---|---|
 | `beluga_5_2_2` | [NN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/nn-32_32.nnet) | safe 16733 | |
 |  | [NN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/nn-64_64.nnet) | timeout | |
-| | [FNN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/fnn/fnn-nn-64_64-ce.json) | | unsafe 36311 |
+| | [FNN 128](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/fnn/fnn-nn-64_64-ce.json) | | unsafe 36311 |
 | `blocksworld_ci_5_4` | [NN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/nn-32_32.nnet) | safe 1679 | |
 |  | [NN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/nn-64_64.nnet) | safe 4804 | |
-| | [FNN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/fnn/fnn-nn-32_32-kl.json) | | timeout |
-| | [FNN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/fnn/fnn-nn-64_64-mse.json) | | safe 1978 |
+| | [FNN 32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/fnn/fnn-nn-32_32-kl.json) | | timeout |
+| | [FNN 128](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/fnn/fnn-nn-64_64-mse.json) | | safe 1978 |
 | `twl_icy-fixed_park_10_8` | [NN 32x32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/nn-32_32.nnet) | unsafe 13057 | |
 |  | [NN 64x64](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/nn-64_64.nnet) | timeout | |
-| | [FNN from the expert](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/fnn/fnn-TwoWayLinePark-ce.json) | | timeout |
+| | [FNN 32](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/fnn/fnn-TwoWayLinePark-ce.json) | | timeout |
 
 Settings: `--config socs26`, with `--policy-solver "marabou()"` or `"smt()"`.
 
