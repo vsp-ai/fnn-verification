@@ -145,18 +145,3 @@ endif ()
 
 ########################################################################################################################
 
-# RoundingSat
-if (${BUILD_PB_CONSTRAINTS} AND EXISTS ${ROUNDINGSAT_DIR})
-    set(USE_ROUNDINGSAT ON)
-else ()
-    set(USE_ROUNDINGSAT OFF)
-endif ()
-
-if (${USE_ROUNDINGSAT})
-    message(STATUS "Using Roundingsat through the IPASIR-PB interface")
-    find_path(ROUNDINGSAT_IPASIR_INCLUDE_DIR ipasirpb.h REQUIRED PATHS ${ROUNDINGSAT_DIR}/src NO_DEFAULT_PATH)
-    find_library(ROUNDINGSAT_LIBRARY rsipasir REQUIRED PATHS ${ROUNDINGSAT_BUILD_DIR} NO_DEFAULT_PATH)
-    list(APPEND INCLUDES ${ROUNDINGSAT_IPASIR_INCLUDE_DIR})
-    list(APPEND LIBS ${ROUNDINGSAT_LIBRARY})
-    list(APPEND CMAKE_BUILD_RPATH ${ROUNDINGSAT_BUILD_DIR})
-endif ()

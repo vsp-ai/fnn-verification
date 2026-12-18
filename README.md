@@ -17,9 +17,37 @@ The interface between a JANI model and a policy is a top-level field of the mode
 where `inputs` are the variables fed to the policy, in order (`automaton.variable` for a local variable), and
 `labels` the actions of the policy outputs, in order.
 [tools/convert_benchmarks.py](tools/convert_benchmarks.py) moves the interface and property files of a benchmark instance into its model.
-Benchmarks in this format: branch `refactor/structure` of [fnn-benchmarks](https://github.com/vsp-ai/fnn-benchmarks);
+Benchmarks in this format: [fnn-benchmarks](https://github.com/vsp-ai/fnn-benchmarks), see [Branches](#branches) for the branch to use;
 the older format on its `master` branch is converted with this script.
 
+## Branches
+
+Each PlaJA branch has a matching branch of the benchmarks repository.
+
+| PlaJA | Benchmarks | Content |
+|---|---|---|
+| `SOCS26-fnn-verification` | `socs26` | Version of the SOCS26 paper: verification of FNN policies. |
+| `ICAPS27-effective-fnn-verification` | `icaps27` | SOCS26 plus the ICAPS27 work: PB encoding with quantized integer outputs, applicability cache, code cleanup. The regression tests use the FNN policies of `socs26`. |
+| `dev-pred-refinement` | `dev-new-instances`, or `icaps27` | Development on top of ICAPS27: predicate refinement options (`--state-invariants`, `--contextual-wp`, `--policy-interpolation`, `--fnn-wp`, `--query-per-branch`). |
+
+
+## Reference results
+
+A few runs of the SOCS26 paper (all are in `reference.csv` of the benchmarks): one instance per domain, its best
+verified FNN with Z3 and its best NN with Marabou. Config: the engines of `tests/regression/run.py`.
+
+| Config | Policy | Outcome | Time (s) |
+|---|---|---|---|
+| z3 | [beluga_5_2_2/fnn/fnn-nn-64_64-ce.json](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/fnn/fnn-nn-64_64-ce.json) | unsafe | 36311 |
+| marabou | [beluga_5_2_2/nn-64_64.nnet](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/beluga_5_2_2/nn-64_64.nnet) | timeout | – |
+| z3 | [blocksworld_ci_5_4/fnn/fnn-nn-64_64-mse.json](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/fnn/fnn-nn-64_64-mse.json) | safe | 1978 |
+| marabou | [blocksworld_ci_5_4/nn-32_32.nnet](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/blocksworld_ci_5_4/nn-32_32.nnet) | safe | 1679 |
+| z3 | [transport_10_8/fnn/fnn-Transport-mse.json](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/transport_10_8/fnn/fnn-Transport-mse.json) | safe | 1 |
+| marabou | [transport_10_8/cls-nn-32_32-s1998-lr0.001.nnet](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/transport_10_8/cls-nn-32_32-s1998-lr0.001.nnet) | safe | 29477 |
+| z3 | [owl_icy-fixed_nop_10_8/fnn/fnn-nn-32_32-ce.json](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/owl_icy-fixed_nop_10_8/fnn/fnn-nn-32_32-ce.json) | timeout | – |
+| marabou | [owl_icy-fixed_nop_10_8/nn-32_32.nnet](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/owl_icy-fixed_nop_10_8/nn-32_32.nnet) | timeout | – |
+| z3 | [twl_icy-fixed_park_10_8/fnn/fnn-TwoWayLinePark-ce.json](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/fnn/fnn-TwoWayLinePark-ce.json) | timeout | – |
+| marabou | [twl_icy-fixed_park_10_8/cls-nn-32_32-s1998-lr0.001.nnet](https://github.com/vsp-ai/fnn-benchmarks/blob/6a94478/twl_icy-fixed_park_10_8/cls-nn-32_32-s1998-lr0.001.nnet) | timeout | – |
 
 ## Dependencies
 
@@ -29,7 +57,6 @@ The [predicate abstraction module](engines/verification) (and other SMT modules)
 a [modified version](https://gitlab.cs.uni-saarland.de/vinzent/MarabouPublic.git) of [Marabou](https://github.com/NeuralNetworkVerification/Marabou).\
 Marabou depends on [Boost](https://www.boost.org) & [CxxTest](https://github.com/CxxTest/cxxtest),
 [OpenBLAS](https://www.openblas.net) & [Gurobi](https://www.gurobi.com).
-Gurobi is also used for FNN verification with `--fnn-sat milp`.
 
 PlaJA has been successfully build & run with the following versions of the dependencies listed above (on Linux and MacOS):
 - nlohmann JSON library version [3.11.2](https://github.com/nlohmann/json/tree/v3.11.2)
@@ -88,11 +115,9 @@ runs PA_CEGAR for each property of the model, and `--prop 1` picks the property 
 - [policies](policies): policy interface, NN, FNN and expert policies; no solver needed.
 - [smt](smt): Z3 layer, with encodings of the model and FNNs; [smt/base](smt/base) and the base solution enumerators are solver-agnostic, Marabou builds on the former.
 - [marabou](marabou): Marabou layer.
-- [pseudo_boolean](pseudo_boolean): pseudo-Boolean formulas and the RoundingSat solver.
-- [milp](milp): Z3 queries translated to Gurobi.
 - [engines](engines): start-state enumeration, policy evaluation (`POLICY_EVALUATION`) and predicate abstraction (`PA_CEGAR`) with its NN and FNN checkers.
 - [include](include): compile-time configuration and Marabou headers.
-- [tests](tests): regression suite and PB unit tests.
+- [tests](tests): regression suite.
 - [tools](tools): conversion of benchmark instances to the format above.
 
 

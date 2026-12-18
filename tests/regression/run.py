@@ -7,10 +7,8 @@ Examples:
 
 Instances hold the policy interface and the property in the model (tools/convert_benchmarks.py converts the
 older format). golden.csv holds the results of the fnn2026 reference binary on the older format.
-All runs share one container of the PlaJA image. Gurobi and RoundingSat are taken from
-<bench>/../.cache/gurobi and <bench>/../.cache/roundingsat.
-MILP and Marabou-with-Gurobi cases need a license (GRB_LICENSE_FILE, default ~/gurobi.lic), PB cases a
-binary built with RoundingSat; otherwise they are skipped.
+All runs share one container of the PlaJA image. Gurobi is taken from <bench>/../.cache/gurobi.
+Marabou-with-Gurobi cases need a license (GRB_LICENSE_FILE, default ~/gurobi.lic); otherwise they are skipped.
 """
 
 import argparse
@@ -43,11 +41,7 @@ VERIFY = ["--engine", "PA_CEGAR", "--applicability-filtering", "1", "--heuristic
 
 ENGINES = {
     "eval": EVALUATE,
-    "z3": VERIFY + ["--fnn-sat", "z3"],
-    "milp": VERIFY + ["--fnn-sat", "milp"],
-    "pb-flat": VERIFY + ["--fnn-sat", "pb-constraint", "--use-incremental-pb", "false"],
-    "pb-inc": VERIFY + ["--fnn-sat", "pb-constraint", "--use-incremental-pb", "true",
-                        "--incremental-pb-granularity", "label"],
+    "z3": VERIFY + ["--fnn-sat", "smt"],
     "marabou": VERIFY,
     "marabou-native": VERIFY + ["--marabou-solver", "reluplex", "--marabou-options", "--lp-solver native"],
 }
@@ -126,15 +120,13 @@ def log_tail(folder):
     return " | ".join(lines[-2:])
 
 
-def start_container(name, plaja, bench, out, gurobi, roundingsat):
+def start_container(name, plaja, bench, out, gurobi):
     docker = ["docker", "run", "-d", "--rm", "--name", name, "--memory", "12g", "--memory-swap", "12g",
               "-u", f"{os.getuid()}:{os.getgid()}",
               "-v", f"{plaja.parent}:/plaja:ro", "-v", f"{bench}:/bench:ro", "-v", f"{out}:/out",
               "-v", f"{gurobi}:/workspace/dependencies/gurobi:ro"]
     if GUROBI_LICENSE.is_file():
         docker += ["-v", f"{GUROBI_LICENSE}:/gurobi.lic:ro", "-e", "GRB_LICENSE_FILE=/gurobi.lic"]
-    if roundingsat:
-        docker += ["-v", f"{roundingsat}:/workspace/dependencies/roundingsat:ro"]
     subprocess.run(docker + [IMAGE, "sleep", "infinity"], check=True, stdout=subprocess.DEVNULL)
 
 
@@ -176,9 +168,6 @@ def main():
     bench = args.bench.resolve()
     cache = bench.parent / ".cache"
     gurobi = cache / "gurobi"
-    roundingsat = None
-    if b"librsipasir.so" in plaja.read_bytes():  # linked against RoundingSat-ipasir, i.e. built with PB
-        roundingsat = cache / "roundingsat"
 
     with open(HERE / "cases.csv", newline="") as f:
         cases = list(csv.DictReader(f))
@@ -186,16 +175,14 @@ def main():
     golden = read_golden(args.update)
     skip = {}
     if not GUROBI_LICENSE.is_file():
-        skip |= dict.fromkeys(["milp", "marabou"], f"no Gurobi license ({GUROBI_LICENSE})")
-    if roundingsat is None:
-        skip |= dict.fromkeys(["pb-flat", "pb-inc"], "PlaJA built without RoundingSat")
+        skip["marabou"] = f"no Gurobi license ({GUROBI_LICENSE})"
 
     out = Path(tempfile.mkdtemp(prefix="plaja-regression-"))
     container = f"plaja-regression-{os.getpid()}"
     pool = ThreadPoolExecutor(max_workers=JOBS)
     failed = False
     try:
-        start_container(container, plaja, bench, out, gurobi, roundingsat)
+        start_container(container, plaja, bench, out, gurobi)
         jobs = {}
         for case in selected:  # cases.csv lists the longest cases first
             if case["engine"] in skip:

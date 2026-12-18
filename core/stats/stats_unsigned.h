@@ -96,12 +96,6 @@ namespace PLAJA {
         Z3_QUERIES_UNDECIDED, // SMT queries, that could not be decided by the underlying SMT-solver
 #endif
 
-#ifdef SUPPORT_GUROBI
-        MILP_QUERIES,
-        MILP_QUERIES_UNSAT,
-        MILP_WITNESS_CHECKS,
-#endif
-
 #ifdef USE_MARABOU
         // Marabou
         MARABOU_PREPROCESSED_UNSAT, // Queries inferred to be unsat during pre-processing (not counted as marabou queries).
@@ -131,13 +125,6 @@ namespace PLAJA {
         NN_SAT_QUERIES_Z3,
         NN_SAT_QUERIES_Z3_UNSAT,
         NN_SAT_QUERIES_Z3_UNDECIDED,
-        // PB
-        PB_QUERIES,
-        PB_FRESH_QUERIES,
-        PB_INCREMENTAL_QUERIES,
-        PB_FORMULA_BUILDS,
-        PB_CACHE_HITS,
-
     };
 
 } // namespace PLAJA

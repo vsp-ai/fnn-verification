@@ -25,14 +25,6 @@ if (${USE_MARABOU})
     list(APPEND PLAJA_SOURCES ${MARABOU_SOURCES})
 endif ()
 
-include(${CMAKE_CURRENT_LIST_DIR}/pseudo_boolean/PlaJAFiles.cmake)
-list(APPEND PLAJA_SOURCES ${PSEUDO_BOOLEAN_SOURCES})
-
-if (${SUPPORT_GUROBI} AND ${USE_Z3})
-    include(${CMAKE_CURRENT_LIST_DIR}/milp/PlaJAFiles.cmake)
-    list(APPEND PLAJA_SOURCES ${MILP_SOURCES})
-endif ()
-
 include(${CMAKE_CURRENT_LIST_DIR}/engines/PlaJAFiles.cmake)
 list(APPEND PLAJA_SOURCES ${ENGINE_SOURCES})
 

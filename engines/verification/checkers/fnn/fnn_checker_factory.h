@@ -10,9 +10,7 @@ class PolicyChecker;
 namespace FNN_CHECKER {
 
     enum class FnnSatMode {
-        PB_CONSTRAINT,
-        Z3,
-        MILP
+        SMT
     };
 
     extern std::unique_ptr<PolicyChecker> construct_checker(const Jani2FNN& jani_2_fnn, const PLAJA::Configuration& config);
@@ -21,8 +19,6 @@ namespace FNN_CHECKER {
 
 namespace PLAJA_OPTION {
     extern const std::string fnn_sat;
-    extern const std::string use_incremental_pb;
-    extern const std::string incremental_pb_granularity;
 
     namespace FNN_CHECKER_PA {
         extern void add_options(PLAJA::OptionParser& option_parser);
@@ -35,8 +31,6 @@ namespace PLAJA_OPTION {
 namespace PLAJA_OPTION_DEFAULT {
 
     extern const std::string fnn_sat;
-    constexpr bool use_incremental_pb = false;
-    extern const std::string incremental_pb_granularity;
 
 }
 

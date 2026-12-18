@@ -32,10 +32,4 @@ LABEL org.opencontainers.image.title="fnn2026-deps" \
       z3="4.8.12" marabou="48cfdd9" boost="1.81.0" openblas="0.3.19" gurobi.expected="12.0.0"
 WORKDIR /workspace
 
-# Internal only (RoundingSat-ipasir is not redistributable yet): --target roundingsat
-FROM base AS roundingsat
-ARG D=/workspace/dependencies
-COPY --from=prebuilt ${D}/roundingsat-ipasir/src ${D}/roundingsat-ipasir/src
-COPY --from=prebuilt ${D}/roundingsat-ipasir/build-docker-ipasir/librsipasir.so ${D}/roundingsat-ipasir/build-docker-ipasir/
-
 FROM base AS deps

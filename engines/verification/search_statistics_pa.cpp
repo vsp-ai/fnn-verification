@@ -67,17 +67,5 @@ void SEARCH_PA_BASE::add_stats(PLAJA::StatsBase& stats) {
     ABSTRACT_HEURISTIC::add_stats(stats);
     NN_SAT::add_stats(stats);
     Z3_IN_PLAJA::add_solver_stats(stats);
-#ifdef SUPPORT_GUROBI
-    stats.add_unsigned_stats(
-        std::list<PLAJA::StatsUnsigned> {
-            PLAJA::StatsUnsigned::MILP_QUERIES,
-            PLAJA::StatsUnsigned::MILP_QUERIES_UNSAT,
-            PLAJA::StatsUnsigned::MILP_WITNESS_CHECKS
-        },
-        std::list<std::string> { "MILPQueries", "MILPQueriesUnsat", "MILPWitnessChecks" },
-        0
-    );
-    stats.add_double_stats(PLAJA::StatsDouble::TIME_MILP, "TimeMILPQueries", 0.0);
-#endif
     MARABOU_IN_PLAJA::add_solver_stats(stats);
 }

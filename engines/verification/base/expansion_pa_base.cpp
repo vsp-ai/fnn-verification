@@ -786,11 +786,11 @@ void ExpansionPABase::enumerate_pa_states(PredicateState& pred_state, PredicateT
 
                 predicate_traverser.previous();
                 pred_state.pop_layer();
-
-                if (access_hit_return()) { return; } // PATH_SEARCH: termination condition.
             }
 
             if constexpr (PLAJA_GLOBAL::queryPerBranchExpansion) { solver->pop(); }
+
+            if (access_hit_return()) { return; } // PATH_SEARCH: termination condition.
             /* End first branch */
 
             /* Second branch */

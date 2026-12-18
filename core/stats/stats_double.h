@@ -71,10 +71,6 @@ namespace PLAJA {
         TIME_Z3_RESET,
 #endif
 
-#ifdef SUPPORT_GUROBI
-        TIME_MILP,
-#endif
-
 #ifdef USE_MARABOU
         // Marabou
         TIME_MARABOU_PREPROCESS,

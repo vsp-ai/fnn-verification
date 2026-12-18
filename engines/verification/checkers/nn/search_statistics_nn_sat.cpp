@@ -12,13 +12,10 @@ void NN_SAT::add_stats(PLAJA::StatsBase& stats) {
 
     stats.add_unsigned_stats(
         std::list<PLAJA::StatsUnsigned> {
-            PLAJA::StatsUnsigned::NN_SAT_QUERIES_Z3, PLAJA::StatsUnsigned::NN_SAT_QUERIES_Z3_UNSAT, PLAJA::StatsUnsigned::NN_SAT_QUERIES_Z3_UNDECIDED,
-            PLAJA::StatsUnsigned::PB_QUERIES, PLAJA::StatsUnsigned::PB_FRESH_QUERIES, PLAJA::StatsUnsigned::PB_INCREMENTAL_QUERIES,
-            PLAJA::StatsUnsigned::PB_FORMULA_BUILDS, PLAJA::StatsUnsigned::PB_CACHE_HITS
+            PLAJA::StatsUnsigned::NN_SAT_QUERIES_Z3, PLAJA::StatsUnsigned::NN_SAT_QUERIES_Z3_UNSAT, PLAJA::StatsUnsigned::NN_SAT_QUERIES_Z3_UNDECIDED
         },
         std::list<std::string> {
-            "NNSatQueriesZ3", "NNSatQueriesZ3Unsat", "NNSatQueriesZ3Undecided",
-            "PBQueries", "PBFreshQueries", "PBIncrementalQueries", "PBFormulaBuilds", "PBCacheHits"
+            "NNSatQueriesZ3", "NNSatQueriesZ3Unsat", "NNSatQueriesZ3Undecided"
         },
         0
     );

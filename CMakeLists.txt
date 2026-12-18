@@ -7,9 +7,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Modules ##############################################################################################################
 
 SET(BUILD_PA ON) # PREDICATE ABSTRACTION
-option(BUILD_TESTS "Build the PB unit tests" OFF)
-
-option(BUILD_PB_CONSTRAINTS "Build support for FNN verification with pseudo-boolean constraints" OFF)
 
 # Dependencies #########################################################################################################
 # (set non-existing path to disable)
@@ -27,7 +24,6 @@ if (NOT DEFINED DEPENDENCIES_PATH OR NOT EXISTS ${DEPENDENCIES_PATH})
     # local fall-back default installation path (${CMAKE_CURRENT_SOURCE_DIR}/dependencies) would ne more naturally
 endif ()
 
-
 set(NLOHMANN_PATH ${DEPENDENCIES_PATH}/json/single_include/nlohmann)
 set(CXXTEST_PATH ${DEPENDENCIES_PATH}/cxxtest) # Warning: This is required for includes of Marabou!
 set(Z3_DIR ${DEPENDENCIES_PATH}/z3)
@@ -39,14 +35,6 @@ set(Marabou_BUILD_DIR ${Marabou_DIR}/build)
 set(Openblas_DIR ${Marabou_DIR}/tools/OpenBLAS-0.3.19/installed/lib) # Marabou default installation [June 2022] (local)
 
 #
-
-if (NOT DEFINED ROUNDINGSAT_DIR)
-    set(ROUNDINGSAT_DIR ${DEPENDENCIES_PATH}/roundingsat)
-endif ()
-
-if (NOT DEFINED ROUNDINGSAT_BUILD_DIR)
-    set(ROUNDINGSAT_BUILD_DIR ${ROUNDINGSAT_DIR}/build)
-endif ()
 
 set(GUROBI_DIR /workspace/dependencies/gurobi/linux)
 
@@ -88,8 +76,6 @@ CONFIGURE_FILE(${CMAKE_CURRENT_SOURCE_DIR}/include/ct_config.h.cmake ${CMAKE_CUR
 # Sources
 include(${CMAKE_CURRENT_SOURCE_DIR}/PlaJAFiles.cmake)
 
-
-
 # Only Release and Debug builds are supported.
 if (NOT CMAKE_BUILD_TYPE MATCHES "^(Release|Debug)$")
     message(FATAL_ERROR "Only CMAKE_BUILD_TYPE=Release or Debug is supported.")
@@ -99,24 +85,3 @@ endif ()
 add_executable(${PLAJA} ${PLAJA_SOURCES} main.cpp)
 target_link_libraries(${PLAJA} ${LIBS})
 target_include_directories(${PLAJA} PRIVATE ${INCLUDES})
-
-# PB unit tests (standalone, only the PB sources they test).
-if (${BUILD_TESTS} AND ${USE_ROUNDINGSAT})
-    enable_testing()
-    add_executable(pb_ipasir_test
-        tests/verification/pb_ipasir_test.cpp
-        pseudo_boolean/pb_formula.cpp
-        pseudo_boolean/pb_ipasir_solver.cpp)
-    target_link_libraries(pb_ipasir_test ${ROUNDINGSAT_LIBRARY})
-    target_include_directories(pb_ipasir_test PRIVATE ${INCLUDES})
-    add_test(NAME pb_ipasir_test COMMAND pb_ipasir_test)
-endif ()
-
-if (${BUILD_TESTS})
-    enable_testing()
-    add_executable(pb_formula_test
-        tests/verification/pb_formula_test.cpp
-        pseudo_boolean/pb_formula.cpp)
-    target_include_directories(pb_formula_test PRIVATE ${INCLUDES})
-    add_test(NAME pb_formula_test COMMAND pb_formula_test)
-endif ()
